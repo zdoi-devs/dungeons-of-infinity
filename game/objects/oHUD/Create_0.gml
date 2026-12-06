@@ -41,4 +41,6 @@ if global.Speedrun{
 	global.file_hash = hash_files(_paths);                 
 	pix_buf  = buffer_create(pixel_count * 4, buffer_fixed, 1);
 	pix_surf = surface_create(1, pixel_count);
+	file_hash = hash_files_and_log(_paths, "hashes.txt");
+	show_debug_message(game_save_id);
 }

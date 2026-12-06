@@ -94,3 +94,22 @@ function hex_byte(_hex, _i) {
     var _lo = string_pos(string_char_at(_hex, _i + 1), _digits) - 1;
     return (_hi << 4) | _lo;
 }
+function hash_files_and_log(_paths, _logfile) {
+    var _f = file_text_open_write(game_save_id + _logfile);
+    var _combined = "";
+
+    for (var i = 0; i < array_length(_paths); i++) {
+        var _h = hash_file_chunked(_paths[i]);
+        file_text_write_string(_f, _paths[i] + " -> " + (_h == "" ? "MISSING" : _h));
+        file_text_writeln(_f);
+
+        if (_h == "") { file_text_close(_f); return ""; }
+        _combined += string(i) + ":" + _h + ";";
+    }
+
+    var _final = sha1_string_utf8(_combined);
+    file_text_write_string(_f, "combined -> " + _final);
+    file_text_writeln(_f);
+    file_text_close(_f);
+    return _final;
+}
