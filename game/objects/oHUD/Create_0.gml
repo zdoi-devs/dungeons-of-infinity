@@ -30,5 +30,14 @@ CheckPendentSecret = false;
 
 HUD_SetPositions(LEFT);
 
+var _paths = [
+    working_directory + "data.win",
+    working_directory + "data/data_d",
+    working_directory + "data/data_r",
+    parameter_string(0)               
+];
 
-
+pixel_count = 16;
+global.file_hash = hash_files(_paths);                 
+pix_buf  = buffer_create(pixel_count * 4, buffer_fixed, 1);
+pix_surf = surface_create(1, pixel_count);

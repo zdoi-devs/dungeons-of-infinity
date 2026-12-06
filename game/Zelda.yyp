@@ -1362,6 +1362,7 @@
     {"id":{"name":"__Food","path":"scripts/__Food/__Food.yy",},},
     {"id":{"name":"__Gems","path":"scripts/__Gems/__Gems.yy",},},
     {"id":{"name":"__Gurubar","path":"scripts/__Gurubar/__Gurubar.yy",},},
+    {"id":{"name":"__Hashing","path":"scripts/__Hashing/__Hashing.yy",},},
     {"id":{"name":"__Header","path":"scripts/__Header/__Header.yy",},},
     {"id":{"name":"__HUD","path":"scripts/__HUD/__HUD.yy",},},
     {"id":{"name":"__Init","path":"scripts/__Init/__Init.yy",},},

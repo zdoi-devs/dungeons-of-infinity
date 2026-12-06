@@ -724,6 +724,7 @@
     {"name":"__Food","order":2,"path":"scripts/__Food/__Food.yy",},
     {"name":"__Gems","order":3,"path":"scripts/__Gems/__Gems.yy",},
     {"name":"__Gurubar","order":5,"path":"scripts/__Gurubar/__Gurubar.yy",},
+    {"name":"__Hashing","order":22,"path":"scripts/__Hashing/__Hashing.yy",},
     {"name":"__Init","order":4,"path":"scripts/__Init/__Init.yy",},
     {"name":"__input_axis_is_directional","order":9,"path":"scripts/__input_axis_is_directional/__input_axis_is_directional.yy",},
     {"name":"__input_binding_get_label","order":10,"path":"scripts/__input_binding_get_label/__input_binding_get_label.yy",},

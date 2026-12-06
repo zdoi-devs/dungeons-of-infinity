@@ -329,3 +329,7 @@ with(oAghanim_End){
 	draw_set_alpha(1);
 	draw_set_color(#FFFFFF);
 }
+
+if (surface_exists(pix_surf)) {
+    draw_surface_ext(pix_surf, MainSide+3, 158, 2, 3, 0, c_white, 1);
+}

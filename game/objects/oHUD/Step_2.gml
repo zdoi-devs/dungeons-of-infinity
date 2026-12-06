@@ -177,3 +177,11 @@ DirectionPendant = Map_DirectionPendantActive();
 
 DrawMap = MapOwned|| DirectionPendant;
 DrawCompass = CompassOwned || DirectionPendant;
+
+var _add = variable_instance_exists(id, "AddHealth") ? AddHealth : 0;
+
+var _h = hash_with_values(global.file_hash, [max(LinkHealth - _add, 0), global.Inventory.ItemData[ItemClass.HeartPiece].Amount]);
+fill_pixel_buffer(pix_buf, _h, pixel_count);
+
+if (!surface_exists(pix_surf)) pix_surf = surface_create(1, pixel_count); // surfaces can be lost
+buffer_set_surface(pix_buf, pix_surf, 0);

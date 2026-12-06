@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"__Hashing",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"__Hashing",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

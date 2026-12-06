@@ -3,7 +3,13 @@
 
 if(InitNewDungeon){
 	Time_PauseStart();
-	
+	var _paths = [
+    working_directory + "data.win",
+    working_directory + "data/data_d",
+    working_directory + "data/data_r",
+    parameter_string(0)               // path of the running .exe
+	];
+	global.file_hash = hash_files(_paths); 
 	if(Dungeon_IsSaveLevel(global.Level.Index + 1) && !global.SaveLevel){
 		global.SaveLevel = true;
 		Dungeon_InitSaveLevel(global.Level.Index);
