@@ -45,6 +45,16 @@ if(DB_Init){
 			var inst = ItemSpawn(ItemClass.Rupee, oLink.x, oLink.y, ItemFrom.LargeTreasure, ItemSpawnType.None, UPPER);	
 			HoldUpItem(inst, ItemFrom.LargeTreasure);
 		}
+		else{
+			Wake_Init = false;
+			Wake_HeadFrame = 0;
+			image_index = 0;
+			State = NPCState_OldLady.Sleeping;
+			global.Paused = false;
+			with(oLink){
+				UpdateState(LinkState.Standing);
+			}
+		}
 	}
 	DB_Init = false;
 

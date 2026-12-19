@@ -1796,7 +1796,7 @@ function Interact(){
 		if(Facing == LEFT){
 			var OldLadyInst = instance_position(bbox_left - 9, y - 6, oNPC_OldLady); 
 			if(OldLadyInst != noone){
-				if(OldLadyInst.State == NPCState_OldLady.Sleeping){
+				if(OldLadyInst.State == NPCState_OldLady.Sleeping && (!global.Speedrun || Inventory_ItemExists(ItemClass.Letter))){
 					OldLadyInst.Wake_Init = true;
 					global.Paused = true;
 					UpdateState(LinkState.Idle);
