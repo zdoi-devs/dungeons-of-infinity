@@ -44,6 +44,9 @@ global.MenuFont_Innactive = font_add_sprite(sFont_Grey, ord(" "), true, 0);
 global.MenuFont_Innactive2 = font_add_sprite(sFont_Black, ord(" "), true, 0);
 
 function Menu_StartGame(){
+	if(global.Speedrun){
+		Reshuffle_DungeonSequence()
+	}
 	audio_stop_all();
 	audio_play_sound(Sound_TextDone, 1, false);
 	Load_PersonalBest()
@@ -843,4 +846,10 @@ function LetterGrid_DrawCrossHair_V(){
 function LetterGrid_GetLetter(){
 	return global.NewUserChrMap[(NameEntryCross_GridY * global.LetterGridColumns) + NameEntryCross_GridX];
 
+}
+
+function Reshuffle_DungeonSequence(){
+	var _User = global.Users[global.UserIndex];
+	DungeonSeq_Init(global.UserIndex);
+	User_Save();
 }
