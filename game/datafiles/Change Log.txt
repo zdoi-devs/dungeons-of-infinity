@@ -14,9 +14,12 @@ Changes:
 		-If you're behind your overrall best time and behind of best time's floor time, the floor's text will be dark red.
 	-Your best ever time on a floor is also saved and the floor's timer text will be gold if you do get a new best ever time.
 	-The "stats" screen now has a Sum of Best floors stats which displays the sum of your best floor times.
-	-Aghanim's textboxes have been removed.
+	-Aghanim's textboxes are removed.
+	-Most of the trading sequence textboxes in the village are removed.
+	-Pezo's dialogue is removed.
 	-The end screen now displays a text showing the game's version.
 -Added "Equip on Hover", a new option, which allows you to equip items by simply hovering on them when enabled, like in A Link to The Past.
+-You can now equip the bomb bag, which equips the bombs (compatible with the Equip on Hover option).
 -Added a "Cheats" tab which has numerous options to mess around with cheats:
 	-Ability to give yourself an infinite amount of health, arrows, bombs and rupees.
 	-Ability to give yourself the maximum sword, glove, shield and tunic.
@@ -24,7 +27,6 @@ Changes:
 	
 Bug fixes:
 -Stats are now fetched properly.
--Numerous fixes related to speedrunning.
 
 Version 1.2.1:
 
