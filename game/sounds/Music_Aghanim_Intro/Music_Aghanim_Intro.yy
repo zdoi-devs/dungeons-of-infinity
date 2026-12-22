@@ -17,7 +17,7 @@
   },
   "preload": false,
   "sampleRate": 44100,
-  "soundFile": "music_aghanim_intro.wav",
+  "soundFile": "Music_Aghanim_Intro.wav",
   "type": 1,
   "volume": 1.0,
 }
