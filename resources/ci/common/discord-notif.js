@@ -123,7 +123,7 @@ async function prepare_discord_notif() {
   }
 
   // Commit ID/Message
-  if (event_manifest.after) {
+  if (event_manifest?.after) {
     if (!env.COMMIT_ID) {
       env.COMMIT_ID = event_manifest.after
     }
@@ -207,7 +207,7 @@ async function prepare_discord_notif() {
   }
   // Release
   if (env.EVENT_TYPE?.indexOf("release") > -1) {
-    if (event_manifest.action) {
+    if (event_manifest?.action) {
       env.EVENT_TYPE = event_manifest.action + ' ' + env.EVENT_TYPE
     }
     if (event_manifest?.release?.tag_name) {
