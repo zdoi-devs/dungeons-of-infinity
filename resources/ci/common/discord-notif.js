@@ -74,10 +74,15 @@ async function prepare_discord_notif() {
 
   // If there's a log, load it
   if (env.EVENT_LOG) {
-    env["Event Log Exists"] = true
-    env["Event Log URL"] = env.EVENT_LOG
-    event_manifest = await fileFuncs.getAURL(env.EVENT_LOG, "json")
-    env["Event Log Received"] = (event_manifest && (Object.keys(event_manifest).length > 0))
+    // env["Event Log Exists"]   = true
+    // env["Event Log Filepath"] = env.EVENT_LOG
+    if (env.EVENT_LOG) {
+      let filepath    = env.EVENT_LOG
+      let filename    = filepath.split(path.sep).at(-1)
+      let dirpath     = filepath.split(path.sep).slice(0,-1)
+      event_manifest  = fileFuncs.getAFile([dirpath, filename], "json")
+      env["Event Log Received"] = (event_manifest && (Object.keys(event_manifest).length > 0))
+    }
   }
 
   // Branch

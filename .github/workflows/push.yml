@@ -33,7 +33,7 @@ jobs:
       - name: Install Node Modules
         run: |
           npm i
-      - name: version
+      - name: Node Version
         run: |
           npm run-script ver
       - name: Build Discord Notification Payload
