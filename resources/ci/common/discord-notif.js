@@ -45,7 +45,9 @@ async function prepare_discord_notif() {
   env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
 
   // Event Data
-  env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
+  env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
+  env.EVENT_LOG     = process.env.GITHUB_EVENT_PATH ?? ""
+  env.EVENT_TYPE    = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
 
   // Repo Data
   env.REPO_SLUG     = process.env.TRAVIS_REPO_SLUG ?? process.env.GITHUB_REPOSITORY ?? DEFAULT_REPO_SLUG
@@ -71,7 +73,7 @@ async function prepare_discord_notif() {
   let event_manifest = []
 
   // If there's a log, load it
-  if (env.EVENT_LOG != "") {
+  if (env.EVENT_LOG) {
     env["Event Log Exists"] = true
     env["Event Log URL"] = env.EVENT_LOG
     event_manifest = await fileFuncs.getAURL(env.EVENT_LOG, "json")
