@@ -82,7 +82,7 @@ async function prepare_discord_notif() {
       let filename    = filepath.split(path.sep).at(-1)
       let dirpath     = filepath.split(path.sep).slice(0,-1)
       event_manifest  = fileFuncs.getAFile(
-        dirpath,
+        [dirpath.join(path.sep)],
         filename
       )
       env["Event Log Received"] = (event_manifest && (Object.keys(event_manifest).length > 0))
