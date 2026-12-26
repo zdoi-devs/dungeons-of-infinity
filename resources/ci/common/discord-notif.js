@@ -39,10 +39,10 @@ async function prepare_discord_notif() {
   env.GITHUB_ACTOR      = process.env.GITHUB_ACTOR ?? CI_SETTINGS.common.common.actor
   env.GITHUB_SHA        = process.env.GITHUB_SHA ?? ""
   env.GITHUB_RUN_NUMBER = process.env.GITHUB_RUN_NUMBER ?? ""
-  env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA
+  env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA ?? ""
 
   // Commit Data
-  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? process.env.GITHUB_SHA ?? ""
+  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
 
   // Event Data
   env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
@@ -270,6 +270,8 @@ async function prepare_discord_notif() {
         if (!response.ok) {
           throw new Error(`Request failed: ${response.status}`)
         }
+
+        console.log(env)
   
         // const data = await response.json()
         // console.log(data)
@@ -282,6 +284,7 @@ async function prepare_discord_notif() {
 
   if ((!DISCORD_WEBHOOK) || (!doSend)) {
     console.log(fetchArgs)
+    console.log(env)
   }
 }
 
