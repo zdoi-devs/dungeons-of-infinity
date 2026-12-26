@@ -10,8 +10,7 @@ jobs:
     if: (github.event_name == 'pull_request') ||
       contains(github.ref, 'main') ||
       contains(github.ref, 'ce-stable') ||
-      contains(github.ref, 'ce-unstable') ||
-      contains(github.ref, 'gha-test')
+      contains(github.ref, 'ce-unstable')
     strategy:
       matrix:
         os-name: [
