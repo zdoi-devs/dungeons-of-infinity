@@ -77,7 +77,7 @@ async function prepare_discord_notif() {
     env["Event Log Exists"] = true
     env["Event Log URL"] = env.EVENT_LOG
     event_manifest = await fileFuncs.getAURL(env.EVENT_LOG, "json")
-    env["Event Log Received"] = (Object.keys(event_manifest).length > 0)
+    env["Event Log Received"] = (event_manifest && (Object.keys(event_manifest).length > 0))
   }
 
   // Branch
