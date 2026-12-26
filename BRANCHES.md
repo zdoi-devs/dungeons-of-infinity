@@ -6,6 +6,15 @@
   * Should be stable code
   * Will eventually be ported to *GMRT* target
 
+* `ce-stable`
+  * Pre-release staging for `main`
+  * Should be stable code
+
+* `ce-unstable`
+  * Staging for `ce-stable`
+  * Target for community-provided Pull Requests
+  * Likely unstable code
+
 * *feature branches*
   * Development branches of bleeding-edge ideas
   * Likely unstable code

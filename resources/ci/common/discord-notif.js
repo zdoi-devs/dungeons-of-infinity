@@ -1,0 +1,293 @@
+const fileFuncs = require('../../utils/fs/fileFuncs')
+const moment = require('moment')
+
+async function prepare_discord_notif() {
+  let doSend = true
+
+  // Get CI Settings
+  const CI_SETTINGS = fileFuncs.getAFile(
+    [
+      "resources",
+      "app",
+      "manifests"
+    ],
+    "ci.json"
+  )
+
+  // Default Stuff
+  const DEFAULT_EVENT = "event"
+  const DEFAULT_REPO_SLUG = `${CI_SETTINGS.common.common.repo.username}/${CI_SETTINGS.common.common.repo.repository}`
+
+  // Colors for Embed
+  let colors = {}
+  for (let [name, color] of Object.entries(CI_SETTINGS.common.prepare_discord_notif.colors)) {
+    if (color) {
+      colors[name] = parseInt(color, 16)
+    }
+  }
+
+  // Get Environment Variables
+  let env = {}
+
+  // From common.prepare_env()
+
+  // CI Data
+  env.CI_SYSTEM = process.env.CI_SYSTEM ?? ""
+
+  // git Data
+  env.BRANCH            = process.env.TRAVIS_BRANCH ?? ""
+  env.GITHUB_ACTOR      = process.env.GITHUB_ACTOR ?? CI_SETTINGS.common.common.actor
+  env.GITHUB_SHA        = process.env.GITHUB_SHA ?? ""
+  env.GITHUB_RUN_NUMBER = process.env.GITHUB_RUN_NUMBER ?? ""
+  env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA
+
+  // Commit Data
+  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? process.env.GITHUB_SHA ?? ""
+
+  // Event Data
+  env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
+
+  // Repo Data
+  env.REPO_SLUG     = process.env.TRAVIS_REPO_SLUG ?? process.env.GITHUB_REPOSITORY ?? DEFAULT_REPO_SLUG
+  env.REPO_USERNAME = ""
+  env.REPO_NAME     = ""
+
+  // Repo Slug
+  if (env.REPO_SLUG.indexOf('/') > -1) {
+    let tmp           = env.REPO_SLUG.split('/')
+    env.REPO_USERNAME = tmp[0]
+    env.REPO_NAME     = tmp[1]
+  }
+
+  // Set Default Commit Author/Avatar
+  env.COMMIT_AUTHOR = CI_SETTINGS.common.prepare_discord_notif.actions.author
+  env.COMMIT_AVATAR = CI_SETTINGS.common.prepare_discord_notif.actions.avatar
+
+  let commits   = []  // Bucket for commits
+  let query     = ""  // Query
+  let timestamp = ""  // Timestamp for commit
+
+  // Get Event Manifest
+  let event_manifest = []
+
+  // If there's a log, load it
+  if (env.EVENT_LOG != "") {
+    event_manifest = fileFuncs.getAFile(env.EVENT_LOG, "json")
+  }
+
+  // Branch
+  if ((!env.BRANCH) || (env.BRANCH == "")) {
+    let ref = process.env.GITHUB_REF ?? ""
+    if (ref != "") {
+      ref = ref.split('/')
+      for (let [varname, check] of Object.entries(
+        {
+          "BRANCH": "heads",
+          "TAG":    "tag"
+        }
+      )) {
+        if (ref[1] == check) {
+          env[varname] = ref[2]
+        }
+      }
+    }
+  }
+  if (!env.BRANCH) {
+    env.BRANCH = CI_SETTINGS?.common?.common?.repo?.master ?? "master"
+  }
+
+  // Author/Avatar
+  if (event_manifest?.sender?.avatar_url) {
+    env.COMMIT_AVATAR = event_manifest.sender.avatar_url
+  }
+  if (event_manifest?.sender?.login) {
+    env.COMMIT_AUTHOR = event_manifest.sender.login
+  }
+  let author = {}
+  if (env.COMMIT_AUTHOR != "") {
+    author.name = env.COMMIT_AUTHOR
+  }
+  if (env.COMMIT_AVATAR != "") {
+    author.avatar = env.COMMIT_AVATAR
+  }
+
+  // Embed Color
+  let color = parseInt("0x000000", 16)
+  if (colors[env.COMMIT_AUTHOR]) {
+    color = colors[env.COMMIT_AUTHOR]
+  }
+
+  // Commit ID/Message
+  if (event_manifest.after) {
+    if (!env.COMMIT_ID) {
+      env.COMMIT_ID = event_manifest.after
+    }
+  }
+  if (env.COMMIT_ID && (env.COMMIT_ID != "")) {
+    query = "commit/" + env.COMMIT_ID
+  }
+  if (env.COMMIT_COMPARE && (env.COMMIT_COMPARE != "")) {
+    query = "compare/" + env.COMMIT_COMPARE
+  }
+
+  if (!env.EVENT_MESSAGE) {
+    if (event_manifest?.commits?.length > 0) {
+      for (let commit of event_manifest.commits) {
+        let commit_message  = commit.message
+        timestamp           = commit.timestamp
+        let commit_title    = ""
+        if (commit_message.indexOf("\n\n") > -1) {
+          let commit_parts  = commit_message.split("\n\n")
+          commit_title      = commit_parts.pop(0)
+          commit_message    = commit_parts.join("\n\n")
+        } else {
+          commit_title = commit_message
+        }
+        commit.url = commit.url.replace(
+          "***",
+          CI_SETTINGS.common.common.repo.username
+        )
+        commits.push(
+          `[${commit.id.substring(0,7)}](${commit.url}) ${commit_title}`
+        )
+      }
+    }
+  } else {
+    let commit = {}
+    let commit_message = env.EVENT_MESSAGE
+    commit.id = env.COMMIT_ID
+    let commit_title = ""
+    if (commit_message.indexOf("\n\n") > -1) {
+      let commit_parts  = commit_message.split("\n\n")
+      commit_title      = commit_parts.pop(0)
+      commit_message    = commit_parts.join("\n\n")
+    } else {
+      commit_title      = commit_message
+    }
+    commit.url = `https://github.com/${env.REPO_SLUG}/${query}`
+    commit.url = commit.url.replace(
+      "***",
+      CI_SETTINGS.common.common.repo.username
+    )
+    commits.push(
+      `[${commit.id.substring(0,7)}](${commit.url}) ${commit_title}`
+    )
+  }
+
+  // Number of commits
+  let num_events = commits.length
+  if (num_events) {
+    env.EVENT_MESSAGE = ""
+    if (num_events == 1) {
+      if (env.COMMIT_COMPARE != "") {
+        num_events = "Many"
+      }
+    }
+    for (let commit of commits) {
+      env.EVENT_MESSAGE += commit + "\n"
+    }
+  }
+
+  // Event Type
+  // Pull Request
+  if (env.EVENT_TYPE?.indexOf("pull") > -1) {
+    env.PULL_ID     = process.env.TRAVIS_PULL_REQUEST         ?? ""
+    env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH  ?? ""
+    env.PULL_SHA    = process.env.TRAVIS_PULL_REQUEST_SHA     ?? ""
+    query = "pull/" + env.PULL_ID
+  }
+  // Push
+  if (env.EVENT_TYPE?.indexOf("push") > -1) {
+    env.EVENT_TYPE = "commit"
+  }
+  // Release
+  if (env.EVENT_TYPE?.indexOf("release") > -1) {
+    if (event_manifest.action) {
+      env.EVENT_TYPE = event_manifest.action + ' ' + env.EVENT_TYPE
+    }
+    if (event_manifest?.release?.tag_name) {
+      num_events = 1
+      env.EVENT_MESSAGE = CI_SETTINGS.common.common.repo.title + ' ' + event_manifest.release.tag_name
+      query = "releases/tag/" + event_manifest.release.tag_name
+      if (event_manifest.release.assets) {
+        console.log(event_manifest.release.assets)
+      }
+    }
+  }
+
+  // Timestamp
+  if (!timestamp) {
+    if (event_manifest?.repository?.updated_at) {
+      timestamp = event_manifest.repository.updated_at
+    }
+  }
+  if (!timestamp) {
+    let utc_now = moment.utc().format()
+    timestamp = utc_now
+  }
+
+  // Embed Title
+  let embed_title = ""
+  embed_title += '[' + env.REPO_NAME + ':' + env.BRANCH + '] '
+  embed_title += (num_events+"") + " new " + env.EVENT_TYPE
+  if ((typeof num_events == "string") || (typeof num_events == "number") && (num_events != 1)) {
+    embed_title += "s"
+  }
+
+  // Build Payload
+  let payload = {
+    embeds: [
+      {
+        color: color,
+        author: author,
+        title: embed_title,
+        url: `http://github.com/` + env.REPO_SLUG + '/' + query,
+        description: env.EVENT_MESSAGE,
+        timestamp: timestamp
+      }
+    ]
+  }
+
+  const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_UPDATES
+
+  let fetchArgs = [
+    DISCORD_WEBHOOK,
+    {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    }
+  ]
+
+  if (doSend) {
+    if (DISCORD_WEBHOOK) {
+      try {
+        // Send Request
+        let response = await fetch(...fetchArgs)
+  
+        if (!response.ok) {
+          throw new Error(`Request failed: ${response.status}`)
+        }
+  
+        // const data = await response.json()
+        // console.log(data)
+      } catch (error) {
+        console.error(`POST request error: ${error}`)
+        console.log(fetchArgs)
+      }
+    }
+  }
+
+  if ((!DISCORD_WEBHOOK) || (!doSend)) {
+    console.log(fetchArgs)
+  }
+}
+
+// if "__name__" == __main__
+if (require.main === module) {
+  (async () => {
+    prepare_discord_notif()
+  })();
+}

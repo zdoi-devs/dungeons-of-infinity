@@ -1,0 +1,6 @@
+# workflow name
+name: On-Release
+
+# fire on
+on: []
+# on: [push, pull_request]

@@ -1,0 +1,1 @@
+game\scripts\__Header\__Header.gml: #macro VERSION

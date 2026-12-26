@@ -1,0 +1,39 @@
+# workflow name
+name: Continuous Integration
+
+# fire on
+# on: []
+on: [push, pull_request]
+
+jobs:
+  discord-notify:
+    if: (github.event_name == 'pull_request') ||
+      contains(github.ref, 'main') ||
+      contains(github.ref, 'ce-stable') ||
+      contains(github.ref, 'ce-unstable')
+    strategy:
+      matrix:
+        os-name: [
+          ubuntu-24.04
+        ]
+        node-version: [
+          "24.22"
+        ]
+    name: Notify Discord of new Push
+    runs-on: ${{ matrix.os-name }}
+    steps:
+      # checkout commit
+      - name: Checkout commit
+        uses: actions/checkout@v7.0.1
+      - name: Install Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: version
+        run: |
+          npm run-script ver
+      - name: Build Discord Notification Payload
+        env:
+          DISCORD_WEBHOOK_UPDATES: ${{ secrets.DISCORD_WEBHOOK_UPDATES }}
+        run: |
+          npm run-script discord-notif

@@ -1,0 +1,70 @@
+{
+  "common": {
+    "cleanup": {
+      "nuke": [
+        ".git",
+        ".github",
+        "resources"
+      ]
+    },
+    "common": {
+      "ubuntu": {
+        "latest": "latest",
+        "27.04": "tenacious",
+        "26.04": "resolute",
+        "25.04": "plucky",
+        "24.04": "noble",
+        "23.04": "lunar",
+        "22.04": "jammy",
+        "21.04": "hirsute",
+        "20.04": "focal",
+        "19.04": "disco",
+        "18.04": "bionic",
+        "17.04": "zesty",
+        "16.04": "xenial"
+      },
+      "repo": {
+        "title":      "Zelda Dungeons of Infinity",
+        "username":   "zdoi-devs",
+        "repository": "dungeons-of-infinity",
+        "master":     "main"
+      },
+      "actor": "MegaMan.EXE"
+    },
+    "git_clean": {
+      "excludes": [
+        ".vscode",
+        ".idea",
+        "*.json",
+        "lib",
+        "*.dll",
+        "*app*version.*"
+      ],
+      "user_resources": "resources/user*"
+    },
+    "prepare_appversion": {
+      "app_version": [
+        "resources",
+        "app",
+        "meta",
+        "manifests",
+        "app_version.txt"
+      ]
+    },
+    "prepare_discord_notif": {
+      "colors": {
+        "minnietrethewey":  "0xC8A0C8",
+        "miketrethewey":    "0xC8A0C8",
+        "murderwho":        "",
+        "mysterypaintwo":   "0x5F5F90",
+        "PROUTJV2":         "0x3DFCFC",
+        "github":           "0xFFFFFF",
+        "actions":          "0xFFFFFF"
+      },
+      "actions": {
+        "author": "actions",
+        "avatar": "https://github.com/fluidicon.png"
+      }
+    }
+  }
+}

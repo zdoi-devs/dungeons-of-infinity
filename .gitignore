@@ -15,6 +15,13 @@ desktop.ini
 editors/dungeon-editor/Dungeon Editor/
 editors/template-editor/Template Editor/
 
+# Environment Variables
+env/*
+.env*
+
+# Node
+node_modules/
+
 # ROMs and emulator-related files
 *.sfc
 *.smc
