@@ -80,6 +80,7 @@ function getAFile(directory=[], filename="", format="") {
       ) &&
       (format == "")
     ) {
+      console.log("Returning as JSON")
       return require(
         filepath
           .replace(".json","")
@@ -97,10 +98,11 @@ function getAFile(directory=[], filename="", format="") {
       }
       return bin
     } else {
+      console.log("Returning as Text")
       return fs.readFileSync(filepath, { encoding: "utf-8" })
     }
   } else {
-    // console.log(`${filepath} not found!`)
+    console.log(`${filepath} not found!`)
   }
 
   return false
