@@ -111,13 +111,14 @@ async function prepare_discord_notif() {
   }
 
   // Author/Avatar
+  let author = {}
   if (event_manifest?.sender?.avatar_url) {
     env.COMMIT_AVATAR = event_manifest.sender.avatar_url
   }
   if (event_manifest?.sender?.login) {
     env.COMMIT_AUTHOR = event_manifest.sender.login
+    author.url        = `http://github.com/${env.COMMIT_AUTHOR}`
   }
-  let author = {}
   if (env.COMMIT_AUTHOR != "") {
     author.name = env.COMMIT_AUTHOR
   }
@@ -162,7 +163,7 @@ async function prepare_discord_notif() {
           CI_SETTINGS.common.common.repo.username
         )
         commits.push(
-          `[${commit.id.substring(0,7)}](${commit.url}) ${commit_title}`
+          `[\`${commit.id.substring(0,7)}\`](${commit.url}) ${commit_title}`
         )
       }
     }
@@ -285,8 +286,6 @@ async function prepare_discord_notif() {
           throw new Error(`Request failed: ${response.status}`)
         }
 
-        console.log(env)
-  
         // const data = await response.json()
         // console.log(data)
       } catch (error) {
@@ -298,7 +297,6 @@ async function prepare_discord_notif() {
 
   if ((!DISCORD_WEBHOOK) || (!doSend)) {
     console.log(fetchArgs)
-    console.log(env)
   }
 }
 
