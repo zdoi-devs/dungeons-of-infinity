@@ -72,7 +72,10 @@ async function prepare_discord_notif() {
 
   // If there's a log, load it
   if (env.EVENT_LOG != "") {
-    event_manifest = fileFuncs.getAFile(env.EVENT_LOG, "json")
+    env["Event Log Exists"] = true
+    env["Event Log URL"] = env.EVENT_LOG
+    event_manifest = await fileFuncs.getAURL(env.EVENT_LOG, "json")
+    env["Event Log Received"] = (Object.keys(event_manifest).length > 0)
   }
 
   // Branch
