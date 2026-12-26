@@ -1,4 +1,5 @@
 const fileFuncs = require('../../utils/fs/fileFuncs')
+const path = require('path')
 const moment = require('moment')
 
 async function prepare_discord_notif() {
