@@ -1,4 +1,5 @@
 const fileFuncs = require('../../utils/fs/fileFuncs')
+const path = require('path')
 const moment = require('moment')
 
 async function prepare_discord_notif() {
@@ -39,13 +40,15 @@ async function prepare_discord_notif() {
   env.GITHUB_ACTOR      = process.env.GITHUB_ACTOR ?? CI_SETTINGS.common.common.actor
   env.GITHUB_SHA        = process.env.GITHUB_SHA ?? ""
   env.GITHUB_RUN_NUMBER = process.env.GITHUB_RUN_NUMBER ?? ""
-  env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA
+  env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA ?? ""
 
   // Commit Data
-  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? process.env.GITHUB_SHA ?? ""
+  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
 
   // Event Data
-  env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
+  env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
+  env.EVENT_LOG     = process.env.GITHUB_EVENT_PATH ?? ""
+  env.EVENT_TYPE    = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
 
   // Repo Data
   env.REPO_SLUG     = process.env.TRAVIS_REPO_SLUG ?? process.env.GITHUB_REPOSITORY ?? DEFAULT_REPO_SLUG
@@ -71,8 +74,19 @@ async function prepare_discord_notif() {
   let event_manifest = []
 
   // If there's a log, load it
-  if (env.EVENT_LOG != "") {
-    event_manifest = fileFuncs.getAFile(env.EVENT_LOG, "json")
+  if (env.EVENT_LOG) {
+    // env["Event Log Exists"]   = true
+    // env["Event Log Filepath"] = env.EVENT_LOG
+    if (env.EVENT_LOG) {
+      let filepath    = env.EVENT_LOG
+      let filename    = filepath.split(path.sep).at(-1)
+      let dirpath     = filepath.split(path.sep).slice(0,-1)
+      event_manifest  = fileFuncs.getAFile(
+        [dirpath.join(path.sep)],
+        filename
+      )
+      env["Event Log Received"] = (event_manifest && (Object.keys(event_manifest).length > 0))
+    }
   }
 
   // Branch
@@ -97,13 +111,14 @@ async function prepare_discord_notif() {
   }
 
   // Author/Avatar
+  let author = {}
   if (event_manifest?.sender?.avatar_url) {
     env.COMMIT_AVATAR = event_manifest.sender.avatar_url
   }
   if (event_manifest?.sender?.login) {
     env.COMMIT_AUTHOR = event_manifest.sender.login
+    author.url        = `http://github.com/${env.COMMIT_AUTHOR}`
   }
-  let author = {}
   if (env.COMMIT_AUTHOR != "") {
     author.name = env.COMMIT_AUTHOR
   }
@@ -118,7 +133,7 @@ async function prepare_discord_notif() {
   }
 
   // Commit ID/Message
-  if (event_manifest.after) {
+  if (event_manifest?.after) {
     if (!env.COMMIT_ID) {
       env.COMMIT_ID = event_manifest.after
     }
@@ -148,7 +163,7 @@ async function prepare_discord_notif() {
           CI_SETTINGS.common.common.repo.username
         )
         commits.push(
-          `[${commit.id.substring(0,7)}](${commit.url}) ${commit_title}`
+          `[\`${commit.id.substring(0,7)}\`](${commit.url}) ${commit_title}`
         )
       }
     }
@@ -202,7 +217,7 @@ async function prepare_discord_notif() {
   }
   // Release
   if (env.EVENT_TYPE?.indexOf("release") > -1) {
-    if (event_manifest.action) {
+    if (event_manifest?.action) {
       env.EVENT_TYPE = event_manifest.action + ' ' + env.EVENT_TYPE
     }
     if (event_manifest?.release?.tag_name) {
@@ -270,7 +285,7 @@ async function prepare_discord_notif() {
         if (!response.ok) {
           throw new Error(`Request failed: ${response.status}`)
         }
-  
+
         // const data = await response.json()
         // console.log(data)
       } catch (error) {
