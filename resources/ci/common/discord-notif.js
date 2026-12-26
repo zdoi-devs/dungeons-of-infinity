@@ -81,6 +81,13 @@ async function prepare_discord_notif() {
       let filepath    = env.EVENT_LOG
       let filename    = filepath.split(path.sep).at(-1)
       let dirpath     = filepath.split(path.sep).slice(0,-1)
+      console.log(
+        {
+          filepath,
+          filename,
+          dirpath
+        }
+      )
       event_manifest  = fileFuncs.getAFile(
         [
           [...dirpath],
