@@ -185,7 +185,7 @@ async function prepare_discord_notif() {
       CI_SETTINGS.common.common.repo.username
     )
     commits.push(
-      `[${commit.id.substring(0,7)}](${commit.url}) ${commit_title}`
+      `[\`${commit.id.substring(0,7)}\`](${commit.url}) ${commit_title}`
     )
   }
 
@@ -206,10 +206,22 @@ async function prepare_discord_notif() {
   // Event Type
   // Pull Request
   if (env.EVENT_TYPE?.indexOf("pull") > -1) {
-    env.PULL_ID     = process.env.TRAVIS_PULL_REQUEST         ?? ""
-    env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH  ?? ""
+    env.PULL_ID     = process.env.TRAVIS_PULL_REQUEST         ?? event_manifest?.number ?? ""
+    env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH  ?? event_manifest?.pull_request?.base?.ref ?? ""
     env.PULL_SHA    = process.env.TRAVIS_PULL_REQUEST_SHA     ?? ""
     query = "pull/" + env.PULL_ID
+
+    let pr = {
+      id: env.PULL_ID,
+      url: `http://github.com/` + env.REPO_SLUG + '/' + query
+    }
+    let pr_title = event_manifest?.pull_request?.title ?? "???"
+
+    if (event_manifest?.pull_request?.head?.ref) {
+      pr.id += ':' + event_manifest.pull_request.head.ref
+    }
+
+    env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
   }
   // Push
   if (env.EVENT_TYPE?.indexOf("push") > -1) {
