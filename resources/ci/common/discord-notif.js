@@ -112,6 +112,7 @@ async function prepare_discord_notif() {
 
   // Author/Avatar
   let author = {}
+  let thumbnail = { url: "" }
   if (event_manifest?.sender?.avatar_url) {
     env.COMMIT_AVATAR = event_manifest.sender.avatar_url
   }
@@ -124,6 +125,7 @@ async function prepare_discord_notif() {
   }
   if (env.COMMIT_AVATAR != "") {
     author.avatar = env.COMMIT_AVATAR
+    thumbnail.url = env.COMMIT_AVATAR
   }
 
   // Embed Color
@@ -281,6 +283,7 @@ async function prepare_discord_notif() {
         author: author,
         title: embed_title,
         url: `http://github.com/` + env.REPO_SLUG + '/' + query,
+        thumbnail: thumbnail,
         description: env.EVENT_MESSAGE,
         timestamp: timestamp
       }
