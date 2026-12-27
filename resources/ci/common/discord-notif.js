@@ -132,6 +132,8 @@ async function prepare_discord_notif() {
     color = colors[env.COMMIT_AUTHOR]
   }
 
+  let emoji = ""
+
   // Commit ID/Message
   if (event_manifest?.after) {
     if (!env.COMMIT_ID) {
@@ -139,6 +141,7 @@ async function prepare_discord_notif() {
     }
   }
   if (env.COMMIT_ID && (env.COMMIT_ID != "")) {
+    emoji = "✏️"
     query = "commit/" + env.COMMIT_ID
   }
   if (env.COMMIT_COMPARE && (env.COMMIT_COMPARE != "")) {
@@ -147,6 +150,7 @@ async function prepare_discord_notif() {
 
   if (!env.EVENT_MESSAGE) {
     if (event_manifest?.commits?.length > 0) {
+      emoji = "📝"
       for (let commit of event_manifest.commits) {
         let commit_message  = commit.message
         timestamp           = commit.timestamp
@@ -168,6 +172,7 @@ async function prepare_discord_notif() {
       }
     }
   } else {
+    emoji = "✏️"
     let commit = {}
     let commit_message = env.EVENT_MESSAGE
     commit.id = env.COMMIT_ID
@@ -206,6 +211,9 @@ async function prepare_discord_notif() {
   // Event Type
   // Pull Request
   if (env.EVENT_TYPE?.indexOf("pull") > -1) {
+    emoji = "🔀"
+    num_events = 1
+
     env.PULL_ID     = process.env.TRAVIS_PULL_REQUEST         ?? event_manifest?.number ?? ""
     env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH  ?? event_manifest?.pull_request?.base?.ref ?? ""
     env.PULL_SHA    = process.env.TRAVIS_PULL_REQUEST_SHA     ?? ""
@@ -229,6 +237,7 @@ async function prepare_discord_notif() {
   }
   // Release
   if (env.EVENT_TYPE?.indexOf("release") > -1) {
+    emoji = "📀"
     if (event_manifest?.action) {
       env.EVENT_TYPE = event_manifest.action + ' ' + env.EVENT_TYPE
     }
@@ -255,6 +264,9 @@ async function prepare_discord_notif() {
 
   // Embed Title
   let embed_title = ""
+  if (emoji) {
+    embed_title += emoji + ' '
+  }
   embed_title += '[' + env.REPO_NAME + ':' + env.BRANCH + '] '
   embed_title += (num_events+"") + " new " + env.EVENT_TYPE
   if ((typeof num_events == "string") || (typeof num_events == "number") && (num_events != 1)) {
