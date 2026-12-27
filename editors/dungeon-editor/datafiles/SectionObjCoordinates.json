@@ -1,568 +1,569 @@
-[[
-	{
-	"***Section":0,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":32,
-	},
-	{
-	"***Section":1,
-	"***RoomSize":"1x1",
-	"x":18,
-	"y":17,
-	},
-	{
-	"***Section":2,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":17,
-	},
-	{
-	"***Section":3,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":17,
-	},
-	{
-	"***Section":4,
-	"***RoomSize":"1x1",
-	"x":17,
-	"y":32,
-	},
-	{
-	"***Section":5,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":32,
-	},
-	{
-	"***Section":6,
-	"***RoomSize":"1x1",
-	"x":17,
-	"y":46,
-	},
-	{
-	"***Section":7,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":46,
-	},
-	{
-	"***Section":8,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":46,
-	},
-	{
-	"***Section":9,
-	"***RoomSize":"1x1",
-	"x":25,
-	"y":17,
-	},
-	{
-	"***Section":10,
-	"***RoomSize":"1x1",
-	"x":39,
-	"y":17,
-	},
-	{
-	"***Section":11,
-	"***RoomSize":"1x1",
-	"x":25,
-	"y":46,
-	},
-	{
-	"***Section":12,
-	"***RoomSize":"1x1",
-	"x":39,
-	"y":46,
-	},
-	{
-	"***Section":13,
-	"***RoomSize":"1x1",
-	"x":17,
-	"y":24,
-	},
-	{
-	"***Section":14,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":24,
-	},
-	{
-	"***Section":15,
-	"***RoomSize":"1x1",
-	"x":17,
-	"y":39,
-	},
-	{
-	"***Section":16,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":39,
-	},
-	{
-	"***Section":17,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":17,
-	},
-	{
-	"***Section":18,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":46,
-	},
-	{
-	"***Section":19,
-	"***RoomSize":"1x1",
-	"x":17,
-	"y":31,
-	},
-	{
-	"***Section":20,
-	"***RoomSize":"1x1",
-	"x":47,
-	"y":31,
-	},
-	{
-	"***Section":21,
-	"***RoomSize":"1x1",
-	"x":24,
-	"y":22,
-	},
-	{
-	"***Section":22,
-	"***RoomSize":"1x1",
-	"x":40,
-	"y":22,
-	},
-	{
-	"***Section":23,
-	"***RoomSize":"1x1",
-	"x":24,
-	"y":39,
-	},
-	{
-	"***Section":24,
-	"***RoomSize":"1x1",
-	"x":40,
-	"y":39,
-	},
-	{
-	"***Section":25,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":31,
-	},
-	{
-	"***Section":26,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":32,
-	"Level":"Upper"
-	},
-	{
-	"***Section":27,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":28,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":29,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":34,
-	},
-	{
-	"***Section":30,
-	"***RoomSize":"1x1",
-	"x":32,
-	"y":34,
-	}
-],
 [
-	{
-	"***Section":0,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":64,
-	},
-	{
-	"***Section":1,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":23,
-	},
-	{
-	"***Section":2,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":23,
-	},
-	{
-	"***Section":3,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":23,
-	},
-	{
-	"***Section":4,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":32,
-	},
-	{
-	"***Section":5,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":32,
-	},
-	{
-	"***Section":6,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":104,
-	},
-	{
-	"***Section":7,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":104,
-	},
-	{
-	"***Section":8,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":104,
-	},
-	{
-	"***Section":9,
-	"***RoomSize":"1x2",
-	"x":25,
-	"y":23,
-	},
-	{
-	"***Section":10,
-	"***RoomSize":"1x2",
-	"x":39,
-	"y":23,
-	},
-	{
-	"***Section":11,
-	"***RoomSize":"1x2",
-	"x":25,
-	"y":104,
-	},
-	{
-	"***Section":12,
-	"***RoomSize":"1x2",
-	"x":39,
-	"y":104,
-	},
-	{
-	"***Section":13,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":24,
-	},
-	{
-	"***Section":14,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":24,
-	},
-	{
-	"***Section":15,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":39,
-	},
-	{
-	"***Section":16,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":39,
-	},
-	{
-	"***Section":17,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":28,
-	},
-	{
-	"***Section":18,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":100,
-	},
-	{
-	"***Section":19,
-	"***RoomSize":"1x2",
-	"x":17,
-	"y":31,
-	},
-	{
-	"***Section":20,
-	"***RoomSize":"1x2",
-	"x":47,
-	"y":31,
-	},
-	{
-	"***Section":21,
-	"***RoomSize":"1x2",
-	"x":24,
-	"y":22,
-	},
-	{
-	"***Section":22,
-	"***RoomSize":"1x2",
-	"x":40,
-	"y":22,
-	},
-	{
-	"***Section":23,
-	"***RoomSize":"1x2",
-	"x":24,
-	"y":39,
-	},
-	{
-	"***Section":24,
-	"***RoomSize":"1x2",
-	"x":40,
-	"y":39,
-	},
-	{
-	"***Section":25,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":31,
-	},
-	{
-	"***Section":26,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":32,
-	"Level":"Upper"
-	},
-	{
-	"***Section":27,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":28,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":29,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":34,
-	},
-	{
-	"***Section":30,
-	"***RoomSize":"1x2",
-	"x":32,
-	"y":34,
-	}
-],
-[
-	{
-	"***Section":0,
-	"***RoomSize":"2x1",
-	"x":64,
-	"y":32,
-	},
-	{
-	"***Section":1,
-	"***RoomSize":"2x1",
-	"x":23,
-	"y":17,
-	},
-	{
-	"***Section":2,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":23,
-	},
-	{
-	"***Section":3,
-	"***RoomSize":"2x1",
-	"x":104,
-	"y":17,
-	},
-	{
-	"***Section":4,
-	"***RoomSize":"2x1",
-	"x":23,
-	"y":32,
-	},
-	{
-	"***Section":5,
-	"***RoomSize":"2x1",
-	"x":104,
-	"y":32,
-	},
-	{
-	"***Section":6,
-	"***RoomSize":"2x1",
-	"x":23,
-	"y":47,
-	},
-	{
-	"***Section":7,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":23,
-	},
-	{
-	"***Section":8,
-	"***RoomSize":"2x1",
-	"x":104,
-	"y":47,
-	},
-	{
-	"***Section":9,
-	"***RoomSize":"2x1",
-	"x":25,
-	"y":23,
-	},
-	{
-	"***Section":10,
-	"***RoomSize":"2x1",
-	"x":39,
-	"y":23,
-	},
-	{
-	"***Section":11,
-	"***RoomSize":"2x1",
-	"x":25,
-	"y":104,
-	},
-	{
-	"***Section":12,
-	"***RoomSize":"2x1",
-	"x":39,
-	"y":104,
-	},
-	{
-	"***Section":13,
-	"***RoomSize":"2x1",
-	"x":23,
-	"y":24,
-	},
-	{
-	"***Section":14,
-	"***RoomSize":"2x1",
-	"x":104,
-	"y":24,
-	},
-	{
-	"***Section":15,
-	"***RoomSize":"2x1",
-	"x":23,
-	"y":39,
-	},
-	{
-	"***Section":16,
-	"***RoomSize":"2x1",
-	"x":104,
-	"y":39,
-	},
-	{
-	"***Section":17,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":28,
-	},
-	{
-	"***Section":18,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":100,
-	},
-	{
-	"***Section":19,
-	"***RoomSize":"2x1",
-	"x":28,
-	"y":31,
-	},
-	{
-	"***Section":20,
-	"***RoomSize":"2x1",
-	"x":100,
-	"y":31,
-	},
-	{
-	"***Section":21,
-	"***RoomSize":"2x1",
-	"x":24,
-	"y":22,
-	},
-	{
-	"***Section":22,
-	"***RoomSize":"2x1",
-	"x":40,
-	"y":22,
-	},
-	{
-	"***Section":23,
-	"***RoomSize":"2x1",
-	"x":24,
-	"y":39,
-	},
-	{
-	"***Section":24,
-	"***RoomSize":"2x1",
-	"x":40,
-	"y":39,
-	},
-	{
-	"***Section":25,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":31,
-	},
-	{
-	"***Section":26,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":32,
-	"Level":"Upper"
-	},
-	{
-	"***Section":27,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":28,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":29,
-	},
-	{
-	"***Section":29,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":34,
-	},
-	{
-	"***Section":30,
-	"***RoomSize":"2x1",
-	"x":32,
-	"y":34,
-	}
-]
+  [
+    {
+      "***Section": 0,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 32
+    },
+    {
+      "***Section": 1,
+      "***RoomSize": "1x1",
+      "x": 18,
+      "y": 17
+    },
+    {
+      "***Section": 2,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 17
+    },
+    {
+      "***Section": 3,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 17
+    },
+    {
+      "***Section": 4,
+      "***RoomSize": "1x1",
+      "x": 17,
+      "y": 32
+    },
+    {
+      "***Section": 5,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 32
+    },
+    {
+      "***Section": 6,
+      "***RoomSize": "1x1",
+      "x": 17,
+      "y": 46
+    },
+    {
+      "***Section": 7,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 46
+    },
+    {
+      "***Section": 8,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 46
+    },
+    {
+      "***Section": 9,
+      "***RoomSize": "1x1",
+      "x": 25,
+      "y": 17
+    },
+    {
+      "***Section": 10,
+      "***RoomSize": "1x1",
+      "x": 39,
+      "y": 17
+    },
+    {
+      "***Section": 11,
+      "***RoomSize": "1x1",
+      "x": 25,
+      "y": 46
+    },
+    {
+      "***Section": 12,
+      "***RoomSize": "1x1",
+      "x": 39,
+      "y": 46
+    },
+    {
+      "***Section": 13,
+      "***RoomSize": "1x1",
+      "x": 17,
+      "y": 24
+    },
+    {
+      "***Section": 14,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 24
+    },
+    {
+      "***Section": 15,
+      "***RoomSize": "1x1",
+      "x": 17,
+      "y": 39
+    },
+    {
+      "***Section": 16,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 39
+    },
+    {
+      "***Section": 17,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 17
+    },
+    {
+      "***Section": 18,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 46
+    },
+    {
+      "***Section": 19,
+      "***RoomSize": "1x1",
+      "x": 17,
+      "y": 31
+    },
+    {
+      "***Section": 20,
+      "***RoomSize": "1x1",
+      "x": 47,
+      "y": 31
+    },
+    {
+      "***Section": 21,
+      "***RoomSize": "1x1",
+      "x": 24,
+      "y": 22
+    },
+    {
+      "***Section": 22,
+      "***RoomSize": "1x1",
+      "x": 40,
+      "y": 22
+    },
+    {
+      "***Section": 23,
+      "***RoomSize": "1x1",
+      "x": 24,
+      "y": 39
+    },
+    {
+      "***Section": 24,
+      "***RoomSize": "1x1",
+      "x": 40,
+      "y": 39
+    },
+    {
+      "***Section": 25,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 31
+    },
+    {
+      "***Section": 26,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 32,
+      "Level": "Upper"
+    },
+    {
+      "***Section": 27,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 28,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 29,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 34
+    },
+    {
+      "***Section": 30,
+      "***RoomSize": "1x1",
+      "x": 32,
+      "y": 34
+    }
+  ],
+  [
+    {
+      "***Section": 0,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 64
+    },
+    {
+      "***Section": 1,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 23
+    },
+    {
+      "***Section": 2,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 23
+    },
+    {
+      "***Section": 3,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 23
+    },
+    {
+      "***Section": 4,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 32
+    },
+    {
+      "***Section": 5,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 32
+    },
+    {
+      "***Section": 6,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 104
+    },
+    {
+      "***Section": 7,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 104
+    },
+    {
+      "***Section": 8,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 104
+    },
+    {
+      "***Section": 9,
+      "***RoomSize": "1x2",
+      "x": 25,
+      "y": 23
+    },
+    {
+      "***Section": 10,
+      "***RoomSize": "1x2",
+      "x": 39,
+      "y": 23
+    },
+    {
+      "***Section": 11,
+      "***RoomSize": "1x2",
+      "x": 25,
+      "y": 104
+    },
+    {
+      "***Section": 12,
+      "***RoomSize": "1x2",
+      "x": 39,
+      "y": 104
+    },
+    {
+      "***Section": 13,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 24
+    },
+    {
+      "***Section": 14,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 24
+    },
+    {
+      "***Section": 15,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 39
+    },
+    {
+      "***Section": 16,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 39
+    },
+    {
+      "***Section": 17,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 28
+    },
+    {
+      "***Section": 18,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 100
+    },
+    {
+      "***Section": 19,
+      "***RoomSize": "1x2",
+      "x": 17,
+      "y": 31
+    },
+    {
+      "***Section": 20,
+      "***RoomSize": "1x2",
+      "x": 47,
+      "y": 31
+    },
+    {
+      "***Section": 21,
+      "***RoomSize": "1x2",
+      "x": 24,
+      "y": 22
+    },
+    {
+      "***Section": 22,
+      "***RoomSize": "1x2",
+      "x": 40,
+      "y": 22
+    },
+    {
+      "***Section": 23,
+      "***RoomSize": "1x2",
+      "x": 24,
+      "y": 39
+    },
+    {
+      "***Section": 24,
+      "***RoomSize": "1x2",
+      "x": 40,
+      "y": 39
+    },
+    {
+      "***Section": 25,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 31
+    },
+    {
+      "***Section": 26,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 32,
+      "Level": "Upper"
+    },
+    {
+      "***Section": 27,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 28,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 29,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 34
+    },
+    {
+      "***Section": 30,
+      "***RoomSize": "1x2",
+      "x": 32,
+      "y": 34
+    }
+  ],
+  [
+    {
+      "***Section": 0,
+      "***RoomSize": "2x1",
+      "x": 64,
+      "y": 32
+    },
+    {
+      "***Section": 1,
+      "***RoomSize": "2x1",
+      "x": 23,
+      "y": 17
+    },
+    {
+      "***Section": 2,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 23
+    },
+    {
+      "***Section": 3,
+      "***RoomSize": "2x1",
+      "x": 104,
+      "y": 17
+    },
+    {
+      "***Section": 4,
+      "***RoomSize": "2x1",
+      "x": 23,
+      "y": 32
+    },
+    {
+      "***Section": 5,
+      "***RoomSize": "2x1",
+      "x": 104,
+      "y": 32
+    },
+    {
+      "***Section": 6,
+      "***RoomSize": "2x1",
+      "x": 23,
+      "y": 47
+    },
+    {
+      "***Section": 7,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 23
+    },
+    {
+      "***Section": 8,
+      "***RoomSize": "2x1",
+      "x": 104,
+      "y": 47
+    },
+    {
+      "***Section": 9,
+      "***RoomSize": "2x1",
+      "x": 25,
+      "y": 23
+    },
+    {
+      "***Section": 10,
+      "***RoomSize": "2x1",
+      "x": 39,
+      "y": 23
+    },
+    {
+      "***Section": 11,
+      "***RoomSize": "2x1",
+      "x": 25,
+      "y": 104
+    },
+    {
+      "***Section": 12,
+      "***RoomSize": "2x1",
+      "x": 39,
+      "y": 104
+    },
+    {
+      "***Section": 13,
+      "***RoomSize": "2x1",
+      "x": 23,
+      "y": 24
+    },
+    {
+      "***Section": 14,
+      "***RoomSize": "2x1",
+      "x": 104,
+      "y": 24
+    },
+    {
+      "***Section": 15,
+      "***RoomSize": "2x1",
+      "x": 23,
+      "y": 39
+    },
+    {
+      "***Section": 16,
+      "***RoomSize": "2x1",
+      "x": 104,
+      "y": 39
+    },
+    {
+      "***Section": 17,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 28
+    },
+    {
+      "***Section": 18,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 100
+    },
+    {
+      "***Section": 19,
+      "***RoomSize": "2x1",
+      "x": 28,
+      "y": 31
+    },
+    {
+      "***Section": 20,
+      "***RoomSize": "2x1",
+      "x": 100,
+      "y": 31
+    },
+    {
+      "***Section": 21,
+      "***RoomSize": "2x1",
+      "x": 24,
+      "y": 22
+    },
+    {
+      "***Section": 22,
+      "***RoomSize": "2x1",
+      "x": 40,
+      "y": 22
+    },
+    {
+      "***Section": 23,
+      "***RoomSize": "2x1",
+      "x": 24,
+      "y": 39
+    },
+    {
+      "***Section": 24,
+      "***RoomSize": "2x1",
+      "x": 40,
+      "y": 39
+    },
+    {
+      "***Section": 25,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 31
+    },
+    {
+      "***Section": 26,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 32,
+      "Level": "Upper"
+    },
+    {
+      "***Section": 27,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 28,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 29
+    },
+    {
+      "***Section": 29,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 34
+    },
+    {
+      "***Section": 30,
+      "***RoomSize": "2x1",
+      "x": 32,
+      "y": 34
+    }
+  ]
 ]

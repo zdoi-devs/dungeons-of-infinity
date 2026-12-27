@@ -1,0 +1,12 @@
+{
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.indentSize": "tabSize",
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+    "prettier.quoteProps": "consistent"
+  },
+  "$requiredExtensions": ["esbenp.prettier-vscode", "nifty.nifty-team-settings"]
+}
