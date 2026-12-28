@@ -43,9 +43,10 @@ async function prepare_discord_notif() {
   env.GITHUB_SHA_SHORT  = process.env.GITHUB_SHA ?? ""
 
   // Commit Data
-  env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
+  env.COMMIT_ID       = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
+  env.COMMIT_COMPARE  = process.env.TRAVIS_COMMIT_RANGE ?? ""
 
-  // Event Data
+    // Event Data
   env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
   env.EVENT_LOG     = process.env.GITHUB_EVENT_PATH ?? ""
   env.EVENT_TYPE    = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
@@ -132,6 +133,62 @@ async function prepare_discord_notif() {
   let color = parseInt("0x000000", 16)
   if (colors[env.COMMIT_AUTHOR]) {
     color = colors[env.COMMIT_AUTHOR]
+  }
+
+  // Hack in Discord User data
+  let discord_users = fileFuncs.getAFile([], "discord_users.json")
+  if (discord_users) {
+    if (discord_users[env.COMMIT_AUTHOR]) {
+      let guildID         = process.env.DISCORD_GUILD_ID
+      if (guildID) {
+        let userID          = discord_users[env.COMMIT_AUTHOR]
+        let guildMemberURL  = `https://discord.com/api/v10/guilds/${guildID}/members/${userID}`
+  
+        if (process.env.DISCORD_TOKEN) {
+          let fetchArgs = [
+            guildMemberURL,
+            {
+              method: "GET",
+              headers: {
+                "Content-type": "application/json",
+                "Accept": "application/json",
+                "Authorization": `Bot ${process.env.DISCORD_TOKEN}`
+              }
+            }
+          ]
+          try {
+            // Send Request
+            let response = await fetch(...fetchArgs)
+      
+            if (!response.ok) {
+              throw new Error(`Request failed: ${response.status} ${await response.text()}`)
+            }
+    
+            const data = await response.json()
+    
+            if (data) {
+              const member      = data
+              const user        = member.user
+              const username    = user.username
+              const avatarHash  = member.avatar ?? user.avatar
+              const avatarURL   = avatarHash
+                ? `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.png`
+                : null
+              if (username) {
+                author.name = username
+              }
+              if (avatarURL) {
+                author.avatar = avatarURL
+                thumbnail.url = avatarURL
+              }
+            }
+          } catch (error) {
+            console.error(`POST request error: ${error}`)
+            console.log(fetchArgs[0],fetchArgs[1].method)
+          }
+        }
+      }
+    }
   }
 
   let emoji = ""

@@ -35,8 +35,13 @@ jobs:
       - name: Node Version
         run: |
           npm run-script ver
+      - name: Build Discord Users DB
+        run: |
+          echo ${{ secrets.DISCORD_USERS }} | base64 -d > discord_users.json
       - name: Build Discord Notification Payload
         env:
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_WEBHOOK_UPDATES: ${{ secrets.DISCORD_WEBHOOK_UPDATES }}
         run: |
           npm run-script discord-notif
