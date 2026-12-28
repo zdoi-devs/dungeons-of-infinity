@@ -1,0 +1,183 @@
+{
+  "order": [ "quartz", "topaz", "turquoise", "citrine", "amethyst", "jade", "diamond", "ruby", "sapphire", "opal" ],
+  "aliases": {
+    "pop":            [ "soda" ],
+    "oil-lamp":       [ "lamp" ],
+    "rod-hearts":     [ "rod-health" ],
+    "pendant-wealth": [ "pendant-rupees" ],
+    "rod-wealth":     [ "rod-rupees" ]
+  },
+  "pagenames": {
+    "food":               "Food",
+    "pop":                "Pop",
+
+    "potion-antidote":    "Antidote Potion",
+    "potion-magic":       "Green Potion",
+    "potion-milk":        "Lon Lon Milk",
+    "potion-health":      "Red Potion",
+    "potion-blue":        "Blue Potion",
+    "rupee":              "Rupee",
+
+    "magic-large":        "Magic Decanter",
+    "bombs":              "Bomb",
+    "arrows":             "Arrow",
+    "bag-inventory":      "Inventory Bag (Level 1)",
+    "heartcontainer":     "Heart Container",
+    "candle":             "Z3DoI-Candle",
+    "lamp":               "Oil Lamp",
+    "pendant-immunity":   "Pendant of Immunity",
+
+    "orb-ice":            "Ice Orb",
+    "ring-bombs":         "Ring of Bombs",
+    "bag-bombs":          "Bomb Bag",
+    "rod-stone":          "Rod of Stone",
+    "rod-ice":            "Rod of Ice",
+    "pendant-direction":  "Pendant of Direction",
+
+    "orb-fire":           "Fire Orb",
+    "ring-arrows":        "Ring of Arrows",
+    "bag-arrows":         "Arrow Quiver",
+    "rod-fire":           "Rod of Fire",
+    "rod-bombs":          "Rod of Bombs",
+    "pendant-secrets":    "Pendant of Secrets",
+
+    "orb-fairy":          "Fairy Orb",
+    "ring-health":        "Ring of Health",
+    "bag-food":           "Food Bag",
+    "rod-health":         "Rod of Hearts",
+    "glove-leather":      "Leather Gloves",
+    "glove-power":        "Power Glove",
+    "glove-super-duper":  "Super-Duper Gloves",
+    "pendant-rupees":     "Pendant of Wealth",
+
+    "ring-rupees":        "Ring of Rupees",
+    "bag-pendant":        "Pendant Bag",
+    "rod-rupees":         "Rod of Wealth",
+    "mail-green":         "Green Mail",
+    "mail-blue":          "Blue Mail",
+    "mail-red":           "Red Mail",
+    "mail-yellow":        "Yellow Mail",
+    "pendant-magic":      "Pendant of Magic",
+
+    "bow":                "Bow",
+    "bag-treasure":       "Treasure Bag",
+    "shield-wooden":      "Wooden Shield",
+    "shield-triforce":    "Triforce Shield",
+    "shield-mirror":      "Z3DoI-Mirror Shield",
+    "shield-golden":      "Z3DoI-Golden Shield",
+    "pendant-revival":    "Pendant of Revival",
+
+    "boomerang":          "Boomerang",
+    "boomerang-red":      "Magical Boomerang",
+    "cape":               "Z3DoI-Magic Cape",
+    "pendant-health":     "Pendant of Health",
+
+    "hookshot":           "Hookshot",
+    "pendant-protection": "Pendant of Protection",
+
+    "sword-basic":        "Basic Sword",
+    "sword-iron":         "Iron Sword",
+    "sword-long":         "Long Sword",
+    "sword-dragon":       "Dragon Sword",
+    "sword-blood":        "Blood Sword",
+    "sword-master":       "Master Sword"
+  },
+  "data": {
+    "quartz": {
+      "quartz":     { "item": "soda", "q": 2 },
+      "topaz":      { "item": "food", "q": 2 },
+      "turquoise":  { "item": "soda", "q": 3 },
+      "citrine":    { "item": "food", "q": 2 },
+      "amethyst":   { "item": "potion-antidote" },
+      "jade":       { "item": "potion-magic" },
+      "diamond":    { "item": "potion-milk" },
+      "ruby":       { "item": "potion-health" },
+      "sapphire":   { "item": "potion-blue" },
+      "opal":       { "item": "rupee" }
+    },
+    "topaz": {
+      "topaz":      { "item": "magic-large" },
+      "turquoise":  { "item": "bombs",  "q": 10 },
+      "citrine":    { "item": "arrows", "q": 60 },
+      "amethyst":   { "item": "rupee" },
+      "jade":       { "item": "magic-large", "q": 2 },
+      "diamond":    { "item": "bag-inventory" },
+      "ruby":       { "item": "heartcontainer" },
+      "sapphire":   { "item": ["candle", "lamp"] },
+      "opal":       { "item": "pendant-immunity" }
+    },
+    "turquoise": {
+      "turquoise":  { "item": "orb-ice", "q": 5 },
+      "citrine":    { "item": "rupee" },
+      "amethyst":   { "item": "rupee" },
+      "jade":       { "item": "ring-bombs" },
+      "diamond":    { "item": "bag-bombs" },
+      "ruby":       { "item": "rod-stone" },
+      "sapphire":   { "item": "rod-ice" },
+      "opal":       { "item": "pendant-direction" }
+    },
+    "citrine": {
+      "citrine":  { "item": "orb-fire", "q": 5 },
+      "amethyst": { "item": "rupee" },
+      "jade":     { "item": "ring-arrows" },
+      "diamond":  { "item": "bag-arrows" },
+      "ruby":     { "item": "rod-fire" },
+      "sapphire": { "item": "rod-bombs" },
+      "opal":     { "item": "pendant-secrets" }
+    },
+    "amethyst": {
+      "amethyst": { "item": "orb-fairy", "q": 2 },
+      "jade":     { "item": "ring-health" },
+      "diamond":  { "item": "bag-food" },
+      "ruby":     { "item": "rod-health" },
+      "sapphire": { "item": [
+        "glove-leather",
+        "glove-power",
+        "glove-super-duper"
+      ] },
+      "opal":     { "item": "pendant-rupees" }
+    },
+    "jade": {
+      "jade":     { "item": "ring-rupees" },
+      "diamond":  { "item": "bag-pendant" },
+      "ruby":     { "item": "rod-rupees" },
+      "sapphire": { "item": [
+        "mail-green",
+        "mail-blue",
+        "mail-red",
+        "mail-yellow"
+      ] },
+      "opal":     { "item": "pendant-magic" }
+    },
+    "diamond": {
+      "diamond":  { "item": "bow" },
+      "ruby":     { "item": "bag-treasure" },
+      "sapphire": { "item": [
+        "shield-wooden",
+        "shield-triforce",
+        "shield-mirror",
+        "shield-golden"
+      ] },
+      "opal":     { "item": "pendant-revival" }
+    },
+    "ruby": {
+      "ruby":     { "item": [ "boomerang", "boomerang-red" ] },
+      "sapphire": { "item": "cape" },
+      "opal":     { "item": "pendant-health" }
+    },
+    "sapphire": {
+      "sapphire": { "item": "hookshot" },
+      "opal":     { "item": "pendant-protection" }
+    },
+    "opal": {
+      "opal": { "item": [
+        "sword-basic",
+        "sword-iron",
+        "sword-long",
+        "sword-dragon",
+        "sword-blood",
+        "sword-master"
+      ] }
+    }
+  }
+}
