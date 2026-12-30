@@ -25,6 +25,7 @@ env/*
 
 # Node
 node_modules/
+discord_users.json
 
 # ROMs and emulator-related files
 *.sfc
