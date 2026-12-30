@@ -210,6 +210,7 @@ async function prepare_discord_notif() {
       emoji = "📝"
       for (let commit of event_manifest.commits) {
         let commit_message = commit.message
+        // Commit Time for timestamp
         timestamp = commit.timestamp
         let commit_title = ""
         if (commit_message.indexOf("\n\n") > -1) {
@@ -267,41 +268,57 @@ async function prepare_discord_notif() {
     env.PULL_SHA = process.env.TRAVIS_PULL_REQUEST_SHA ?? ""
     query = "pull/" + env.PULL_ID
 
-    let pr = {
-      id: env.PULL_ID,
-      url: `http://github.com/` + env.REPO_SLUG + "/" + query
-    }
-    let pr_title = event_manifest?.pull_request?.title ?? "???"
-
-    // If we've got a branch name
-    if (event_manifest?.pull_request?.head?.ref) {
-      // If we've got an account name
-      if (event_manifest?.pull_request?.head?.repo?.name) {
-        // If the account name isn't the same as recipient
-        if (event_manifest.pull_request.head.repo.name != env.REPO_NAME) {
-          // Notate it
-          pr.id += ":"
-          pr.id += event_manifest.pull_request.head.repo.name
+    // If we've got Pull Request info
+    if (event_manifest?.pull_request) {
+      let pr = {
+        id: env.PULL_ID,
+        url: `http://github.com/` + env.REPO_SLUG + "/" + query
+      }
+      let pr_title = event_manifest?.pull_request?.title ?? "???"
+  
+      // Updated Time, if no timestamp yet
+      if (!timestamp) {
+        if (event_manifest.pull_request?.updated_at) {
+          timestamp = event_manifest.pull_request.updated_at
         }
       }
-      // Notate branch name
-      pr.id += ":"
-      pr.id += event_manifest.pull_request.head.ref
-    }
-
-    // More-specific action for this Pull Request
-    if (event_manifest?.action) {
-      switch (event_manifest.action) {
-        case "synchronize":
-          env.EVENT_ACTION = "pushed to"
-          break
-        default:
-          env.EVENT_ACTION = event_manifest.action
-          break
+      // Created Time, if no timestamp yet
+      if (!timestamp) {
+        if (event_manifest.pull_request?.created_at) {
+          timestamp = event_manifest.pull_request.created_at
+        }
       }
-    }
 
-    env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
+      // If we've got a branch name
+      if (event_manifest.pull_request?.head?.ref) {
+        // If we've got an account name
+        if (event_manifest.pull_request?.head?.repo?.name) {
+          // If the account name isn't the same as recipient
+          if (event_manifest.pull_request.head.repo.name != env.REPO_NAME) {
+            // Notate it
+            pr.id += ":"
+            pr.id += event_manifest.pull_request.head.repo.name
+          }
+        }
+        // Notate branch name
+        pr.id += ":"
+        pr.id += event_manifest.pull_request.head.ref
+      }
+  
+      // More-specific action for this Pull Request
+      if (event_manifest?.action) {
+        switch (event_manifest.action) {
+          case "synchronize":
+            env.EVENT_ACTION = "pushed to"
+            break
+          default:
+            env.EVENT_ACTION = event_manifest.action
+            break
+        }
+      }
+  
+      env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
+    }
   }
   // Push
   if (env.EVENT_TYPE?.indexOf("push") > -1) {
@@ -323,12 +340,14 @@ async function prepare_discord_notif() {
     }
   }
 
-  // Timestamp
+  // Repository Updated Time, if no timestamp yet
   if (!timestamp) {
     if (event_manifest?.repository?.updated_at) {
       timestamp = event_manifest.repository.updated_at
     }
   }
+
+  // Current UTC Time, if no timestamp yet
   if (!timestamp) {
     let utc_now = moment.utc().format()
     timestamp = utc_now
