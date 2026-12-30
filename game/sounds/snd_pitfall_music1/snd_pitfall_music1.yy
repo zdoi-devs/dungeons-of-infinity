@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_pitfall_music1",
+  "audioGroupId":{
+    "name":"audiogroup_Music",
+    "path":"audiogroups/audiogroup_Music",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":19.243515,
+  "exportDir":"",
+  "name":"snd_pitfall_music1",
+  "parent":{
+    "name":"Pitfall",
+    "path":"folders/Sounds/Sound Effects/Pitfall.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_pitfall_music1.wav",
+  "volume":1.0,
+}

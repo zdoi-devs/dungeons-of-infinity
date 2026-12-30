@@ -3,8 +3,8 @@
   "%Name":"Sitting NPC Notes",
   "name":"Sitting NPC Notes",
   "parent":{
-    "name":"NPCs",
-    "path":"folders/Objects/Characters/NPCs.yy",
+    "name":"Notes",
+    "path":"folders/Notes.yy",
   },
   "resourceType":"GMNotes",
   "resourceVersion":"2.0",

@@ -1,2 +1,0 @@
-PixelRender_Normal();
-

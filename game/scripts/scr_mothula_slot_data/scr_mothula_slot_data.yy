@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_mothula_slot_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_mothula_slot_data",
+  "parent":{
+    "name":"Minigames",
+    "path":"folders/Scripts/Data/Minigames.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

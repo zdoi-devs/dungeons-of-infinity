@@ -1,0 +1,145 @@
+# Project structure
+
+This page explains how the GameMaker project in `game/` is organized and how the game runs. Read it before your first change. The rules for writing code are in the [code style](../CODE_STYLE.md).
+
+## Folders
+
+These are the folders you see in GameMaker's asset browser:
+
+```
+Objects/
+  Actors/            Player, enemies, bosses, NPCs, items, projectiles
+  Effects/           Short-lived visuals: explosions, sparkles, splashes
+  Globals/           One of each: game, camera, renderer, music, debug overlays
+  Level/             Doors, switches, traps, shops, lights, walls, liftable objects, arcades, the mines
+  Parents/           Objects that others inherit from
+  Screens/           Title, intro, menus, credits
+  UI/                HUD, map, inventory, dialogue
+Scripts/
+  Data/              Enums, macros and tables
+  Global/            Functions that work the same for every caller
+  Instance/          Functions that use the variables of the calling instance
+Sprites/             Same layout as Objects, plus Collision Masks and Tile Sets
+Sounds/              Music and Sound Effects
+Rooms/  Fonts/  Paths/  Sequences/  Shaders/  Tile Sets/  Notes/
+Input/  XGASOFT/     Third-party libraries. See below.
+```
+
+`Data`, `Global` and `Instance` are divided into the same areas: Audio, Bosses, Data Structures, Dungeon, Enemies, Items, Level, Math, Minigames, NPCs, Player, Rendering, Session, System and UI. An area is left out where it would be empty.
+
+### Enemy folders
+
+Enemies are grouped by how they behave, with the same folders for objects and sprites:
+
+| Folder | Enemies that... |
+|--------|-----------------|
+| `Airborne` | fly, float or drop from above |
+| `Burrowing` | hide in the ground |
+| `Generators` | stay in place and create projectiles or other enemies |
+| `Jumping` | move in jumps |
+| `Soldiers` | are soldiers, with their weapons |
+| `Statues` | look like statues until they wake up or open |
+| `Traps` | are hazards rather than creatures |
+| `Walking` | walk or slide over the floor |
+| `Unfinished` | have sprites and data, but no code yet |
+
+### Third-party libraries
+
+| Library | Where | What it does |
+|---------|-------|--------------|
+| Input | `Input/` in `game/` | Keyboard, mouse and gamepad controls |
+| GML+ and Xzip | `XGASOFT/` in `game/` | Extra functions, and compressed archives |
+| SNAP | `Third Party/` in `editors/` | JSON, and copies of structs |
+| Retro Palette Swapper | `Third Party/` in `editors/dungeon-editor/` | Palette swaps |
+
+Do not change how a library works. Fix problems in our own code, or report them to the author. Settings for Input are the exception: they are in `Input/00 Configuration`, and are meant to be edited.
+
+The layout of these files was changed to match our formatting, so a new version from the author looks different in Git. To update a library, import the new version in GameMaker, restore our settings in `Input/00 Configuration`, and put the update in a Pull Request of its own.
+
+### Editors
+
+`editors/dungeon-editor/` and `editors/room-template-parser/` are separate GameMaker projects. They use the same folders, names and code style as the game. The fields they save are read by the game, so never rename a field written in `PascalCase` in only one place.
+
+### Finding code
+
+| You want to change... | Look in... |
+|-----------------------|------------|
+| How often something appears | `scr_spawn_chance_data` |
+| What an enemy can do, and in which levels it appears | `scr_enemy_data` |
+| The behavior of one enemy | its object, e.g. `obj_enemy_rat` |
+| Behavior that all enemies share | `obj_enemy`, `scr_enemy_*` |
+| Item names, descriptions, prices and effects | `scr_item_functions`, `scr_item_instance_functions` |
+| Link's states and movement | `obj_link`, `scr_link_*` |
+| Level generation | `scr_dungeon_*`, `scr_room_template_*` |
+| What is placed in a room | `scr_special_object_instance_functions`, `scr_forced_special_object_instance_functions` |
+| Menu pages | `obj_menu` (title), `obj_menu_game` (pause), `scr_menu_*` |
+| Saved games and settings | `scr_user_functions`, `scr_user_instance_functions` |
+
+## How the game runs
+
+1. **`rm_init`** creates `obj_init`. It reads `options.ini`, sets up the window and calls `init_game()`, which loads the templates and fills all data tables.
+2. **`rm_title`** shows the title screen.
+3. **`rm_menu`** shows the title menu. The player picks a user, a character, challenges and starting gear.
+4. **`rm_dungeon`** is where the game is played. Its creation code creates the global objects: `obj_render`, `obj_music`, `obj_hud`, `obj_link`, `obj_camera` and `obj_game`.
+5. `obj_game` calls `dungeon_init_level()`, or restores the saved run. Every level is built inside `rm_dungeon`. There is no GameMaker room for each level.
+
+### Levels
+
+A level is made from two kinds of data files:
+
+- **Dungeon templates** (`data_d`) describe the layout of a level: which rooms exist and how they connect. They are made with the dungeon editor in `editors/dungeon-editor/`.
+- **Room templates** (`data_r`) describe the inside of a room: walls, stairs, water and the places where objects may appear. They are drawn in Tiled (`data/room-templates/`) and converted with `editors/room-template-parser/`.
+
+The generator picks a dungeon template, chooses a room template with matching doors for each room, and flips or rotates it if needed. Then it draws the tiles and creates the objects.
+
+`global.level` holds the current level, and `global.level.Rooms` its rooms. The macro `CURRENT_ROOM` stands for `global.level.Rooms[_room_index]`, so it needs a local variable or parameter named `_room_index`.
+
+### Floors
+
+A room can have two floors, `UPPER` and `LOWER`. Most layers exist twice, such as `Objs_Upper` and `Objs_Lower`. Objects store their floor in `floor_level`, and only touch things on the same floor. Use the `obj_collision*` functions instead of `place_meeting`, because they check the floor.
+
+### Positions and height
+
+Objects that can jump or be thrown have three positions:
+
+- `x` and `y_base` are where the shadow is. Use them for collisions.
+- `z` is the height above the ground.
+- `y` is where the sprite is drawn. It is calculated from `y_base` and `z`.
+
+Change the vertical position with `obj_set_y()`, so that all three stay correct.
+
+### Pausing
+
+`global.paused` stops the game while menus and dialogues are open. Every Step event of a moving object has to respect it. These macros do that:
+
+| Macro | Use it in |
+|-------|-----------|
+| `PAUSE_CHECK` | enemies. Also stops them while they are stunned, frozen and so on. |
+| `PAUSE_OBJ` | other objects with alarms |
+| `PAUSE_IMAGE_EXIT` | objects without alarms |
+| `PAUSE_IMAGE` | objects that only animate |
+
+### Drawing
+
+`pixel_render()` starts the shader that adds lighting, palette swaps and color tints. `pixel_render_dim()` does the same for objects that Link's lamp shines on. Call `shader_reset()` when you are done. `obj_render` draws the finished picture to the screen.
+
+### Dialogue
+
+A conversation is a small program stored in a grid named `db_script`. Each row is one step, such as `DB_SCRIPT_CODE.DIALOGUE`, `IF_GOTO` or `END`. `obj_dialogue_box` runs it. For a single message, use `msg_box()`.
+
+## Save data
+
+The game writes `Users` (all user slots and saved runs) and `options.ini` to GameMaker's save folder.
+
+**Existing saves must keep working.** Fields that are saved are written in `PascalCase`, and must not be renamed. Saved lists such as preferences and stats use enums as positions, so only add new members at the end. Update `user_verify_integrity()` when you add a field, so that older saves get it too.
+
+## Example: adding an enemy
+
+1. Create the sprites in the matching folder of `Sprites/Actors/Enemies`, named `spr_enemy_<name>...`.
+2. Create `obj_enemy_<name>` in the same folder of `Objects/Actors/Enemies` with `obj_enemy` as its parent. A simple enemy to learn from is `obj_enemy_rat`.
+3. Add it to `enemies_init_data()` with its energy, attack, reactions to weapons and levels.
+4. Add its sprites to `enemy_update_sprite()`.
+5. Add it to the lists in `spawn_enemies()`.
+6. Test it in a level where it can appear. Try the sword, bombs and rods on it, open a menu while it moves, and lead it next to water, holes and walls.
+
+*Before you start: new content usually belongs in a mod or a fork. See [Contributing](../CONTRIBUTING.md).*

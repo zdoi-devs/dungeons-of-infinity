@@ -16,10 +16,24 @@ editors/
 data/
   room-templates/          Tiled room template maps (*.json) + "Tiled Objects" images
   sample-saves/            Example save/user data for testing
-art/                       Art sources (Aseprite files, tileset, title screen, characters, misc)
-docs/                      Game manual sources, design diagrams, screenshots, reference material
+art/                       Art sources, one folder per subject (characters, items, tileset, title, ...)
+  reference/               Sprite sheets and screenshots used as reference
+docs/                      Project structure, game manual sources, design diagrams, screenshots, reference material
+licenses/                  Licenses of the source code and artwork
+resources/                 Files and scripts for building and releasing
 tools/                     List of external tools (binaries not included)
 ```
+
+## Contributing
+
+| Read this | To learn |
+|-----------|----------|
+| [Contributing](CONTRIBUTING.md) | What we accept, and how to submit it |
+| [Code style](CODE_STYLE.md) | How to format, name and document code |
+| [Project structure](docs/PROJECT_STRUCTURE.md) | Where things are, and how the game works |
+| [Branches](BRANCHES.md) | How a change gets into a release |
+| [Building](BUILDING.md) | How to run the game from source |
+| [Instructions for AI tools](AGENTS.md) | What AI tools may and may not do here |
 
 # Original Archives
 The original version of this repo is separately hosted at the sites below, if you need them for any reason:

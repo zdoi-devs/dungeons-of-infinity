@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_aghanim_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_aghanim_functions",
+  "parent":{
+    "name":"Bosses",
+    "path":"folders/Scripts/Global/Bosses.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

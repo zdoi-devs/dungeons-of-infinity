@@ -1,1 +1,0 @@
-ScriptNext = true;

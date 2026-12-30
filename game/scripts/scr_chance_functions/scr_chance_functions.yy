@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_chance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_chance_functions",
+  "parent":{
+    "name":"Math",
+    "path":"folders/Scripts/Global/Math.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

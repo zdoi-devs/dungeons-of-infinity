@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_shop_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_shop_functions",
+  "parent":{
+    "name":"NPCs",
+    "path":"folders/Scripts/Global/NPCs.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

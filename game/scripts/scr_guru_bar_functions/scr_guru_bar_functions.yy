@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_guru_bar_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_guru_bar_functions",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Scripts/Global/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

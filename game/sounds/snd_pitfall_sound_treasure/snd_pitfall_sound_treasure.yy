@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_pitfall_sound_treasure",
+  "audioGroupId":{
+    "name":"audiogroup_SFX",
+    "path":"audiogroups/audiogroup_SFX",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":0.343333,
+  "exportDir":"",
+  "name":"snd_pitfall_sound_treasure",
+  "parent":{
+    "name":"Pitfall",
+    "path":"folders/Sounds/Sound Effects/Pitfall.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_pitfall_sound_treasure.wav",
+  "volume":0.7,
+}

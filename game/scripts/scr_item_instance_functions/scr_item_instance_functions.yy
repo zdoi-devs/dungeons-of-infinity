@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_item_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_item_instance_functions",
+  "parent":{
+    "name":"Items",
+    "path":"folders/Scripts/Instance/Items.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

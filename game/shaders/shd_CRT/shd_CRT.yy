@@ -1,7 +1,7 @@
 {
   "$GMShader":"",
-  "%Name":"shd_CRT",
-  "name":"shd_CRT",
+  "%Name":"shd_crt",
+  "name":"shd_crt",
   "parent":{
     "name":"Shaders",
     "path":"folders/Shaders.yy",

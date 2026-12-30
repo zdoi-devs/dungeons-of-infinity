@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_enemy_sprite_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_enemy_sprite_instance_functions",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Scripts/Instance/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

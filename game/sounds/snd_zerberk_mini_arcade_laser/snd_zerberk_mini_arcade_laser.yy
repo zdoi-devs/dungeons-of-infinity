@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_zerberk_mini_arcade_laser",
+  "audioGroupId":{
+    "name":"audiogroup_SFX",
+    "path":"audiogroups/audiogroup_SFX",
+  },
+  "bitDepth":1,
+  "channelFormat":1,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":0.14161,
+  "exportDir":"",
+  "name":"snd_zerberk_mini_arcade_laser",
+  "parent":{
+    "name":"Mini Arcade",
+    "path":"folders/Sounds/Sound Effects/Mini Arcade.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_zerberk_mini_arcade_laser.wav",
+  "volume":0.8,
+}

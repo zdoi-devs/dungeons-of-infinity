@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_soldier_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_soldier_functions",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Scripts/Global/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

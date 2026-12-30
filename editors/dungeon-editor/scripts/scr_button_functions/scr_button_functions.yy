@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_button_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_button_functions",
+  "parent":{
+    "name":"UI",
+    "path":"folders/Scripts/Global/UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_door_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_door_instance_functions",
+  "parent":{
+    "name":"Dungeon",
+    "path":"folders/Scripts/Instance/Dungeon.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

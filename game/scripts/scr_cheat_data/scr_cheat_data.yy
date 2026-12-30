@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_cheat_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_cheat_data",
+  "parent":{
+    "name":"Session",
+    "path":"folders/Scripts/Data/Session.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

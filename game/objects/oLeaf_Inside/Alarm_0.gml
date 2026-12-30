@@ -1,1 +1,0 @@
-AlwaysRotate = true;
