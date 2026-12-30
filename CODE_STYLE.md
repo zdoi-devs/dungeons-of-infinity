@@ -196,3 +196,4 @@ Every asset goes in the folder of its type, then into the folder that describes 
 
 - **GameMaker**: in the preferences of the code editor, set the tab size to 2 and turn on converting tabs to spaces. Keep Feather turned on.
 - **Visual Studio Code** (for JSON, Markdown and scripts): use the [shared settings](https://github.com/zdoi-devs/dungeons-of-infinity/tree/ce-unstable/.vscode). VS Code offers to install the recommended extensions when you open the repository. One of them, *Nifty Team Settings*, applies `settings.shared.json`.
+- **Prettier** (for JSON, Markdown, YAML and scripts): the rules are in `.prettierrc.json`, and VS Code uses them for *Format Document*. JSON is also formatted when you save. Prettier does not support GML, and `.prettierignore` keeps it away from the files that GameMaker writes.

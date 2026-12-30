@@ -4,7 +4,11 @@ Thumbs.db
 desktop.ini
 
 # Editor / local settings
-.vscode/
+.vscode/*
+
+# Do track Shared Settings
+!.vscode/extensions.json
+!.vscode/settings.shared.json
 
 # GameMaker build output and caches
 *.yyz
