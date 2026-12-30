@@ -5,6 +5,7 @@ function menu_continue_game() {
   audio_play_sound(snd_text_done, 1, false);
   global.save_level = true;
   global.is_continuing = true;
+  user_load_personal_best();
   room_goto(rm_dungeon);
 }
 
