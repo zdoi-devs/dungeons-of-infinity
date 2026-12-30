@@ -31,8 +31,12 @@ check_pendent_secret = false;
 
 hud_set_positions(DIR_LEFT);
 
+// Use correct data folder
+// If Linux: game.unx
+// If Windows: data.win
+var _data_file = (os_type == os_linux) ? "game.unx" : "data.win";
 var _paths = [
-  working_directory + "data.win",
+  working_directory + _data_file,
   working_directory + "data/data_d",
   working_directory + "data/data_r",
   parameter_string(0)
