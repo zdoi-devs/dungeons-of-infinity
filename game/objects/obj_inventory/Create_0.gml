@@ -2,26 +2,27 @@
 
 depth = -1000;
 
-X = obj_camera.X + global.inventory.Bags[INVENTORY_BAG.MAIN].X;
-Y = obj_camera.Y + global.inventory.Bags[INVENTORY_BAG.MAIN].Y;
+var _bags = global.inventory.Bags;
+var _main_bag = _bags[INVENTORY_BAG.MAIN];
+var _selected = global.inventory.SlotSelected;
 
-global.inventory.Bags[INVENTORY_BAG.MAIN].Status = INVENTORY_BAG_STATUS.OPENING;
-global.inventory.Bags[INVENTORY_BAG.MAIN].Position = 0;
+X = obj_camera.X + _main_bag.X;
+Y = obj_camera.Y + _main_bag.Y;
+
+_main_bag.Status = INVENTORY_BAG_STATUS.OPENING;
+_main_bag.Position = 0;
 
 open_speed = 0.10;
 
-bag_count[INVENTORY_BAG.FOOD] = inventory_count_bag_items(INVENTORY_BAG.FOOD);
-bag_count[INVENTORY_BAG.BOMBS] = inventory_count_bag_items(INVENTORY_BAG.BOMBS);
-bag_count[INVENTORY_BAG.PENDANTS] = inventory_count_bag_items(INVENTORY_BAG.PENDANTS);
-bag_count[INVENTORY_BAG.GEMS] = inventory_count_bag_items(INVENTORY_BAG.GEMS);
+inventory_update_bag_counts();
 
-// If cursor is inside special bag and there's no items, then move cursor outside of bag
-switch (global.inventory.SlotSelected[0]) {
+// If the selector is inside a special bag that is empty now, move it out, to the slot that shows the bag
+switch (_selected[0]) {
   case INVENTORY_BAG.FOOD:
   case INVENTORY_BAG.BOMBS:
   case INVENTORY_BAG.PENDANTS:
   case INVENTORY_BAG.GEMS:
-    if (bag_count[global.inventory.SlotSelected[0]] == 0) {
+    if (bag_count[_selected[0]] == 0) {
       global.inventory.SlotSelected[1] = global.inventory.SlotSelected[0];
       global.inventory.SlotSelected[0] = INVENTORY_BAG.MAIN;
     }
@@ -30,113 +31,82 @@ switch (global.inventory.SlotSelected[0]) {
 
 inventory_update();
 
-// Disable top row slots that don't have items, enable the rest.
-var i;
-for (i = 0; i < global.inventory.Bags[INVENTORY_BAG.MAIN].Columns; i++) {
-  var _slot = global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[i];
+// The first row of the main bag shows the other bags. Only those that Link owns can be selected
+var _item_data = global.inventory.ItemData;
+_main_bag.Slots[INVENTORY_BAG.GEAR].Enabled = true;
+_main_bag.Slots[INVENTORY_BAG.FOOD].Enabled = _item_data[ITEM_CLASS.FOOD_BAG].Owns[0];
+_main_bag.Slots[INVENTORY_BAG.BOMBS].Enabled = _item_data[ITEM_CLASS.BOMB_BAG].Owns[0];
+_main_bag.Slots[INVENTORY_BAG.PENDANTS].Enabled = _item_data[ITEM_CLASS.PENDANT_BAG].Owns[0];
+_main_bag.Slots[INVENTORY_BAG.GEMS].Enabled = _item_data[ITEM_CLASS.GEM_BAG].Owns[0];
 
-  switch (i) {
-    default:
-      _slot.Enabled = false;
-      break;
-    case INVENTORY_BAG.GEAR:
-      _slot.Enabled = true;
-      break;
-    case INVENTORY_BAG.FOOD:
-      _slot.Enabled = global.inventory.ItemData[ITEM_CLASS.FOOD_BAG].Owns[0];
-      break;
-    case INVENTORY_BAG.BOMBS:
-      _slot.Enabled = global.inventory.ItemData[ITEM_CLASS.BOMB_BAG].Owns[0];
-      break;
-    case INVENTORY_BAG.PENDANTS:
-      _slot.Enabled = global.inventory.ItemData[ITEM_CLASS.PENDANT_BAG].Owns[0];
-      break;
-    case INVENTORY_BAG.GEMS:
-      _slot.Enabled = global.inventory.ItemData[ITEM_CLASS.GEM_BAG].Owns[0];
-      break;
-  }
-}
-
-// Make sure to close any bag that's still open and isn't selected
+// Open the bag the selector is in or on, and close any other bag that is still open
 var _bag_index_selected = global.inventory.SlotSelected[0];
-var _slot_index_selected = global.inventory.SlotSelected[1];
+var _open_bag_index = _bag_index_selected == INVENTORY_BAG.MAIN ? global.inventory.SlotSelected[1] : _bag_index_selected;
 
 for (var _bag_index = 0; _bag_index < INVENTORY_BAGS; _bag_index++) {
   if (_bag_index == INVENTORY_BAG.MAIN)
     continue;
 
-  var _bag = global.inventory.Bags[_bag_index];
-
-  var _open_bag = (_bag_index_selected == INVENTORY_BAG.MAIN && _slot_index_selected == _bag_index) || (_bag_index_selected != INVENTORY_BAG.MAIN && _bag_index_selected == _bag_index);
-
-  if (_open_bag) {
-    _bag.Status = INVENTORY_BAG_STATUS.OPEN;
-    _bag.Position = 1;
-  } else {
-    _bag.Status = INVENTORY_BAG_STATUS.CLOSED;
-    _bag.Position = 0;
-  }
+  var _is_open = _bag_index == _open_bag_index;
+  _bags[_bag_index].Status = _is_open ? INVENTORY_BAG_STATUS.OPEN : INVENTORY_BAG_STATUS.CLOSED;
+  _bags[_bag_index].Position = _is_open ? 1 : 0;
 }
 
-hover_debounce = true;
+hover_debounce = true; // True until the slot under the selector was equipped by "Equip on hover"
+
+#region Item menu
+// Row of actions at the bottom of the main bag. The arrays below are indexed by INVENTORY_ACTION.
+
 menu_enable = false;
-
-menu_items = 4;
-menu_item_grid = ds_grid_create(2, menu_items); // x0 = menu caption, x1 = enable status
-i = 0;
-menu_item_grid[# 0, i] = text_get("inventory.equip"); menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = text_get("inventory.use"); menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = text_get("inventory.drop"); menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = text_get("inventory.info"); menu_item_grid[# 1, i] = true;
-
-menu_seperator = string_repeat(" ", 3);
-menu_str = "";
-menu_item_pos[0] = 0;
-draw_set_font(global.font_small);
-for (i = 0; i < menu_items; i++) {
-  menu_item_w[i] = string_width(menu_item_grid[# 0, i]);
-  menu_str += (menu_item_grid[# 0, i] + (i < menu_items - 1 ? menu_seperator : ""));
-  menu_item_pos[i + 1] = string_width(menu_str);
-}
-menu_str_w = string_width(menu_str);
-menu_x = X + ((global.inventory.Bags[INVENTORY_BAG.MAIN].W - menu_str_w) / 2) + 1;
-menu_text_y = Y + global.inventory.Bags[INVENTORY_BAG.MAIN].H - 13;
-
 menu_selection_index = 0;
 
+menu_item_labels = [text_get("inventory.equip"), text_get("inventory.use"), text_get("inventory.drop"), text_get("inventory.info")];
+menu_items = array_length(menu_item_labels);
+menu_item_enabled = array_create(menu_items, true);
+
+// All labels are joined into one text, which is drawn in grey. The possible actions are then drawn over
+// it in white, so remember where each label starts
+menu_str = "";
+menu_item_pos = array_create(menu_items, 0);
+menu_item_w = array_create(menu_items, 0);
+draw_set_font(global.font_small);
+for (var i = 0; i < menu_items; i++) {
+  if (i > 0)
+    menu_str += string_repeat(" ", 3);
+  menu_item_pos[i] = string_width(menu_str);
+  menu_item_w[i] = string_width(menu_item_labels[i]);
+  menu_str += menu_item_labels[i];
+}
+menu_x = X + ((_main_bag.W - string_width(menu_str)) / 2) + 1;
+menu_text_y = Y + _main_bag.H - 13;
+
+#endregion
+
+// Holding strafe fans out every bag at once
 fan = INVENTORY_FAN_STATUS.NONE;
 fan_x_offset = INVENTORY_SLOT_W + 12;
-fan_position = 0;
+fan_position = 0; // 0 is closed, 1 is fully fanned out
 
 audio_play_sound(snd_pickup, 1, false);
+
+#region Info dialogue
 
 db_script = 0;
 db_init = false;
 db_started = false;
 
-//------INFO------
-
 /// @function db_script_function_inventory_item_info()
 /// @desc Returns the name and description of the selected item.
 /// @return {String} The text
 function db_script_function_inventory_item_info() {
-  var _bag_index = global.inventory.SlotSelected[0];
-  var _slot_index = global.inventory.SlotSelected[1];
-
-  var _bag = global.inventory.Bags[_bag_index];
-  var _slot = _bag.Slots[_slot_index];
-
-  var _item_class = _slot.ItemClass;
-  var _item_index = _slot.ItemIndex;
-  var _item_amount = _slot.Amount;
-
-  return text_get("item.info_box", [item_name(_item_class, _item_index, _item_amount), item_info(_item_class, _item_index)]);
+  var _slot = global.inventory.Bags[global.inventory.SlotSelected[0]].Slots[global.inventory.SlotSelected[1]];
+  return text_get("item.info_box", [item_name(_slot.ItemClass, _slot.ItemIndex, _slot.Amount), item_info(_slot.ItemClass, _slot.ItemIndex)]);
 }
 
 db_script_info = ds_grid_create(3, 2);
-i = 0;
+db_script_info[# 0, 0] = DB_SCRIPT_CODE.DIALOGUE; db_script_info[# 1, 0] = method(self, db_script_function_inventory_item_info); db_script_info[# 2, 0] = 1;
+db_script_info[# 0, 1] = DB_SCRIPT_CODE.END; db_script_info[# 1, 1] = 0;
 
-var _addr = 0; db_script_info[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script_info[# ++i, _addr] = method(self, db_script_function_inventory_item_info); db_script_info[# ++i, _addr] = 1; i = 0;
-_addr = 1; db_script_info[# 0, _addr] = DB_SCRIPT_CODE.END; db_script_info[# ++i, _addr] = 0; i = 0;
+#endregion
 
 global.paused = true;

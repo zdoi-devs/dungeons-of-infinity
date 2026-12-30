@@ -1,110 +1,97 @@
 /// @function inventory_draw_bags()
-/// @desc Draws every open bag with its items and selector.
+/// @desc Draws every open bag with its items, then the selector.
 /// @self Id.Instance
 function inventory_draw_bags() {
-  var _bag_alpha, _bag;
-  for (var _b = 0; _b < INVENTORY_BAGS; _b++) {
-    var _bag_index = global.inventory_draw_bag_order[_b];
+  // The whole inventory fades together with the main bag
+  var _main_bag = global.inventory.Bags[INVENTORY_BAG.MAIN];
+  var _is_fading = _main_bag.Status == INVENTORY_BAG_STATUS.OPENING || _main_bag.Status == INVENTORY_BAG_STATUS.CLOSING;
+  var _alpha = _is_fading ? _main_bag.Position : 1;
 
-    _bag = global.inventory.Bags[_bag_index];
+  for (var i = 0; i < INVENTORY_BAGS; i++) {
+    var _bag_index = global.inventory_draw_bag_order[i];
+    var _bag = global.inventory.Bags[_bag_index];
 
     if (_bag.Status == INVENTORY_BAG_STATUS.CLOSED)
       continue;
 
-    switch (global.inventory.Bags[INVENTORY_BAG.MAIN].Status) {
-      case INVENTORY_BAG_STATUS.OPENING:
-      case INVENTORY_BAG_STATUS.CLOSING:
-        _bag_alpha = global.inventory.Bags[INVENTORY_BAG.MAIN].Position;
-        break;
-
-      default:
-        _bag_alpha = 1;
-        break;
-    }
-
-    pixel_render(false, false, true, spr_hud_window_inventory_pal, _bag_index, false, [],, _bag_alpha);
+    // Every bag has its own colors in the palette
+    pixel_render(false, false, true, spr_hud_window_inventory_pal, _bag_index, false, [],, _alpha);
     draw_sprite_stretched(sprite_index, 0, obj_camera.X + _bag.X, obj_camera.Y + _bag.Y, _bag.W, _bag.H);
     shader_reset();
 
-    draw_set_alpha(_bag_alpha);
-
-    switch (_bag_index) {
-      case INVENTORY_BAG.MAIN:
-        // Main bag area
-        for (var i = 0; i < global.inventory.Bags[INVENTORY_BAG.MAIN].Columns; i++) {
-          var _slot = global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[i];
-
-          var _slot_x = obj_camera.X + _slot.X;
-          var _slot_y = obj_camera.Y + _slot.Y;
-
-          if (_slot.Enabled) {
-            draw_sprite(spr_inventory_slot, 0, _slot_x, _slot_y);
-          } else {
-            var _pos_x = _slot_x + 10;
-            var _pos_y = Y + 25;
-
-            switch (i) {
-              case INVENTORY_BAG.FOOD:
-              case INVENTORY_BAG.BOMBS:
-              case INVENTORY_BAG.PENDANTS:
-              case INVENTORY_BAG.GEMS:
-                draw_sprite(spr_inventory_greyed_bag, 0, _pos_x, _pos_y);
-                break;
-            }
-          }
-
-          inventory_draw_item(_bag_index, i);
-        }
-
-        // tunic
-        draw_sprite(spr_hud_tunic, max(global.inventory.ItemData[ITEM_CLASS.TUNIC].Index, 0), obj_camera.X + global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[0].X + 2, obj_camera.Y + global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[0].Y + 4);
-
-        // Main rows
-        for (var i = global.inventory.Bags[INVENTORY_BAG.MAIN].Columns; i < global.inventory.Bags[INVENTORY_BAG.MAIN].SlotCount; i++) {
-          var _slot = global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[i];
-
-          var _slot_x = obj_camera.X + _slot.X;
-          var _slot_y = obj_camera.Y + _slot.Y;
-
-          draw_sprite(_slot.Locked ? spr_inventory_slot_locked : spr_inventory_slot, 0, _slot_x, _slot_y);
-
-          inventory_draw_item(_bag_index, i);
-        }
-
-        break;
-
-      default:
-        var _obj_offset_x = (_bag.X - _bag.X1);
-        var _obj_offset_y = (_bag.Y - _bag.Y1);
-
-        draw_set_alpha(_bag_alpha);
-
-        for (var i = 0; i < _bag.SlotCount; i++) {
-          var _slot_x = obj_camera.X + _bag.Slots[i].X + _obj_offset_x;
-          var _slot_y = obj_camera.Y + _bag.Slots[i].Y + _obj_offset_y;
-          draw_sprite(spr_inventory_slot, 0, _slot_x, _slot_y);
-          inventory_draw_item(_bag_index, i, _obj_offset_x, _obj_offset_y);
-        }
-
-        break;
-    }
+    draw_set_alpha(_alpha);
+    if (_bag_index == INVENTORY_BAG.MAIN)
+      inventory_draw_main_bag_slots();
+    else
+      inventory_draw_bag_slots(_bag_index);
   }
 
-  var _bag_selected = global.inventory.SlotSelected[0];
-  var _slot_selected = global.inventory.SlotSelected[1];
-
-  var _selector_bag = global.inventory.Bags[_bag_selected];
-  var _slot_offset_x = (_selector_bag.X - _selector_bag.X1);
-  var _slot_offset_y = (_selector_bag.Y - _selector_bag.Y1);
-
-  var _slot_position_x = global.inventory.Bags[_bag_selected].Slots[_slot_selected].X + _slot_offset_x;
-  var _slot_position_y = global.inventory.Bags[_bag_selected].Slots[_slot_selected].Y + _slot_offset_y;
-
-  draw_set_alpha(_bag.Position);
-
-  draw_sprite_stretched(spr_inventory_selection, 0, obj_camera.X + _slot_position_x, obj_camera.Y + _slot_position_y, 20, 20);
-
+  draw_set_alpha(_main_bag.Position);
+  inventory_draw_selector();
   draw_set_alpha(1);
+}
+
+/// @function inventory_draw_main_bag_slots()
+/// @desc Draws the slots of the main bag: the row with the other bags, then the rows with items.
+/// @self Id.Instance
+function inventory_draw_main_bag_slots() {
+  var _bag = global.inventory.Bags[INVENTORY_BAG.MAIN];
+
+  for (var i = 0; i < _bag.SlotCount; i++) {
+    var _slot = _bag.Slots[i];
+    var _slot_x = obj_camera.X + _slot.X;
+    var _slot_y = obj_camera.Y + _slot.Y;
+
+    if (i >= _bag.Columns)
+      draw_sprite(_slot.Locked ? spr_inventory_slot_locked : spr_inventory_slot, 0, _slot_x, _slot_y);
+    else if (_slot.Enabled)
+      draw_sprite(spr_inventory_slot, 0, _slot_x, _slot_y);
+    else if (i != INVENTORY_BAG.GEAR)
+      draw_sprite(spr_inventory_greyed_bag, 0, _slot_x + 10, Y + 25); // Bag that Link does not own yet
+
+    inventory_draw_item(INVENTORY_BAG.MAIN, i);
+
+    // The gear bag is not an item, so its slot shows Link's tunic
+    if (i == INVENTORY_BAG.GEAR)
+      draw_sprite(spr_hud_tunic, max(global.inventory.ItemData[ITEM_CLASS.TUNIC].Index, 0), _slot_x + 2, _slot_y + 4);
+  }
+}
+
+/// @function inventory_draw_bag_slots(_bag_index)
+/// @desc Draws the slots of a bag that slides out of the main bag.
+/// @self Id.Instance
+/// @param {Enum.INVENTORY_BAG} _bag_index Bag to draw
+function inventory_draw_bag_slots(_bag_index) {
+  // Slot positions are those of the closed bag, so add how far it has moved
+  var _bag = global.inventory.Bags[_bag_index];
+  var _offset_x = _bag.X - _bag.X1;
+  var _offset_y = _bag.Y - _bag.Y1;
+
+  for (var i = 0; i < _bag.SlotCount; i++) {
+    draw_sprite(spr_inventory_slot, 0, obj_camera.X + _bag.Slots[i].X + _offset_x, obj_camera.Y + _bag.Slots[i].Y + _offset_y);
+    inventory_draw_item(_bag_index, i, _offset_x, _offset_y);
+  }
+}
+
+/// @function inventory_draw_selector()
+/// @desc Draws the frame around the selected slot. It moves along with its bag.
+/// @self Id.Instance
+function inventory_draw_selector() {
+  var _bag = global.inventory.Bags[global.inventory.SlotSelected[0]];
+  var _slot = _bag.Slots[global.inventory.SlotSelected[1]];
+  var _x = _slot.X + _bag.X - _bag.X1;
+  var _y = _slot.Y + _bag.Y - _bag.Y1;
+  draw_sprite_stretched(spr_inventory_selection, 0, obj_camera.X + _x, obj_camera.Y + _y, 20, 20);
+}
+
+/// @function inventory_update_bag_counts()
+/// @desc Counts the items in the special bags, for the numbers shown on them.
+/// @self Id.Instance
+function inventory_update_bag_counts() {
+  bag_count[INVENTORY_BAG.FOOD] = inventory_count_bag_items(INVENTORY_BAG.FOOD);
+  bag_count[INVENTORY_BAG.BOMBS] = inventory_count_bag_items(INVENTORY_BAG.BOMBS);
+  bag_count[INVENTORY_BAG.PENDANTS] = inventory_count_bag_items(INVENTORY_BAG.PENDANTS);
+  bag_count[INVENTORY_BAG.GEMS] = inventory_count_bag_items(INVENTORY_BAG.GEMS);
 }
 
 /// @function inventory_draw_item(_bag_index, _slot_index, [_offset_x], [_offset_y])
@@ -115,69 +102,52 @@ function inventory_draw_bags() {
 /// @param {Real} [_offset_x] Extra x offset
 /// @param {Real} [_offset_y] Extra y offset
 function inventory_draw_item(_bag_index, _slot_index, _offset_x = 0, _offset_y = 0) {
-  var _item_class = global.inventory.Bags[_bag_index].Slots[_slot_index].ItemClass;
-  var _item_index = global.inventory.Bags[_bag_index].Slots[_slot_index].ItemIndex;
+  var _slot = global.inventory.Bags[_bag_index].Slots[_slot_index];
+  var _item_class = _slot.ItemClass;
+  var _item_index = _slot.ItemIndex;
 
   if (_item_class == -1)
     exit;
 
-  // Get item sprite
-  var _spr_ind;
-  switch (_item_class) {
-    case ITEM_CLASS.SWORD:
-      _spr_ind = spr_item_sword_inventory;
-      break;
-    default:
-      _spr_ind = object_get_sprite(obj_index_from_item_class(_item_class));
-      break;
-  }
+  // Swords have a separate sprite for the inventory
+  var _spr_ind = _item_class == ITEM_CLASS.SWORD ? spr_item_sword_inventory : object_get_sprite(obj_index_from_item_class(_item_class));
 
-  switch (_item_class) {
-    case ITEM_CLASS.MOON_PEARL:
-      _item_index = global.level.switch_block_active_color;
-      break;
-  }
+  // The Moon Pearl has the color of the blocks that are down
+  if (_item_class == ITEM_CLASS.MOON_PEARL)
+    _item_index = global.level.switch_block_active_color;
 
-  var _slot_position_x = obj_camera.X + global.inventory.Bags[_bag_index].Slots[_slot_index].X + _offset_x;
-  var _slot_position_y = obj_camera.Y + global.inventory.Bags[_bag_index].Slots[_slot_index].Y + _offset_y;
+  var _slot_x = obj_camera.X + _slot.X + _offset_x;
+  var _slot_y = obj_camera.Y + _slot.Y + _offset_y;
 
-  offset = inventory_get_pos_offset(_spr_ind, _item_index);
-  var _draw_item_x = _slot_position_x + offset[0] + 2;
-  var _draw_item_y = _slot_position_y + offset[1] + 1;
+  var _spr_offset = inventory_get_pos_offset(_spr_ind, _item_index);
+  draw_sprite(_spr_ind, _item_index, _slot_x + _spr_offset[0] + 2, _slot_y + _spr_offset[1] + 1);
 
-  draw_sprite(_spr_ind, _item_index, _draw_item_x, _draw_item_y);
-
-  var _draw_amount, _item_amount;
+  // Amount in the corner. The quiver and the bags show what is inside them
+  var _item_amount = _slot.Amount;
+  var _draw_amount = false;
   switch (_item_class) {
     case ITEM_CLASS.ARROW_QUIVER:
-      if (global.inventory.ItemData[ITEM_CLASS.ARROW_QUIVER].Owns[0]) {
-        _item_amount = global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0];
-        _draw_amount = true;
-      }
+      _item_amount = global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0];
+      _draw_amount = global.inventory.ItemData[ITEM_CLASS.ARROW_QUIVER].Owns[0];
       break;
 
     case ITEM_CLASS.FOOD_BAG:
     case ITEM_CLASS.BOMB_BAG:
     case ITEM_CLASS.PENDANT_BAG:
     case ITEM_CLASS.GEM_BAG:
-      var _inventory_bag = item_class_to_inventory_bag(_item_class);
-      if (global.inventory.ItemData[_item_class].Owns[0]) {
-        _item_amount = bag_count[_inventory_bag];
-        _draw_amount = _item_amount > 0;
-      }
+      _item_amount = bag_count[item_class_to_inventory_bag(_item_class)];
+      _draw_amount = global.inventory.ItemData[_item_class].Owns[0] && _item_amount > 0;
       break;
 
     default:
-      _item_amount = global.inventory.Bags[_bag_index].Slots[_slot_index].Amount;
-      _draw_amount = global.item_data[_item_class].Type == ITEM_TYPE.INV_CHRG || global.inventory.Bags[_bag_index].Slots[_slot_index].Amount > 1;
+      _draw_amount = global.item_data[_item_class].Type == ITEM_TYPE.INV_CHRG || _item_amount > 1;
       break;
   }
 
-  draw_set_halign(fa_right);
-
   if (_draw_amount) {
+    draw_set_halign(fa_right);
     draw_set_font(global.font_item_values);
-    draw_text(_slot_position_x + 18, _slot_position_y + 11, _item_amount == 0 ? "O" : string(_item_amount));
+    draw_text(_slot_x + 18, _slot_y + 11, _item_amount == 0 ? "O" : string(_item_amount));
   }
   draw_set_halign(fa_left);
 }
@@ -195,8 +165,9 @@ function inventory_use_item(_slot, _from_inventory) {
   if (_bag_index == -1 || _slot_index == -1)
     return false;
 
-  var _item_class = global.inventory.Bags[_bag_index].Slots[_slot_index].ItemClass;
-  var _item_index = global.inventory.Bags[_bag_index].Slots[_slot_index].ItemIndex;
+  var _inv_slot = global.inventory.Bags[_bag_index].Slots[_slot_index];
+  var _item_class = _inv_slot.ItemClass;
+  var _item_index = _inv_slot.ItemIndex;
 
   var _error = false;
 
@@ -226,12 +197,13 @@ function inventory_use_item(_slot, _from_inventory) {
       break;
 
     case ITEM_CLASS.ROD:
+      // The rod is stuck in a charger right now
       with (obj_rod_charger) {
         if (rod_inserted)
           exit;
       }
 
-      if (global.inventory.Bags[_bag_index].Slots[_slot_index].Amount > 0) {
+      if (_inv_slot.Amount > 0) {
         with (obj_link)
           link_update_state(LINK_STATE.ROD);
         inventory_add(_item_class, _item_index, -1, [_bag_index, _slot_index]);
@@ -243,7 +215,7 @@ function inventory_use_item(_slot, _from_inventory) {
       break;
 
     case ITEM_CLASS.RING:
-      _error = inventory_use_ring(_item_index, _error);
+      _error = inventory_use_ring(_item_index);
       break;
 
     case ITEM_CLASS.POWDER:
@@ -274,11 +246,13 @@ function inventory_use_item(_slot, _from_inventory) {
       break;
 
     case ITEM_CLASS.CAPE:
+      // The cape drains magic while it is worn, so putting it on only needs some to be left
       if (magic_use(1) > 0) {
         magic_use(-1); // Put back the amount used to check
         if (instance_exists(global.inventory_inst))
           global.inventory.Bags[INVENTORY_BAG.MAIN].Status = INVENTORY_BAG_STATUS.CLOSING;
         with (obj_link) {
+          // Using it again takes the cape off
           if (instance_exists(obj_cape)) {
             instance_destroy(obj_cape);
           } else {
@@ -299,9 +273,9 @@ function inventory_use_item(_slot, _from_inventory) {
         item_consume(_item_class, _item_index);
 
         if (global.item_data[_item_class].Type == ITEM_TYPE.INV_STK || global.item_data[_item_class].Type == ITEM_TYPE.INV_NO_STK) {
-          global.inventory.Bags[_bag_index].Slots[_slot_index].Amount--;
+          _inv_slot.Amount--;
 
-          if (global.inventory.Bags[_bag_index].Slots[_slot_index].Amount <= 0)
+          if (_inv_slot.Amount <= 0)
             inventory_delete_slot([_bag_index, _slot_index]);
 
           inventory_update();
@@ -318,83 +292,81 @@ function inventory_use_item(_slot, _from_inventory) {
   return !_error;
 }
 
-/// @function inventory_use_ring(_item_index, _error)
-/// @desc Turns Link into the form of the equipped ring, or back.
+/// @function inventory_use_ring(_item_index)
+/// @desc Trades magic for what the ring gives: health, rupees, bombs or arrows.
 /// @self Id.Instance
-/// @param {Real} _item_index Index of the item in its class
-/// @param {Bool} _error True when the item can't be used
-/// @return {Bool} True when the item can't be used
-function inventory_use_ring(_item_index, _error) {
+/// @param {Enum.RING} _item_index Variant of the ring
+/// @return {Bool} True if the ring could not be used
+function inventory_use_ring(_item_index) {
   var _magic_used = magic_use(8);
-  if (_magic_used == 0) {
-    _error = true;
-  } else {
-    switch (_item_index) {
-      case RING.HEALTH:
-        if (health_add(RING_HEALTH_AMOUNT) == 0) {
-          _error = true;
-          break;
-        }
+  if (_magic_used == 0)
+    return true;
+
+  var _error = false;
+  switch (_item_index) {
+    case RING.HEALTH:
+      if (health_add(RING_HEALTH_AMOUNT) == 0)
+        _error = true;
+      else
         audio_play_sound(snd_health_refill, 1, false);
-        break;
-      case RING.RUPEES:
-        if (!item_consume(ITEM_CLASS.RUPEE, 0, RING_RUPEE_AMOUNT)) {
-          _error = true;
-          break;
-        }
+      break;
+
+    case RING.RUPEES:
+      if (!item_consume(ITEM_CLASS.RUPEE, 0, RING_RUPEE_AMOUNT))
+        _error = true;
+      else
         audio_play_sound(snd_rupee_get, 1, false);
-        break;
-      case RING.BOMBS:
-        var _added;
-        if (global.inventory.ItemData[ITEM_CLASS.BOMB_BAG].Owns[0]) {
-          _added = item_consume(ITEM_CLASS.BOMBS, 0, RING_BOMB_AMOUNT);
-        } else {
-          _added = inventory_add(ITEM_CLASS.BOMBS, 0, RING_BOMB_AMOUNT);
-        }
+      break;
 
-        if (!_added) {
-          var _drop_pos = item_drop_pos();
-          item_drop(_drop_pos[0], _drop_pos[1], ITEM_CLASS.BOMBS, 0, RING_BOMB_AMOUNT, ITEM_FROM.INVENTORY);
-        }
-        break;
+    case RING.BOMBS:
+      inventory_give_ammo(ITEM_CLASS.BOMBS, ITEM_CLASS.BOMB_BAG, RING_BOMB_AMOUNT);
+      break;
 
-      case RING.ARROWS:
-        if (global.inventory.ItemData[ITEM_CLASS.ARROW_QUIVER].Owns[0]) {
-          _added = item_consume(ITEM_CLASS.ARROWS, 0, RING_ARROW_AMOUNT);
-        } else {
-          _added = inventory_add(ITEM_CLASS.ARROWS, 0, RING_ARROW_AMOUNT);
-        }
-        if (!_added) {
-          var _drop_pos = item_drop_pos();
-          item_drop(_drop_pos[0], _drop_pos[1], ITEM_CLASS.ARROWS, 0, RING_ARROW_AMOUNT, ITEM_FROM.INVENTORY);
-        }
-        break;
-    }
-
-    if (_error)
-      global.inventory.ItemData[ITEM_CLASS.MAGIC].Amount = min(global.inventory.ItemData[ITEM_CLASS.MAGIC].Amount + _magic_used, MAGIC_AMOUNT_MAX);
+    case RING.ARROWS:
+      inventory_give_ammo(ITEM_CLASS.ARROWS, ITEM_CLASS.ARROW_QUIVER, RING_ARROW_AMOUNT);
+      break;
   }
 
-  if (!_error) {
-    if (_magic_used > 0) {
-      audio_play_sound(snd_cane_magic, 1, false);
-      audio_play_sound(snd_text_done, 1, false);
-      audio_play_sound(snd_throw, 1, false);
-    } else {
-      _error = true;
-    }
+  if (_error) {
+    // Nothing was gained, so give the magic back
+    var _magic_data = global.inventory.ItemData[ITEM_CLASS.MAGIC];
+    _magic_data.Amount = min(_magic_data.Amount + _magic_used, MAGIC_AMOUNT_MAX);
+    return true;
   }
 
-  return _error;
+  audio_play_sound(snd_cane_magic, 1, false);
+  audio_play_sound(snd_text_done, 1, false);
+  audio_play_sound(snd_throw, 1, false);
+  return false;
+}
+
+/// @function inventory_give_ammo(_item_class, _container_class, _amount)
+/// @desc Gives Link bombs or arrows. If he has no room for them, they drop to the floor.
+/// @self Id.Instance
+/// @param {Enum.ITEM_CLASS} _item_class ITEM_CLASS.BOMBS or ITEM_CLASS.ARROWS
+/// @param {Enum.ITEM_CLASS} _container_class Bag that holds them: the bomb bag or the quiver
+/// @param {Real} _amount Amount to give
+function inventory_give_ammo(_item_class, _container_class, _amount) {
+  // With the bag, they are picked up like any pickup. Without it, they need a slot
+  var _is_added = global.inventory.ItemData[_container_class].Owns[0]
+    ? item_consume(_item_class, 0, _amount)
+    : inventory_add(_item_class, 0, _amount);
+
+  if (!_is_added) {
+    var _drop_pos = item_drop_pos();
+    item_drop(_drop_pos[0], _drop_pos[1], _item_class, 0, _amount, ITEM_FROM.INVENTORY);
+  }
 }
 
 /// @function inventory_use_carried_item(_slot, _item_class, _item_index, _from_inventory)
-/// @desc Takes a bomb, gem, orb or wish stone out of the bag, into Link's hands.
-/// @param {Real} _slot Slot the item is in
+/// @desc Takes a bomb, gem, orb or wish stone out of the bag, into Link's hands. With the item button,
+/// bombs are placed on the floor instead.
+/// @param {Array} _slot Slot the item is in, as [bag index, slot index]
 /// @param {Enum.ITEM_CLASS} _item_class Class of the item
 /// @param {Real} _item_index Index of the item in its class
 /// @param {Bool} _from_inventory True when the item was used from the inventory screen
 function inventory_use_carried_item(_slot, _item_class, _item_index, _from_inventory) {
+  // No room to put something down in a doorway
   if (obj_link.in_door_block_item || obj_link.in_door_house || !obj_link.in_door_aligned)
     exit;
 
@@ -414,66 +386,59 @@ function inventory_use_carried_item(_slot, _item_class, _item_index, _from_inven
       break;
   }
 
-  var _inst;
+  // Create it in front of Link
+  var _x = obj_link.x;
+  var _y = obj_link.y;
   switch (obj_link.facing) {
     case DIR_LEFT:
-      _inst = instance_create_layer(obj_link.x - 14, obj_link.y, obj_link.layer, _obj_index, { from: ITEM_FROM.INVENTORY, floor_level: obj_link.floor_level });
+      _x -= 14;
       break;
     case DIR_RIGHT:
-      _inst = instance_create_layer(obj_link.x + 14, obj_link.y, obj_link.layer, _obj_index, { from: ITEM_FROM.INVENTORY, floor_level: obj_link.floor_level });
+      _x += 14;
       break;
     case DIR_UP:
-      _inst = instance_create_layer(obj_link.x, obj_link.y - 12, obj_link.layer, _obj_index, { from: ITEM_FROM.INVENTORY, floor_level: obj_link.floor_level });
+      _y -= 12;
       break;
     case DIR_DOWN:
-      _inst = instance_create_layer(obj_link.x, obj_link.y + 12, obj_link.layer, _obj_index, { from: ITEM_FROM.INVENTORY, floor_level: obj_link.floor_level });
+      _y += 12;
       break;
   }
+  var _inst = instance_create_layer(_x, _y, obj_link.layer, _obj_index, { from: ITEM_FROM.INVENTORY, floor_level: obj_link.floor_level });
   _inst.Index = _item_index;
 
-  with (obj_link) {
-    if (_item_class == ITEM_CLASS.BOMBS) {
-      if (!_from_inventory) {
-        _inst.alarm[0] = BOMB_IGNITE_DELAY; // Ignite bomb
-        break; // If not using bomb from inventory, don't pickup
-      }
-    }
-    link_update_state(LINK_STATE.PICK_UP, _inst);
+  if (_item_class == ITEM_CLASS.BOMBS && !_from_inventory) {
+    _inst.alarm[0] = BOMB_IGNITE_DELAY;
+  } else {
+    with (obj_link)
+      link_update_state(LINK_STATE.PICK_UP, _inst);
   }
 
   // Inf. Bombs cheat
   if (!(_item_class == ITEM_CLASS.BOMBS && cheat_on("Cheat_Inf_Bombs")))
     inventory_add(_item_class, _item_index, -1, _slot);
-
-  if (obj_link.state == LINK_STATE.PICK_UP)
-    exit;
 }
 
 /// @function inventory_get_pos_offset(_sprite_index, _item_index)
 /// @desc Returns how far to move an item sprite so it sits centered in its slot.
-/// @self Id.Instance
 /// @param {Asset.GMSprite} _sprite_index Sprite of the item
 /// @param {Real} _item_index Variant of the item inside its class (e.g. a SWORDS or POTION value)
 /// @return {Array} [x offset, y offset]
 function inventory_get_pos_offset(_sprite_index, _item_index) {
-  // Inventory sprites have all sorts of sizes and x/y offsets, so this function sends back how much we wish to offset the sprite when drawing it on the inventory sprite.
-  // Default is just sprite_get_x/yoffset(), most sprites this will already work. Some others we shift some more
-
-  offset[0] = sprite_get_xoffset(_sprite_index);
-  offset[1] = sprite_get_yoffset(_sprite_index);
+  // Undoing the origin of the sprite is enough for most items. Smaller ones are moved a bit further
+  var _offset = [sprite_get_xoffset(_sprite_index), sprite_get_yoffset(_sprite_index)];
 
   switch (_sprite_index) {
     case spr_item_boomerang:
     case spr_item_coupon:
     case spr_item_letter:
-      offset[0] += 1;
-      offset[1] += 3;
+      _offset[0] += 1;
+      _offset[1] += 3;
       break;
 
     case spr_item_mirror:
     case spr_item_book:
-      offset[0] += 1;
-      offset[1] += 1;
+      _offset[0] += 1;
+      _offset[1] += 1;
       break;
 
     case spr_item_arrow_quiver:
@@ -504,72 +469,193 @@ function inventory_get_pos_offset(_sprite_index, _item_index) {
     case spr_item_moon_pearl:
     case spr_item_mushroom:
     case spr_item_treasure:
-      offset[1] += 1;
+      _offset[1] += 1;
       break;
 
     case spr_item_tunic:
     case spr_item_powder:
     case spr_item_wish_stone:
-      offset[1] += 2;
+      _offset[1] += 2;
       break;
   }
 
-  return offset;
+  return _offset;
 }
 
-/// @function inventory_move_selection(_bag_index_selected, _slot_index_selected, _item_class_selected, _item_index_selected)
-/// @desc Moves the cursor of the inventory screen.
+/// @function inventory_step_slots()
+/// @desc Controls of the inventory screen while no item menu is open: moves the selector, equips items
+/// and opens the item menu.
 /// @self Id.Instance
-/// @param {Real} _bag_index_selected Bag of the selected slot
-/// @param {Real} _slot_index_selected Selected slot
-/// @param {Enum.ITEM_CLASS} _item_class_selected Item in the selected slot, or -1
-/// @param {Real} _item_index_selected Index of the selected item in its class
-function inventory_move_selection(_bag_index_selected, _slot_index_selected, _item_class_selected, _item_index_selected) {
-  if (input_check_pressed("up")) {
-    inventory_set_selector(DIR_UP);
+function inventory_step_slots() {
+  var _dir = DIR_NONE;
+  if (input_check_pressed("up"))
+    _dir = DIR_UP;
+  else if (input_check_pressed("down"))
+    _dir = DIR_DOWN;
+  else if (input_check_pressed("left"))
+    _dir = DIR_LEFT;
+  else if (input_check_pressed("right"))
+    _dir = DIR_RIGHT;
+
+  if (_dir != DIR_NONE) {
+    inventory_set_selector(_dir);
     hover_debounce = true;
-  } else if (input_check_pressed("down")) {
-    inventory_set_selector(DIR_DOWN);
-    hover_debounce = true;
-  } else if (input_check_pressed("left")) {
-    inventory_set_selector(DIR_LEFT);
-    hover_debounce = true;
+    return;
+  }
+
+  var _bag_index = global.inventory.SlotSelected[0];
+  var _slot_index = global.inventory.SlotSelected[1];
+  var _item_class = global.inventory.Bags[_bag_index].Slots[_slot_index].ItemClass;
+  if (_item_class == -1)
+    return;
+
+  var _can_equip = global.item_data[_item_class].CanEquip;
+  if (_can_equip && global.hover_equip && hover_debounce) {
+    // Equip on hover: once for every move of the selector
+    inventory_try_equip(_bag_index, _slot_index);
+    hover_debounce = false;
+  } else if (_can_equip && input_check_pressed("item")) {
+    inventory_try_equip(_bag_index, _slot_index);
+  } else if (input_check_pressed("sword")) {
+    inventory_open_item_menu();
+  }
+}
+
+/// @function inventory_open_item_menu()
+/// @desc Opens the menu for the selected item, on the first action that is possible.
+/// @self Id.Instance
+function inventory_open_item_menu() {
+  var _slot = global.inventory.Bags[global.inventory.SlotSelected[0]].Slots[global.inventory.SlotSelected[1]];
+  var _item_class = _slot.ItemClass;
+  var _item_data = global.item_data[_item_class];
+
+  // Info is always possible, so there is always something to select
+  menu_item_enabled[INVENTORY_ACTION.EQUIP] = _item_data.CanEquip;
+  menu_item_enabled[INVENTORY_ACTION.USE] = _item_data.CanUse && item_can_use(_item_class, _slot.ItemIndex);
+
+  // The sword can also be dropped before the first dungeon
+  var _can_drop = _item_data.CanDrop && !obj_link.in_door_facing;
+  menu_item_enabled[INVENTORY_ACTION.DROP] = _can_drop || (_item_class == ITEM_CLASS.SWORD && global.level.Index == DUNGEON_LEVEL.START);
+
+  menu_selection_index = 0;
+  if (!menu_item_enabled[menu_selection_index])
+    inventory_move_item_menu(1);
+
+  menu_enable = true;
+
+  audio_play_sound(snd_text_done, 1, false);
+}
+
+/// @function inventory_move_item_menu(_dir)
+/// @desc Moves the selection of the item menu to the next possible action, wrapping around.
+/// @self Id.Instance
+/// @param {Real} _dir -1 for left, 1 for right
+function inventory_move_item_menu(_dir) {
+  do {
+    menu_selection_index = (menu_selection_index + _dir + menu_items) mod menu_items;
+  } until (menu_item_enabled[menu_selection_index]);
+}
+
+/// @function inventory_step_item_menu()
+/// @desc Controls of the inventory screen while the item menu is open.
+/// @self Id.Instance
+function inventory_step_item_menu() {
+  if (input_check_pressed("left")) {
+    inventory_move_item_menu(-1);
+    audio_play_sound(snd_text, 1, false);
   } else if (input_check_pressed("right")) {
-    inventory_set_selector(DIR_RIGHT);
-    hover_debounce = true;
-  } else if (_item_class_selected != -1) {
-    if (global.hover_equip == true && hover_debounce == true && global.item_data[_item_class_selected].CanEquip) {
-      var _target = inventory_resolve_bomb_bag(_bag_index_selected, _slot_index_selected);
-      if (_target[0] != -1) {
-        global.inventory.SlotEquiped[0] = _target[0];
-        global.inventory.SlotEquiped[1] = _target[1];
-        audio_play_sound(snd_text_done, 1, false);
-      }
-      hover_debounce = false;
-    } else if (input_check_pressed("item") && global.item_data[_item_class_selected].CanEquip) {
-      var _target = inventory_resolve_bomb_bag(_bag_index_selected, _slot_index_selected);
-      if (_target[0] != -1) {
-        global.inventory.SlotEquiped[0] = _target[0];
-        global.inventory.SlotEquiped[1] = _target[1];
-        audio_play_sound(snd_text_done, 1, false);
-      }
-    } else if (input_check_pressed("sword")) {
-      // Enable menu items based on conditions
-      menu_item_grid[# 1, 0] = global.item_data[_item_class_selected].CanEquip;
+    inventory_move_item_menu(1);
+    audio_play_sound(snd_text, 1, false);
+  } else if (input_check_pressed("sword")) {
+    inventory_run_item_action(menu_selection_index);
+  } else if (input_check_pressed("action")) {
+    menu_enable = false;
+  }
+}
 
-      menu_item_grid[# 1, 1] = global.item_data[_item_class_selected].CanUse && item_can_use(_item_class_selected, _item_index_selected);
+/// @function inventory_run_item_action(_action)
+/// @desc Runs an action of the item menu on the selected item.
+/// @self Id.Instance
+/// @param {Enum.INVENTORY_ACTION} _action Action to run
+function inventory_run_item_action(_action) {
+  // Using an item decides for itself whether the menu closes
+  if (_action == INVENTORY_ACTION.USE) {
+    inventory_use_selected_item();
+    return;
+  }
 
-      var _can_drop = global.item_data[_item_class_selected].CanDrop && !obj_link.in_door_facing;
-      menu_item_grid[# 1, 2] = _can_drop || (_item_class_selected == ITEM_CLASS.SWORD && global.level.Index == DUNGEON_LEVEL.START);
+  var _bag_index = global.inventory.SlotSelected[0];
+  var _slot_index = global.inventory.SlotSelected[1];
+  var _slot = global.inventory.Bags[_bag_index].Slots[_slot_index];
 
-      menu_selection_index = 0;
-      while (!menu_item_grid[# 1, menu_selection_index]) {
-        menu_selection_index = (menu_selection_index + 1) mod menu_items;
-      }
+  switch (_action) {
+    case INVENTORY_ACTION.EQUIP:
+      if (!inventory_try_equip(_bag_index, _slot_index))
+        audio_play_sound_stopall(snd_error);
+      break;
 
-      menu_enable = true;
-
+    case INVENTORY_ACTION.DROP:
+      var _drop_pos = item_drop_pos();
+      var _dropped_item_inst = item_drop(_drop_pos[0], _drop_pos[1], _slot.ItemClass, _slot.ItemIndex, _slot.Amount, ITEM_FROM.INVENTORY);
+      _dropped_item_inst.get_show_dialogue = false; // Link already knows the item when he picks it up again
+      inventory_delete_slot(INVENTORY_SELECTED_SLOT);
+      inventory_update();
       audio_play_sound(snd_text_done, 1, false);
-    }
+      break;
+
+    case INVENTORY_ACTION.INFO:
+      // The Step event opens the dialogue box
+      db_init = true;
+      db_script = db_script_info;
+      break;
+  }
+
+  menu_enable = false;
+}
+
+/// @function inventory_use_selected_item()
+/// @desc Uses the selected item, then closes the item menu or the whole inventory if the item needs it.
+/// Both stay open if the item could not be used.
+/// @self Id.Instance
+function inventory_use_selected_item() {
+  var _bag_index = global.inventory.SlotSelected[0];
+  var _slot_index = global.inventory.SlotSelected[1];
+  var _slot = global.inventory.Bags[_bag_index].Slots[_slot_index];
+  var _item_class = _slot.ItemClass; // Using the last one empties the slot, so remember what it was
+
+  if (!item_can_use(_item_class, _slot.ItemIndex)) {
+    audio_play_sound_stopall(snd_error);
+    return;
+  }
+
+  var _is_used = inventory_use_item(INVENTORY_SELECTED_SLOT, true);
+  audio_play_sound(snd_text_done, 1, false);
+  if (!_is_used)
+    return;
+
+  switch (_item_class) {
+    default:
+      menu_enable = false;
+      break;
+
+    case ITEM_CLASS.RING:
+      break; // Rings are often used several times in a row, so keep the menu open
+
+    // Link holds these in his hands now, or changes right away
+    case ITEM_CLASS.BOMBS:
+    case ITEM_CLASS.ORB:
+    case ITEM_CLASS.STAR:
+    case ITEM_CLASS.GEM:
+    case ITEM_CLASS.WISH_STONE:
+      global.inventory.Bags[INVENTORY_BAG.MAIN].Status = INVENTORY_BAG_STATUS.CLOSING;
+      break;
+
+    // Also equip the cape, so the item button takes it off again
+    case ITEM_CLASS.CAPE:
+      menu_enable = false;
+      global.inventory.SlotEquiped[0] = _bag_index;
+      global.inventory.SlotEquiped[1] = _slot_index;
+      global.inventory.Bags[INVENTORY_BAG.MAIN].Status = INVENTORY_BAG_STATUS.CLOSING;
+      break;
   }
 }

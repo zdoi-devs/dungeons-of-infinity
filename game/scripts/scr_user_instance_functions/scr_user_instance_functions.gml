@@ -54,3 +54,39 @@ function user_update_music_sfx() {
   audio_group_set_gain(audiogroup_Music, global.music_vol, 0);
   audio_group_set_gain(audiogroup_SFX, global.sfx_vol, 0);
 }
+
+/// @function user_load_file()
+/// @desc Loads every user slot from the Users file. Creates a new file if there is none, or if it cannot
+/// be read. In that case, error_msg_inst holds the message box about it.
+/// @self Id.Instance
+function user_load_file() {
+  if (file_exists(USERS_FILE)) {
+    var _buffer = xzip_read(USERS_FILE, XZIP_FILE_USERS);
+    if (_buffer != -1) {
+      var _json_str = buffer_read(_buffer, buffer_string);
+      buffer_delete(_buffer);
+
+      global.users = json_parse(_json_str);
+      return;
+    }
+    error_msg_inst = msg_box(text_get("message.user_file_error"),,,, 80);
+  }
+
+  global.users = [];
+  repeat (global.max_users) {
+    array_push(global.users, new user_create());
+  }
+
+  xzip_create(USERS_FILE, XZIP_FILE_USERS);
+
+  // The file also holds the high scores of the arcades, which start with a score to beat
+  var _high_scores = array_create(8);
+  _high_scores[ARCADE_GAME.PITFALL] = 5000;
+  _high_scores[ARCADE_GAME.ZERBERK] = 3000;
+  _high_scores[ARCADE_GAME.SPORK_INVADERS] = 100;
+  var _high_scores_buffer = encode_data_to_buffer(_high_scores);
+  xzip_write(USERS_FILE, _high_scores_buffer, XZIP_FILE_ARCADES);
+  buffer_delete(_high_scores_buffer);
+
+  user_save();
+}

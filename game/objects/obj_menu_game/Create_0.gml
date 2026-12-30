@@ -28,8 +28,8 @@ menu_hold_frames = 0;
 menu_last_blip = 0;
 
 #region Menu pages
-// Same page/row system as the title menu (see menu_create / menu_item in __menu). Positions here are relative to frame_y.
-// Extra page settings used by this menu: Centered (labels centred, no values) and title_y (where the page title is drawn).
+// Same page/row system as the title menu (see menu_create and menu_item). Positions here are relative to frame_y.
+// Extra page settings used by this menu: centered (labels centered, no values) and title_y (where the page title is drawn).
 
 menu_create(GAME_MENU_PAGE.MAIN, "", [
   menu_item(text_get("menu.pause.resume_game"), game_menu_close),
@@ -64,31 +64,19 @@ menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), [
   }
 });
 
-///// Cheats
-// Populate the exact same list and groups as the title menu's Cheats page.
+// The same cheats and groups as in the title menu.
 // Save also applies newly enabled cheats to this play session.
-/// @function _back_to_cheats(_sound)
-/// @desc Returns to the Cheats page.
-/// @param {Asset.GMSound} _sound Sound to play
-var _back_to_cheats = function(_sound) {
-  game_menu_open(GAME_MENU_PAGE.CHEATS, _sound);
-};
-var _cheat_page = array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows());
-var _cheat_groups = menu_cheat_groups();
-for (var i = 0; i < array_length(_cheat_groups); i++) {
-  var _group = _cheat_groups[i];
-  var _group_page = menu_new_page_index();
-  menu_create(_group_page, text_get(_group), array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_group)), {
-    tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_back: _back_to_cheats, on_save: game_menu_save_cheats
-  });
-  array_push(_cheat_page, game_menu_link((i == 0 ? "{s}" : "") + text_get(_group), _group_page));
-}
-menu_create(GAME_MENU_PAGE.CHEATS, text_get("menu.cheats"), _cheat_page, {
+menu_create_cheat_pages(GAME_MENU_PAGE.CHEATS, {
   tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: game_menu_save_cheats,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.OPTIONS, _sound);
   }
-});
+}, {
+  tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: game_menu_save_cheats,
+  on_back: function(_sound) {
+    game_menu_open(GAME_MENU_PAGE.CHEATS, _sound);
+  }
+}, game_menu_link);
 
 // "Enable Cheats?" confirmation. OK saves the cheat page it came from; Cancel/Back returns to it with the changes still unsaved.
 cheat_warning_return_page = GAME_MENU_PAGE.CHEATS;

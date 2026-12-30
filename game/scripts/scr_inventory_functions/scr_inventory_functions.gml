@@ -8,9 +8,6 @@
 /// @param {Real} _x2 X position when open
 /// @param {Real} _y2 Y position when open
 function inventory_set_position(_bag_index, _x1, _y1, _x2, _y2) {
-  // (_X1, _Y1) = start position
-  // (_X2, _Y2) = end position
-
   var _bag = global.inventory.Bags[_bag_index];
 
   _bag.X = _x1;
@@ -21,12 +18,10 @@ function inventory_set_position(_bag_index, _x1, _y1, _x2, _y2) {
   _bag.X2 = _x2;
   _bag.Y2 = _y2;
 
-  var _slots_x = _bag.X + 7;
-  var _slots_y = _bag.Y + 7;
-
+  // Slot positions are those of the closed bag. The draw code adds how far the bag has moved
   for (var i = 0; i < _bag.SlotCount; i++) {
-    _bag.Slots[i].X = _slots_x + ((i mod _bag.Columns) * INVENTORY_SLOT_W);
-    _bag.Slots[i].Y = _slots_y + ((i div _bag.Columns) * INVENTORY_SLOT_W);
+    _bag.Slots[i].X = _bag.X + 7 + ((i mod _bag.Columns) * INVENTORY_SLOT_W);
+    _bag.Slots[i].Y = _bag.Y + 7 + ((i div _bag.Columns) * INVENTORY_SLOT_W);
   }
 }
 
@@ -34,34 +29,39 @@ function inventory_set_position(_bag_index, _x1, _y1, _x2, _y2) {
 /// @desc Moves the inventory selector, skipping slots that cannot be selected.
 /// @param {Real} _dir Direction macro (DIR_UP, DIR_DOWN, DIR_LEFT or DIR_RIGHT)
 function inventory_set_selector(_dir) {
-  _dir -= 1; // Assuming using dir macros which start at 1, so subtract 1 since array for up is 0
-
   do {
-    var _bag_index_selected = global.inventory.SlotSelected[0];
-    var _slot_index_selected = global.inventory.SlotSelected[1];
+    var _bag_index = global.inventory.SlotSelected[0];
+    var _slot_index = global.inventory.SlotSelected[1];
 
-    if (_bag_index_selected == INVENTORY_BAG.MAIN && _slot_index_selected < global.inventory.Bags[_bag_index_selected].Columns) {
-      // On the main bag row, check if we own the bag, if so select array 0,1, otherwise select 2,3
+    // The direction macros start at 1, but the slot map starts at 0
+    var _next = global.inventory_slot_map[_bag_index][_slot_index][_dir - 1];
 
-      var _check_bag_index_true = global.inventory_slot_map[INVENTORY_BAG.MAIN][_slot_index_selected][_dir][0];
-      var _check_slot_index_true = global.inventory_slot_map[INVENTORY_BAG.MAIN][_slot_index_selected][_dir][1];
-      var _check_bag_index_false = global.inventory_slot_map[INVENTORY_BAG.MAIN][_slot_index_selected][_dir][2];
-      var _check_slot_index_false = global.inventory_slot_map[INVENTORY_BAG.MAIN][_slot_index_selected][_dir][3];
+    // The first row of the main bag leads into the other bags. If Link does not own the bag, use the
+    // second bag and slot of the entry (see inventory_init_slot_map)
+    var _is_bag_row = _bag_index == INVENTORY_BAG.MAIN && _slot_index < global.inventory.Bags[INVENTORY_BAG.MAIN].Columns;
+    var _offset = (_is_bag_row && !global.inventory.Bags[_next[0]].Owns) ? 2 : 0;
 
-      if (global.inventory.Bags[_check_bag_index_true].Owns) {
-        global.inventory.SlotSelected[0] = _check_bag_index_true;
-        global.inventory.SlotSelected[1] = _check_slot_index_true;
-      } else {
-        global.inventory.SlotSelected[0] = _check_bag_index_false;
-        global.inventory.SlotSelected[1] = _check_slot_index_false;
-      }
-    } else {
-      global.inventory.SlotSelected[0] = global.inventory_slot_map[_bag_index_selected][_slot_index_selected][_dir][0];
-      global.inventory.SlotSelected[1] = global.inventory_slot_map[_bag_index_selected][_slot_index_selected][_dir][1];
-    }
+    global.inventory.SlotSelected[0] = _next[_offset];
+    global.inventory.SlotSelected[1] = _next[_offset + 1];
   } until (global.inventory.Bags[global.inventory.SlotSelected[0]].Slots[global.inventory.SlotSelected[1]].Enabled);
 
   audio_play_sound_stopall(snd_text);
+}
+
+/// @function inventory_try_equip(_bag_index, _slot_index)
+/// @desc Equips the item in a slot to the item button. The bomb bag equips the bombs inside it.
+/// @param {Enum.INVENTORY_BAG} _bag_index Bag to use
+/// @param {Real} _slot_index Slot inside the bag
+/// @return {Bool} False if it is an empty bomb bag
+function inventory_try_equip(_bag_index, _slot_index) {
+  var _target = inventory_resolve_bomb_bag(_bag_index, _slot_index);
+  if (_target[0] == -1)
+    return false;
+
+  global.inventory.SlotEquiped[0] = _target[0];
+  global.inventory.SlotEquiped[1] = _target[1];
+  audio_play_sound(snd_text_done, 1, false);
+  return true;
 }
 
 /// @function inventory_add(_item_class, _item_index, [_amount], [_slot])
@@ -75,12 +75,11 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
   if (_item_class == -1)
     return false;
 
-  // No slot is given, find available slot
   if (_slot[0] == -1 || _slot[1] == -1) {
     _slot = inventory_find_available_slot(_item_class, _item_index, _amount);
   }
 
-  // No slot found, return false
+  // The inventory is full
   if (_slot[0] == -1 || _slot[1] == -1)
     return false;
 
@@ -88,9 +87,8 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
 
   var _inventory_item_data = global.inventory.ItemData[_item_class];
 
-  // Just in case the inv amount gets lower than 0, make sure it starts at 0 here, otherwise items can dissapear.
-  // There was a bug that wasn't replicated that made coupons disappear, it might have had to do with potions having 0 amount normally, which was now fixed to have 1.
-  // So coupons were adding 1 from -1 making it 0, so it got deleted. That's the only explanation I could come up with
+  // An amount below 0 would make items disappear: adding 1 to -1 gives 0, which deletes the slot below.
+  // Coupons were once lost, probably because of this
   _inventory_slot.Amount = max(_inventory_slot.Amount, 0);
 
   var _max_amount = inventory_max_amount(_item_class, _item_index);
@@ -120,6 +118,7 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
 
       _inventory_slot.Amount = clamp(_inventory_slot.Amount + _amount, 0, _max_amount);
 
+      // The last one was used up (_amount can be negative)
       if (_inventory_slot.Amount == 0) {
         inventory_delete_slot(_slot);
         _item_class = -1;
@@ -135,39 +134,23 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
       break;
   }
 
-  switch (_item_class) {
-    default:
-      _inventory_slot.ItemClass = _item_class;
-      _inventory_slot.ItemIndex = _item_index;
-      break;
+  _inventory_slot.ItemClass = _item_class;
+  _inventory_slot.ItemIndex = _item_index;
+
+  // The quiver holds the arrows from now on, so they become a pickup and no longer need a slot
+  if (_item_class == ITEM_CLASS.ARROW_QUIVER) {
+    var _arrow_count = global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0];
+    global.item_data[ITEM_CLASS.ARROWS].Type = ITEM_TYPE.PICKUP;
+    if (_arrow_count > 0) {
+      inventory_delete_item_class(ITEM_CLASS.ARROWS);
+      global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0] = _arrow_count;
+    }
   }
 
-  switch (_item_class) {
-    case ITEM_CLASS.ARROW_QUIVER:
-      // Turn arrows into a pickup item instead of stack item
-      var _arrow_count = global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0];
-      global.item_data[ITEM_CLASS.ARROWS].Type = ITEM_TYPE.PICKUP;
-      if (_arrow_count > 0) {
-        inventory_delete_item_class(ITEM_CLASS.ARROWS);
-        global.inventory.ItemData[ITEM_CLASS.ARROWS].Amount[0] = _arrow_count;
-      }
-      _inventory_slot.ItemClass = _item_class;
-      _inventory_slot.ItemIndex = _item_index;
-      break;
-
-    case ITEM_CLASS.FOOD_BAG:
-      global.inventory.Bags[INVENTORY_BAG.FOOD].Owns = true;
-      break;
-    case ITEM_CLASS.BOMB_BAG:
-      global.inventory.Bags[INVENTORY_BAG.BOMBS].Owns = true;
-      break;
-    case ITEM_CLASS.PENDANT_BAG:
-      global.inventory.Bags[INVENTORY_BAG.PENDANTS].Owns = true;
-      break;
-    case ITEM_CLASS.GEM_BAG:
-      global.inventory.Bags[INVENTORY_BAG.GEMS].Owns = true;
-      break;
-  }
+  // A bag item also unlocks the bag it stands for
+  var _opened_bag = item_class_to_inventory_bag(_item_class);
+  if (_opened_bag != -1)
+    global.inventory.Bags[_opened_bag].Owns = true;
 
   if (_item_class == ITEM_CLASS.PENDANT && _item_index == PENDANT.SECRETS)
     obj_hud.check_pendent_secret = true;
@@ -189,15 +172,58 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
 /// @param {Real} [_amount] Amount to apply
 /// @return {Array} [bag index, slot index], or [-1, -1] if there is no room
 function inventory_find_available_slot(_item_class, _item_index, _amount = 1) {
-  // Returns [bag index, slot index] if item can be added to inventory, otherwise returns [-1, -1]
-
   if (_item_class == -1)
     return [-1, -1];
 
-  var _bag_index = INVENTORY_BAG.MAIN;
-  var _slot_index = -1;
+  // Bags have a fixed slot in the first row of the main bag, which has the same index as the bag
+  var _opened_bag = item_class_to_inventory_bag(_item_class);
+  if (_opened_bag != -1)
+    return [INVENTORY_BAG.MAIN, _opened_bag];
 
-  // Certain items occupy specific bags and slots, set them here
+  // What to look for to find a slot that already holds the item. Stays -1 for items that never share one
+  var _existing_class = -1;
+  var _existing_index = -1;
+  switch (global.item_data[_item_class].Type) {
+    case ITEM_TYPE.INV_BOOL:
+    case ITEM_TYPE.INV_CHRG:
+    case ITEM_TYPE.INV_STK:
+      _existing_class = _item_class;
+      _existing_index = _item_index;
+      break;
+
+    case ITEM_TYPE.INV_UPG:
+      _existing_class = _item_class; // Any variant, because the new one replaces it
+      break;
+  }
+
+  // Try the bag the item belongs to first: a slot with the same item, then an empty one
+  var _bag_index = inventory_get_item_bag(_item_class, _item_index);
+  var _slot = inventory_find_item(_existing_class, _existing_index, _bag_index);
+  if (_slot[0] != -1)
+    return _slot;
+
+  // If that bag is full, the item goes in the main bag
+  if (_bag_index != INVENTORY_BAG.MAIN) {
+    var _empty_slot_index = inventory_find_empty_slot(_bag_index);
+    if (_empty_slot_index != -1)
+      return [_bag_index, _empty_slot_index];
+
+    _slot = inventory_find_item(_existing_class, _existing_index, INVENTORY_BAG.MAIN);
+    if (_slot[0] != -1)
+      return _slot;
+  }
+
+  return [INVENTORY_BAG.MAIN, inventory_find_empty_slot(INVENTORY_BAG.MAIN)];
+}
+
+/// @function inventory_get_item_bag(_item_class, _item_index)
+/// @desc Returns the bag an item belongs to: a special bag if Link owns it, otherwise the main bag.
+/// @param {Enum.ITEM_CLASS} _item_class Class of the item
+/// @param {Real} _item_index Variant of the item inside its class (e.g. a SWORDS or POTION value)
+/// @return {Enum.INVENTORY_BAG} The bag
+function inventory_get_item_bag(_item_class, _item_index) {
+  var _item_data = global.inventory.ItemData;
+
   switch (_item_class) {
     case ITEM_CLASS.SWORD:
     case ITEM_CLASS.TUNIC:
@@ -205,89 +231,38 @@ function inventory_find_available_slot(_item_class, _item_index, _amount = 1) {
     case ITEM_CLASS.GLOVES:
     case ITEM_CLASS.LAMP:
     case ITEM_CLASS.ARROW_QUIVER:
-      _bag_index = INVENTORY_BAG.GEAR;
-      break;
+      return INVENTORY_BAG.GEAR;
 
     case ITEM_CLASS.FOOD:
     case ITEM_CLASS.POP:
-      if (global.inventory.ItemData[ITEM_CLASS.FOOD_BAG].Owns[0])
-        _bag_index = INVENTORY_BAG.FOOD;
+      if (_item_data[ITEM_CLASS.FOOD_BAG].Owns[0])
+        return INVENTORY_BAG.FOOD;
       break;
 
-    case ITEM_CLASS.POTION:
-      if (global.inventory.ItemData[ITEM_CLASS.FOOD_BAG].Owns[0] && _item_index == POTION.MILK)
-        _bag_index = INVENTORY_BAG.FOOD;
+    case ITEM_CLASS.POTION: // Milk counts as food, the other potions don't
+      if (_item_data[ITEM_CLASS.FOOD_BAG].Owns[0] && _item_index == POTION.MILK)
+        return INVENTORY_BAG.FOOD;
       break;
 
     case ITEM_CLASS.BOMBS:
-      if (global.inventory.ItemData[ITEM_CLASS.BOMB_BAG].Owns[0])
-        _bag_index = INVENTORY_BAG.BOMBS;
+      if (_item_data[ITEM_CLASS.BOMB_BAG].Owns[0])
+        return INVENTORY_BAG.BOMBS;
       break;
 
     case ITEM_CLASS.PENDANT:
-      if (global.inventory.ItemData[ITEM_CLASS.PENDANT_BAG].Owns[0])
-        _bag_index = INVENTORY_BAG.PENDANTS;
+      if (_item_data[ITEM_CLASS.PENDANT_BAG].Owns[0])
+        return INVENTORY_BAG.PENDANTS;
       break;
 
     case ITEM_CLASS.GEM:
     case ITEM_CLASS.KINSTONE:
     case ITEM_CLASS.WISH_STONE:
-      if (global.inventory.ItemData[ITEM_CLASS.GEM_BAG].Owns[0])
-        _bag_index = INVENTORY_BAG.GEMS;
-      break;
-
-    case ITEM_CLASS.FOOD_BAG:
-      _slot_index = 1;
-      break;
-    case ITEM_CLASS.BOMB_BAG:
-      _slot_index = 2;
-      break;
-    case ITEM_CLASS.PENDANT_BAG:
-      _slot_index = 3;
-      break;
-    case ITEM_CLASS.GEM_BAG:
-      _slot_index = 4;
+      if (_item_data[ITEM_CLASS.GEM_BAG].Owns[0])
+        return INVENTORY_BAG.GEMS;
       break;
   }
 
-  if (_slot_index != -1)
-    return [_bag_index, _slot_index];
-
-  var _find_existing_item_class = -1;
-  var _find_existing_item_index = -1;
-
-  switch (global.item_data[_item_class].Type) {
-    case ITEM_TYPE.INV_BOOL:
-    case ITEM_TYPE.INV_CHRG:
-    case ITEM_TYPE.INV_STK:
-      _find_existing_item_class = _item_class;
-      _find_existing_item_index = _item_index;
-
-      break;
-
-    case ITEM_TYPE.INV_UPG:
-      _find_existing_item_class = _item_class;
-
-      break;
-  }
-
-  var _slot = inventory_find_item(_find_existing_item_class, _find_existing_item_index, _bag_index);
-
-  if (_slot[0] != -1 && _slot[1] != -1)
-    return [_slot[0], _slot[1]];
-
-  if (_bag_index != INVENTORY_BAG.MAIN) {
-    var _empty_slot_index = inventory_find_empty_slot(_bag_index);
-    if (_empty_slot_index != -1)
-      return [_bag_index, _empty_slot_index];
-
-    _slot = inventory_find_item(_find_existing_item_class, _find_existing_item_index, INVENTORY_BAG.MAIN);
-
-    if (_slot[0] != -1 && _slot[1] != -1)
-      return [_slot[0], _slot[1]];
-  }
-
-  return [INVENTORY_BAG.MAIN, inventory_find_empty_slot(INVENTORY_BAG.MAIN)];
+  return INVENTORY_BAG.MAIN;
 }
 
 /// @function inventory_find_item(_item_class, [_item_index], [_force_bag_index])
@@ -297,10 +272,6 @@ function inventory_find_available_slot(_item_class, _item_index, _amount = 1) {
 /// @param {Enum.INVENTORY_BAG} [_force_bag_index] Only bag to search, or -1 for all
 /// @return {Array} [bag index, slot index], or [-1, -1] if it is not there
 function inventory_find_item(_item_class, _item_index = -1, _force_bag_index = -1) {
-  // Returns [bag index, slotindex] if _item_class && _item_index exists in one of the inventory bags
-  // If _return_bool is true, it returns true or false if item is found
-  // _bag_index is to specify to only look in that bag
-
   if (_item_class == -1 && _item_index == -1)
     return [-1, -1];
 
@@ -311,13 +282,9 @@ function inventory_find_item(_item_class, _item_index = -1, _force_bag_index = -
     var _bag = global.inventory.Bags[_bag_index];
 
     for (var i = 0; i < _bag.SlotCount; i++) {
-      if (_item_index == -1) {
-        if (_bag.Slots[i].ItemClass == _item_class)
-          return [_bag_index, i];
-      } else {
-        if (_bag.Slots[i].ItemClass == _item_class && _bag.Slots[i].ItemIndex == _item_index)
-          return [_bag_index, i];
-      }
+      var _slot = _bag.Slots[i];
+      if (_slot.ItemClass == _item_class && (_item_index == -1 || _slot.ItemIndex == _item_index))
+        return [_bag_index, i];
     }
   }
 
@@ -351,27 +318,7 @@ function inventory_find_empty_slot(_bag_index) {
 /// @param {Real} [_item_index] Variant of the item, or -1 for any
 /// @return {Bool} True if the item is there
 function inventory_item_exists(_item_class, _item_index = -1) {
-  // Returns [bag index, slotindex] if _item_class && _item_index exists in one of the inventory bags
-  // If _return_bool is true, it returns true or false if item is found
-
-  if (_item_class == -1 && _item_index == -1)
-    return false;
-
-  for (var _bag_index = 0; _bag_index < INVENTORY_BAGS; _bag_index++) {
-    var _bag = global.inventory.Bags[_bag_index];
-
-    for (var i = 0; i < _bag.SlotCount; i++) {
-      if (_item_index == -1) {
-        if (_bag.Slots[i].ItemClass == _item_class)
-          return true;
-      } else {
-        if (_bag.Slots[i].ItemClass == _item_class && _bag.Slots[i].ItemIndex == _item_index)
-          return true;
-      }
-    }
-  }
-
-  return false;
+  return inventory_find_item(_item_class, _item_index)[0] != -1;
 }
 
 /// @function inventory_delete_slot(_slot)
@@ -423,8 +370,6 @@ function inventory_delete_slot(_slot) {
 /// @desc Removes the first item of a class.
 /// @param {Enum.ITEM_CLASS} _item_class Class of the item
 function inventory_delete_item_class(_item_class) {
-  // Finds the first _item_class in inventory starting from last slot going down, then deletes it
-
   var _inv_slot = inventory_find_item(_item_class);
   if (_inv_slot[0] != -1)
     inventory_delete_slot(_inv_slot);
@@ -435,7 +380,6 @@ function inventory_delete_item_class(_item_class) {
 /// @param {Enum.ITEM_CLASS} _item_class Class of the item
 /// @param {Real} _item_index Variant of the item inside its class (e.g. a SWORDS or POTION value)
 function inventory_delete_item_index(_item_class, _item_index) {
-  // Finds the first _item_class with index _item_index in inventory starting from last slot going down, then deletes it
   var _inv_slot = inventory_find_item(_item_class, _item_index);
   if (_inv_slot[0] != -1 && _inv_slot[1] != -1)
     inventory_delete_slot(_inv_slot);
@@ -444,18 +388,14 @@ function inventory_delete_item_index(_item_class, _item_index) {
 /// @function inventory_update()
 /// @desc Brings the inventory up to date after a change: fills the bags, closes gaps and recounts.
 function inventory_update() {
+  // The order matters: moving items into their bags leaves gaps in the main bag
   inventory_transfer_items_to_bags();
-
   inventory_defrag();
-
   inventory_count_stack_items();
 
-  with (obj_inventory) {
-    bag_count[INVENTORY_BAG.FOOD] = inventory_count_bag_items(INVENTORY_BAG.FOOD);
-    bag_count[INVENTORY_BAG.BOMBS] = inventory_count_bag_items(INVENTORY_BAG.BOMBS);
-    bag_count[INVENTORY_BAG.PENDANTS] = inventory_count_bag_items(INVENTORY_BAG.PENDANTS);
-    bag_count[INVENTORY_BAG.GEMS] = inventory_count_bag_items(INVENTORY_BAG.GEMS);
-  }
+  // The inventory screen shows how many items are in each bag
+  with (obj_inventory)
+    inventory_update_bag_counts();
 }
 
 /// @function inventory_count_stack_items()
@@ -502,8 +442,6 @@ function inventory_count_stack_items() {
 /// @function inventory_defrag()
 /// @desc Moves the items of every bag to the front, so there are no gaps.
 function inventory_defrag() {
-  // Shifts over all the items to the front of bags removing empty slots in between them
-
   for (var _bag_index = 0; _bag_index < INVENTORY_BAGS; _bag_index++) {
     var _bag = global.inventory.Bags[_bag_index];
 
@@ -519,6 +457,7 @@ function inventory_defrag() {
       if (_slot1.ItemClass != -1)
         continue;
 
+      // Fill the gap with the next item in the bag
       for (var _slot_index2 = _slot_index1 + 1; _slot_index2 < _bag.SlotCount; _slot_index2++) {
         var _slot2 = _bag.Slots[_slot_index2];
 
@@ -537,7 +476,7 @@ function inventory_defrag() {
 }
 
 /// @function inventory_move_slot(_source, _dest)
-/// @desc Moves an item to another slot, swapping them if both are in use.
+/// @desc Moves an item to another slot, replacing what was in there. It stays equipped if it was.
 /// @param {Array} _source Slot to move from, as [bag index, slot index]
 /// @param {Array} _dest Slot to move to, as [bag index, slot index]
 function inventory_move_slot(_source, _dest) {
@@ -554,17 +493,17 @@ function inventory_move_slot(_source, _dest) {
     global.inventory.SlotEquiped[1] = _dest[1];
   }
 
-  global.inventory.Bags[_bag_index_dest].Slots[_slot_index_dest].ItemClass = global.inventory.Bags[_bag_index_source].Slots[_slot_index_source].ItemClass;
-  global.inventory.Bags[_bag_index_dest].Slots[_slot_index_dest].ItemIndex = global.inventory.Bags[_bag_index_source].Slots[_slot_index_source].ItemIndex;
-  global.inventory.Bags[_bag_index_dest].Slots[_slot_index_dest].Amount = global.inventory.Bags[_bag_index_source].Slots[_slot_index_source].Amount;
+  var _source_slot = global.inventory.Bags[_bag_index_source].Slots[_slot_index_source];
+  var _dest_slot = global.inventory.Bags[_bag_index_dest].Slots[_slot_index_dest];
+  _dest_slot.ItemClass = _source_slot.ItemClass;
+  _dest_slot.ItemIndex = _source_slot.ItemIndex;
+  _dest_slot.Amount = _source_slot.Amount;
   inventory_clear_slot(_source);
 }
 
 /// @function inventory_transfer_items_to_bags()
 /// @desc Moves items from the main bag into the special bags they belong to.
 function inventory_transfer_items_to_bags() {
-  // Moves all items from the main inventory to the bag slots
-
   for (var _slot_index = 0; _slot_index < global.inventory.Bags[INVENTORY_BAG.MAIN].SlotCount; _slot_index++) {
     var _slot = global.inventory.Bags[INVENTORY_BAG.MAIN].Slots[_slot_index];
 
@@ -627,17 +566,24 @@ function inventory_clear_all() {
     inventory_reset_item_data(global.inventory.ItemData[_item_class]);
   }
 
-  global.inventory.Bags[INVENTORY_BAG.MAIN].Owns = true;
-  global.inventory.Bags[INVENTORY_BAG.GEAR].Owns = true;
-
-  var _main_bag = global.inventory.Bags[INVENTORY_BAG.MAIN];
-  for (var i = 0; i < _main_bag.Columns * 2; i++) {
-    var _slot = _main_bag.Slots[_main_bag.Columns + i];
-    _slot.Locked = true;
-  }
+  inventory_reset_bag_access();
 
   global.inventory.SlotSelected = [INVENTORY_BAG.MAIN, global.inventory.Bags[INVENTORY_BAG.MAIN].Columns];
   global.inventory.SlotEquiped = [-1, -1];
+}
+
+/// @function inventory_reset_bag_access()
+/// @desc Gives Link the two bags he always owns, and locks every item slot of the main bag. Slots are
+/// unlocked one by one with add_inventory_slot().
+function inventory_reset_bag_access() {
+  var _main_bag = global.inventory.Bags[INVENTORY_BAG.MAIN];
+  _main_bag.Owns = true;
+  global.inventory.Bags[INVENTORY_BAG.GEAR].Owns = true;
+
+  // Skip the first row, it shows the other bags
+  for (var i = _main_bag.Columns; i < _main_bag.SlotCount; i++) {
+    _main_bag.Slots[i].Locked = true;
+  }
 }
 
 /// @function inventory_reset_item_data(_inv_item_data)
@@ -705,23 +651,15 @@ function inventory_max_amount(_item_class, _item_index = 0) {
 /// @param {Enum.INVENTORY_BAG} _bag_index Bag to use
 /// @return {Real} Number of items
 function inventory_count_bag_items(_bag_index) {
-  // Counts items in bag
   var _count = 0;
   var _bag = global.inventory.Bags[_bag_index];
   for (var i = 0; i < _bag.SlotCount; i++) {
-    if (_bag.Slots[i].ItemClass != -1) {
-      var _item_type = global.item_data[_bag.Slots[i].ItemClass].Type;
+    var _slot = _bag.Slots[i];
+    if (_slot.ItemClass == -1)
+      continue;
 
-      switch (_item_type) {
-        default:
-          _count++;
-          break;
-
-        case ITEM_TYPE.INV_STK:
-          _count += _bag.Slots[i].Amount;
-          break;
-      }
-    }
+    // Stacks count every item in them, everything else counts once
+    _count += global.item_data[_slot.ItemClass].Type == ITEM_TYPE.INV_STK ? _slot.Amount : 1;
   }
   return _count;
 }

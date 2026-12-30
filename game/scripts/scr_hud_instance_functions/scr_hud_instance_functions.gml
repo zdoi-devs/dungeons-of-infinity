@@ -20,10 +20,10 @@ function hud_draw_equipped_item() {
         var _spr_ind = object_get_sprite(_obj_index);
 
         var _item_ind = INVENTORY_EQUIPED_ITEM.ItemIndex;
-        offset = inventory_get_pos_offset(_spr_ind, _item_ind);
+        var _offset = inventory_get_pos_offset(_spr_ind, _item_ind);
 
-        var _x = item_x + offset[0] + 3;
-        var _y = item_y + offset[1] + 2;
+        var _x = item_x + _offset[0] + 3;
+        var _y = item_y + _offset[1] + 2;
 
         draw_sprite(_spr_ind, _item_ind, _x, _y);
 

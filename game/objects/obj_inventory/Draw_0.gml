@@ -1,5 +1,6 @@
 /// @description obj_inventory Draw Event
 
+// Darken the room behind the inventory
 draw_set_alpha(global.inventory.Bags[INVENTORY_BAG.MAIN].Position / 2.2);
 draw_set_color(c_black);
 draw_rectangle(obj_camera.X, obj_camera.Y, obj_camera.X + CAM_W - 1, obj_camera.Y + CAM_H - 1, false);
@@ -8,6 +9,7 @@ draw_set_alpha(1);
 
 inventory_draw_bags();
 
+// Item menu: every action in grey, then the possible ones over it in white
 draw_set_alpha(global.inventory.Bags[INVENTORY_BAG.MAIN].Position);
 draw_set_halign(fa_left);
 draw_set_font(global.font_small);
@@ -17,8 +19,8 @@ draw_set_color(c_white);
 
 if (menu_enable) {
   for (var i = 0; i < menu_items; i++) {
-    if (menu_item_grid[# 1, i])
-      draw_text(menu_x + menu_item_pos[i], menu_text_y, menu_item_grid[# 0, i]);
+    if (menu_item_enabled[i])
+      draw_text(menu_x + menu_item_pos[i], menu_text_y, menu_item_labels[i]);
   }
 
   draw_sprite_stretched(spr_inventory_selection, 0, menu_x + menu_item_pos[menu_selection_index] - 2, menu_text_y - 2, menu_item_w[menu_selection_index] + 3, 9);
@@ -29,7 +31,7 @@ if (instance_exists(obj_dialogue_box) || db_init || db_started) {
   exit;
 }
 
-// Curse window
+// Curse window. It is in the same place as the dialogue box, so only one of them is shown
 if (global.cursed) {
   var _curse_x = obj_camera.X + global.inventory.CurseBox_X;
   var _curse_y = obj_camera.Y + global.inventory.CurseBox_Y;

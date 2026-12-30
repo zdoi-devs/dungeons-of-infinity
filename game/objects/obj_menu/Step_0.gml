@@ -6,6 +6,7 @@ alt_tab_check();
 if (instance_exists(error_msg_inst))
   exit;
 
+// Slide the main window into place. The options window appears once there is room for it
 if (menu_win_main_shift) {
   var _new_x = menu_win_inst_main.x + (menu_win_main_shift_dir * menu_win_main_shift_v);
 
@@ -28,6 +29,7 @@ if (menu_win_main_shift) {
 if (!menu_active)
   exit;
 
+// Alt is part of window shortcuts such as Alt + Tab, so ignore the menu keys while it is held
 if (keyboard_check(vk_alt))
   exit;
 
@@ -59,12 +61,16 @@ switch (menu_active_index) {
       menu_row_hold(_row);
     break;
 
+  // Up and down move by a whole row of the character grid
   case MENU_INDEX.CHARACTER:
-    var _step = _input_menu_up ? -3 : (_input_menu_down ? 3 : (_input_menu_left ? -1 : (_input_menu_right ? 1 : 0)));
-    if (_step != 0) {
-      global.link_character_index = (global.link_character_index + _step + LINK_CHARACTERS) mod LINK_CHARACTERS;
-      audio_play_sound(snd_text, 1, false);
-    }
+    if (_input_menu_up)
+      menu_step_character(-MENU_CHARACTER_COLUMNS);
+    else if (_input_menu_down)
+      menu_step_character(MENU_CHARACTER_COLUMNS);
+    else if (_input_menu_left)
+      menu_step_character(-1);
+    else if (_input_menu_right)
+      menu_step_character(1);
     break;
 
   case MENU_INDEX.NEW_USER:

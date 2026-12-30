@@ -14,6 +14,33 @@ function menu_cheat_rows(_group = undefined) {
   return _rows;
 }
 
+/// @function menu_create_cheat_pages(_main_page, _main_config, _group_config, _link)
+/// @desc Creates the Cheats page from global.cheat_list, and a page for each group of cheats. Cheats
+/// without a group go on the Cheats page itself, followed by a link to each group. The title and pause
+/// menus share this, and only differ in their layout and in how they open a page.
+/// @self Id.Instance
+/// @param {Real} _main_page Index of the Cheats page
+/// @param {Struct} _main_config Page settings of the Cheats page (see menu_create)
+/// @param {Struct} _group_config Page settings of every group page
+/// @param {Function} _link Builds a link row, called as link(label, page): menu_link_swap or
+/// game_menu_link
+function menu_create_cheat_pages(_main_page, _main_config, _group_config, _link) {
+  var _main_rows = array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows());
+
+  var _groups = menu_cheat_groups();
+  for (var i = 0; i < array_length(_groups); i++) {
+    var _title = text_get(_groups[i]);
+    var _group_rows = array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_groups[i]));
+    var _group_page = menu_new_page_index();
+    menu_create(_group_page, _title, _group_rows, _group_config);
+
+    // Only the first link has space above it, to set the links apart from the cheats
+    array_push(_main_rows, _link((i == 0 ? "{s}" : "") + _title, _group_page));
+  }
+
+  menu_create(_main_page, text_get("menu.cheats"), _main_rows, _main_config);
+}
+
 /// @function menu_cheat_save_item()
 /// @desc Builds the Save row of a cheat page. If saving would turn cheats on while they are off, the
 /// "Enable Cheats?" page asks first. Each menu object defines menu_open_cheat_warning() and

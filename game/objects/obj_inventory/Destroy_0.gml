@@ -1,11 +1,10 @@
 /// @description obj_inventory Destroy Event
 
 ds_grid_destroy(db_script_info);
-ds_grid_destroy(menu_item_grid);
 global.inventory_inst = noone;
 global.paused = false;
 
-// In case bags were in the middle of opening and closing while inventory was closing, set the position variables to what it would have ended up as
+// Bags can still be moving when the main bag has closed, so put them where they would have ended up
 for (var _bag_index = 0; _bag_index < INVENTORY_BAGS; _bag_index++) {
   var _bag = global.inventory.Bags[_bag_index];
 

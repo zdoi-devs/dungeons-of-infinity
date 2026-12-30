@@ -21,8 +21,9 @@ function win_main_activate(_menu_index, _reset_selector = true, _sound = snd_tex
   menu_win_main_active = true;
   menu_win_main_menu_index = _menu_index;
 
+  // The options window closes, so the main window slides back to the middle.
+  // Input stays off until it arrives (see the Step event)
   menu_win_main_x_end = menu_win_main_x_default;
-
   menu_win_main_shift = true;
   menu_win_main_shift_dir = 1;
 
@@ -68,6 +69,7 @@ function win_options_activate(_menu_index, _sound = snd_text_done) {
 
   menu_win_inst_options.W = menu_tile_w[_menu_index] * 8;
 
+  // Center both windows on screen as a pair, with a gap of 8 pixels
   menu_win_main_x_end = (_scr_w - (menu_win_inst_main.W + menu_win_inst_options.W + 8)) / 2;
 
   menu_win_inst_options.x = menu_win_main_x_end + menu_win_inst_main.W + 8;
@@ -75,6 +77,7 @@ function win_options_activate(_menu_index, _sound = snd_text_done) {
   menu_win_inst_title2.W = menu_win_inst_options.W;
   menu_win_inst_title2.x = menu_win_inst_options.x;
 
+  // The options window stays hidden while the main window makes room for it
   menu_win_inst_main.sprite_index = spr_menu_win_innactive;
   menu_win_inst_title1.sprite_index = spr_menu_win_innactive;
   menu_win_inst_options.visible = false;
@@ -256,6 +259,8 @@ function menu_back() {
 /// Cheats in the pause menu saves both. The saved values become the new snapshot.
 /// @self Id.Instance
 function menu_save() {
+  // Pages keep their snapshot until they are left, so the ones that have one are the pages that are
+  // still open behind this one
   for (var i = 0; i < array_length(menu_snapshot); i++) {
     if (menu_snapshot[i] == undefined && i != menu_active_index)
       continue;
@@ -388,46 +393,52 @@ function menu_draw_options_page(_options_title) {
   return _options_title;
 }
 
+/// @function menu_draw_main_page(_main_title)
+/// @desc Draws the rows of the page in the main window.
+/// @self Id.Instance
+/// @param {String} _main_title Title of the page
+/// @return {String} Title of the page
+function menu_draw_main_page(_main_title) {
+  var _page = menu_win_main_menu_index;
+  var _win_x = menu_win_inst_main.x;
+  var _changed = menu_has_changes(_page);
+  if (_changed)
+    _main_title = text_get("menu.unsaved_title", [_main_title]);
+
+  // The main window turns grey while the options window has the focus
+  draw_set_font(menu_win_main_active ? global.menu_font : global.menu_font_innactive);
+  for (var i = 0; i < menu_count[_page]; i++) {
+    if (!menu_is_row_visible(_page, i))
+      continue;
+    var _row = menu[_page][i];
+    var _row_y = menu_row_y(_page, i);
+    draw_text(_win_x + 32, _row_y, menu_row_label(_row, _changed));
+    if (_row.on_draw != undefined)
+      _row.on_draw(_row, _win_x, _row_y);
+  }
+  menu_draw_scroll_arrows(_page, _win_x + menu_win_inst_main.W - 16, MENU_TOP_Y, menu_win_inst_main.y + menu_win_inst_main.H - 22);
+
+  return _main_title;
+}
+
+/// @function menu_draw_characters()
+/// @desc Draws the character page: a grid of characters, with a frame around the picked one.
+/// @self Id.Instance
+function menu_draw_characters() {
+  for (var i = 0; i < LINK_CHARACTERS; i++) {
+    var _x = menu_win_inst_options.x + 24 + ((i mod MENU_CHARACTER_COLUMNS) * 42);
+    var _y = menu_win_inst_options.y + 21 + ((i div MENU_CHARACTER_COLUMNS) * 48);
+    draw_sprite(global.character_sprites, i, _x, _y);
+    if (i == global.link_character_index)
+      draw_sprite(spr_character_selector, 0, _x - 3, _y - 2);
+  }
+}
+
 /// @function menu_draw_new_user()
-/// @desc Draws the letters and the name of the new user page.
+/// @desc Draws the letters and the crosshair of the new user page.
 /// @self Id.Instance
 function menu_draw_new_user() {
-  // letters
-  draw_set_halign(fa_center);
-  draw_set_valign(fa_center);
-  var _chr = 0;
-  for (var _y = 0; _y < global.letter_grid_rows; _y++) {
-    if (_y == global.letter_grid_rows - 1) {
-      draw_set_halign(fa_left);
-      draw_set_valign(fa_left);
-    }
-
-    for (var _x = 0; _x < global.letter_grid_columns; _x++) {
-      var _letter = global.new_user_chr_map[_chr];
-      var _pos_x = letter_grid_x + (_x * global.letter_grid_spacing_w) + (_y < global.letter_grid_rows - 1 ? 3 : 0);
-      var _pos_y = letter_grid_y + (_y * global.letter_grid_spacing_h) + (_y < global.letter_grid_rows - 1 ? 8 : 0);
-      switch (_letter) {
-        case "!":
-          draw_text(_pos_x, _pos_y, text_get("menu.name_entry.ok"));
-          break;
-        case "@":
-          draw_text(_pos_x, _pos_y, "");
-          break;
-        case "#":
-          draw_text(_pos_x, _pos_y, text_get("menu.name_entry.back"));
-          break;
-        case "$":
-          draw_text(_pos_x, _pos_y, "");
-          break;
-        default:
-          draw_text(_pos_x, _pos_y, _letter);
-          break;
-      }
-      _chr++;
-    }
-  }
-
-  // crosshair
+  letter_grid_draw_letters();
   letter_grid_draw_cross_hair_h();
   letter_grid_draw_cross_hair_v();
 }
@@ -436,328 +447,283 @@ function menu_draw_new_user() {
 /// @desc Draws the statistics page.
 /// @self Id.Instance
 function menu_draw_stats() {
-  draw_set_halign(fa_right);
-
-  var _pos_x = menu_win_inst_options.x + 112;
-  var _pos_y = menu_win_inst_options.y + 14;
   var _stats = global.users[global.user_index].Stats;
 
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.games_played"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.games_won"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.deaths"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.monsters_killed"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.rupees_collected"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.treasures_opened"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.best_time"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.stats.sum_of_best_floors"));
-  _pos_y += 16;
-
-  // Compute sum of best
-  if (!(array_contains(_stats[STAT.BEST_SEGMENTS], 0)) && (so_b_debounce == false)) {
+  // A segment of 0 has never been finished, so there is no sum until all of them have a time.
+  // This page is drawn every frame, so the times are only added up once
+  var _has_all_segments = !array_contains(_stats[STAT.BEST_SEGMENTS], 0);
+  if (_has_all_segments && !so_b_debounce) {
     sum_of_best = 0;
-    for (var i = 0; i < 13; i++) {
+    for (var i = 0; i < SPLIT_COUNT; i++) {
       sum_of_best += _stats[STAT.BEST_SEGMENTS][i];
     }
     so_b_debounce = true;
   }
 
-  draw_set_halign(fa_left);
-  _pos_x = menu_win_inst_options.x + 116;
-  _pos_y = menu_win_inst_options.y + 14;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.GAMES_PLAYED]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.GAMES_WON]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.DEATHS]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.MONSTERS]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.RUPEES]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, string(_stats[STAT.TREASURES]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, _stats[STAT.BEST_TIME] == 0 ? "0" : time_str(_stats[STAT.BEST_TIME]));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, array_contains(_stats[STAT.BEST_SEGMENTS], 0) ? "0" : time_str(sum_of_best));
-  _pos_y += 16;
+  // Text key of the label, value
+  var _rows = [
+    ["menu.stats.games_played", string(_stats[STAT.GAMES_PLAYED])],
+    ["menu.stats.games_won", string(_stats[STAT.GAMES_WON])],
+    ["menu.stats.deaths", string(_stats[STAT.DEATHS])],
+    ["menu.stats.monsters_killed", string(_stats[STAT.MONSTERS])],
+    ["menu.stats.rupees_collected", string(_stats[STAT.RUPEES])],
+    ["menu.stats.treasures_opened", string(_stats[STAT.TREASURES])],
+    ["menu.stats.best_time", _stats[STAT.BEST_TIME] == 0 ? "0" : time_str(_stats[STAT.BEST_TIME])],
+    ["menu.stats.sum_of_best_floors", _has_all_segments ? time_str(sum_of_best) : "0"]
+  ];
+
+  // Labels end and values start at the same column
+  for (var i = 0; i < array_length(_rows); i++) {
+    var _y = menu_win_inst_options.y + 14 + (i * 16);
+    draw_set_halign(fa_right);
+    draw_text(menu_win_inst_options.x + 112, _y, text_get(_rows[i][0]));
+    draw_set_halign(fa_left);
+    draw_text(menu_win_inst_options.x + 116, _y, _rows[i][1]);
+  }
 }
 
-/// @function menu_draw_controls_gamepad(_options_title)
-/// @desc Draws the gamepad controls page.
+/// @function menu_draw_controls(_options_title, _input_index)
+/// @desc Draws the buttons of a controls page, next to its rows. While the controls are being remapped,
+/// a box covers the button that is asked for.
 /// @self Id.Instance
 /// @param {String} _options_title Title of the page
-/// @return {String} Title of the page
-function menu_draw_controls_gamepad(_options_title) {
+/// @param {Enum.INPUT_INDEX} _input_index Device to draw the controls of
+/// @return {String} Title of the page, or a hint while remapping
+function menu_draw_controls(_options_title, _input_index) {
+  // The keyboard has more controls, so they are drawn smaller and closer together
+  var _is_keyboard = _input_index == INPUT_INDEX.KEYBOARD;
+  var _top_y = menu_win_inst_options.y + (_is_keyboard ? 22 : 14);
+  var _y_space = _is_keyboard ? 9 : 16;
+  var _box_h = _is_keyboard ? 5 : 15;
+  if (_is_keyboard)
+    draw_set_font(global.font_small);
+
+  // Labels, up to the middle of the window
+  var _labels = global.menu_control_labels[_input_index];
   draw_set_halign(fa_right);
-
-  var _pos_x = menu_win_inst_options.x + 136;
-  var _pos_y = menu_win_inst_options.y + 14;
-
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.sword"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.action"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.item"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.map"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.strafe"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.inventory"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.menu"));
-  _pos_y += 16;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.hud"));
-  _pos_y += 16;
-
-  draw_set_halign(fa_left);
-  _pos_x = menu_win_inst_options.x + 140;
-  _pos_y = menu_win_inst_options.y + 14;
-
-  for (var i = 0; i < global.binding_icon_count[INPUT_INDEX.GAMEPAD]; i++) {
-    if (bindings_remap) {
-      _options_title = text_get("menu.controls.backspace_to_skip");
-      if (i == global.binding_remap_verb_index)
-        draw_rectangle(_pos_x, _pos_y, _pos_x + 36, _pos_y + 15, false);
-      else
-        draw_text(_pos_x, _pos_y, global.binding_icons[INPUT_INDEX.GAMEPAD][i]);
-    } else {
-      draw_text(_pos_x, _pos_y, global.binding_icons[INPUT_INDEX.GAMEPAD][i]);
-    }
-
-    _pos_y += 16;
+  for (var i = 0; i < array_length(_labels); i++) {
+    draw_text(menu_win_inst_options.x + 136, _top_y + (i * _y_space), text_get(_labels[i]));
   }
 
-  return _options_title;
+  // Buttons, to the right of the labels
+  draw_set_halign(fa_left);
+  var _button_x = menu_win_inst_options.x + 140;
+  for (var i = 0; i < global.binding_icon_count[_input_index]; i++) {
+    var _button_y = _top_y + (i * _y_space);
+    if (bindings_remap && i == global.binding_remap_verb_index) {
+      draw_rectangle(_button_x, _button_y, _button_x + 36, _button_y + _box_h, false);
+      continue;
+    }
+    var _icon = global.binding_icons[_input_index][i];
+    draw_text(_button_x, _button_y, _is_keyboard ? string_upper(_icon) : _icon); // The small font has no lower case
+  }
+
+  return bindings_remap ? text_get("menu.controls.backspace_to_skip") : _options_title;
 }
 
-/// @function menu_draw_controls_keyboard(_options_title)
-/// @desc Draws the keyboard controls page.
+/// @function menu_step_character(_step)
+/// @desc Picks another character, wrapping around.
 /// @self Id.Instance
-/// @param {String} _options_title Title of the page
-/// @return {String} Title of the page
-function menu_draw_controls_keyboard(_options_title) {
-  draw_set_halign(fa_right);
-  draw_set_font(global.font_small);
-
-  var _pos_x = menu_win_inst_options.x + 136;
-  var _pos_y = menu_win_inst_options.y + 22;
-  var _text_sep = 9;
-
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.up"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.down"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.left"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.right"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.sword"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.action"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.item"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.map"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.strafe"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.inventory"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.menu"));
-  _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.hud"));
-  _pos_y += _text_sep;
-
-  draw_set_halign(fa_left);
-  _pos_x = menu_win_inst_options.x + 140;
-  _pos_y = menu_win_inst_options.y + 22;
-
-  for (var i = 0; i < global.binding_icon_count[INPUT_INDEX.KEYBOARD]; i++) {
-    var _binding_icon = string_upper(global.binding_icons[INPUT_INDEX.KEYBOARD][i]);
-    _binding_icon = string_replace(_binding_icon, "empty", "");
-
-    if (bindings_remap) {
-      _options_title = text_get("menu.controls.backspace_to_skip");
-      if (i == global.binding_remap_verb_index)
-        draw_rectangle(_pos_x, _pos_y, _pos_x + 36, _pos_y + 5, false);
-      else
-        draw_text(_pos_x, _pos_y, _binding_icon);
-    } else {
-      draw_text(_pos_x, _pos_y, _binding_icon);
-    }
-
-    _pos_y += _text_sep;
-  }
-
-  return _options_title;
+/// @param {Real} _step Characters to move by. Negative values go back
+function menu_step_character(_step) {
+  global.link_character_index = (global.link_character_index + _step + LINK_CHARACTERS) mod LINK_CHARACTERS;
+  audio_play_sound(snd_text, 1, false);
 }
 
 /// @function menu_step_new_user(_input_menu_input, _input_menu_back)
-/// @desc Moves the cursor of the new user page, and types the name.
+/// @desc Moves the crosshair of the new user page, and types the name.
 /// @self Id.Instance
 /// @param {Bool} _input_menu_input True when the confirm button was pressed
 /// @param {Bool} _input_menu_back True when the back button was pressed
-/// @return {Bool} True if the caller has to stop here
+/// @return {Bool} True if the button was used here, so the caller has to stop
 function menu_step_new_user(_input_menu_input, _input_menu_back) {
-  var _key_up = input_check("menu_up");
-  var _key_down = input_check("menu_down");
-  var _key_left = input_check("menu_left");
-  var _key_right = input_check("menu_right");
+  letter_grid_step_axis(letter_grid_axis_x, input_check("menu_right"), input_check("menu_left"));
+  letter_grid_step_axis(letter_grid_axis_y, input_check("menu_down"), input_check("menu_up"));
 
-  if (name_entry_cross_x != name_entry_cross_move_end_x) {
-    name_entry_cross_x += (name_entry_cross_move_v * name_entry_cross_move_dir_x);
-
-    switch (name_entry_cross_move_dir_x) {
-      case 1: // Moving right
-        if (name_entry_cross_x >= name_entry_cross_move_end_x) {
-          if (_key_right && letter_grid_get_grid_x(name_entry_cross_move_end_x) < global.letter_grid_columns - 1) {
-            name_entry_cross_move_end_x += global.letter_grid_spacing_w;
-          } else {
-            name_entry_cross_x = name_entry_cross_move_end_x;
-            name_entry_cross_rebound_x = false;
-          }
-        } else if (!_key_right && !name_entry_cross_rebound_x && name_entry_cross_x <= name_entry_cross_move_end_x - 8) {
-          name_entry_cross_move_end_x -= global.letter_grid_spacing_w;
-          name_entry_cross_move_dir_x = -1;
-          name_entry_cross_rebound_x = true;
-        }
-        break;
-
-      case -1: // Moving left
-        if (name_entry_cross_x <= name_entry_cross_move_end_x) {
-          if (_key_left && name_entry_cross_grid_x > 0) {
-            name_entry_cross_move_end_x -= global.letter_grid_spacing_w;
-          } else {
-            name_entry_cross_x = name_entry_cross_move_end_x;
-            name_entry_cross_rebound_x = false;
-          }
-        } else if (!_key_left && !name_entry_cross_rebound_x && name_entry_cross_x >= name_entry_cross_move_end_x + 8) {
-          name_entry_cross_move_end_x += global.letter_grid_spacing_w;
-          name_entry_cross_move_dir_x = 1;
-          name_entry_cross_rebound_x = true;
-        }
-        break;
-    }
-  } else {
-    if (_key_right && name_entry_cross_grid_x < global.letter_grid_columns - 1) {
-      name_entry_cross_move_dir_x = 1;
-      name_entry_cross_move_end_x += global.letter_grid_spacing_w;
-    }
-    if (_key_left && name_entry_cross_grid_x > 0) {
-      name_entry_cross_move_dir_x = -1;
-      name_entry_cross_move_end_x -= global.letter_grid_spacing_w;
-    }
-  }
-
-  if (name_entry_cross_y != name_entry_cross_move_end_y) {
-    name_entry_cross_y += (name_entry_cross_move_v * name_entry_cross_move_dir_y);
-
-    switch (name_entry_cross_move_dir_y) {
-      case 1: // Moving down
-        if (name_entry_cross_y >= name_entry_cross_move_end_y) {
-          if (_key_down && letter_grid_get_grid_y(name_entry_cross_move_end_y) < global.letter_grid_rows - 1) {
-            name_entry_cross_move_end_y += global.letter_grid_spacing_h;
-          } else {
-            name_entry_cross_y = name_entry_cross_move_end_y;
-            name_entry_cross_rebound_y = false;
-          }
-        } else if (!_key_down && !name_entry_cross_rebound_y && name_entry_cross_y <= name_entry_cross_move_end_y - 13) {
-          name_entry_cross_move_end_y -= global.letter_grid_spacing_h;
-          name_entry_cross_move_dir_y = -1;
-          name_entry_cross_rebound_y = true;
-        }
-        break;
-
-      case -1: // Moving up
-        if (name_entry_cross_y <= name_entry_cross_move_end_y) {
-          if (_key_up && name_entry_cross_grid_y > 0) {
-            name_entry_cross_move_end_y -= global.letter_grid_spacing_h;
-          } else {
-            name_entry_cross_y = name_entry_cross_move_end_y;
-            name_entry_cross_rebound_y = false;
-          }
-        } else if (!_key_up && !name_entry_cross_rebound_y && name_entry_cross_y >= name_entry_cross_move_end_y + 13) {
-          name_entry_cross_move_end_y += global.letter_grid_spacing_h;
-          name_entry_cross_move_dir_y = 1;
-          name_entry_cross_rebound_y = true;
-        }
-        break;
-    }
-  } else {
-    if (_key_down && name_entry_cross_grid_y < global.letter_grid_rows - 1) {
-      name_entry_cross_move_dir_y = 1;
-      name_entry_cross_move_end_y += global.letter_grid_spacing_h;
-    }
-    if (_key_up && name_entry_cross_grid_y > 0) {
-      name_entry_cross_move_dir_y = -1;
-      name_entry_cross_move_end_y -= global.letter_grid_spacing_h;
-    }
-  }
-
-  name_entry_cross_grid_x = letter_grid_get_grid_x(name_entry_cross_x);
-  name_entry_cross_grid_y = letter_grid_get_grid_y(name_entry_cross_y);
-
-  if (name_entry_name == "")
-    menu_title[menu_win_options_menu_index] = text_get("menu.title.register_your_name");
-  else
-    menu_title[menu_win_options_menu_index] = name_entry_name;
+  // The name is shown in the title while it is typed
+  menu_title[menu_win_options_menu_index] = name_entry_name == "" ? text_get("menu.title.register_your_name") : name_entry_name;
 
   if (_input_menu_input) {
-    var _letter = letter_grid_get_letter();
-
-    switch (_letter) {
-      default:
-        if (string_length(name_entry_name) < 8) {
-          name_entry_name += _letter;
-          audio_play_sound(snd_text, 1, false);
-        }
-        break;
-
-      case "!":
-      case "@": // Ok
-
-        if (name_entry_name == "") {
-          audio_play_sound(snd_error, 1, false);
-          break;
-        }
-        if (name_entry_rename) {
-          global.users[global.user_index].Name = name_entry_name;
-        } else {
-          global.users[global.user_index] = new user_create();
-          global.users[global.user_index].Name = name_entry_name;
-          dungeon_seq_init(global.user_index);
-        }
-
-        user_save();
-        win_main_activate(MENU_INDEX.NAME_SELECT,, snd_kinstone_connect);
-        selector_index_main = global.user_index;
-        name_entry_rename = false;
-        break;
-
-      case "#":
-      case "$": // Back
-        win_main_activate(MENU_INDEX.NAME_SELECT,, snd_throw);
-        break;
-    }
-
-    input_clear_momentary(true);
-
-    return true;
-  }
-
-  if (name_entry_name != "" && _input_menu_back) {
+    letter_grid_press_key();
+  } else if (_input_menu_back && name_entry_name != "") {
     name_entry_name = string_copy(name_entry_name, 1, string_length(name_entry_name) - 1);
-    input_clear_momentary(true);
-    return true;
+  } else {
+    return false;
   }
 
-  return false;
+  input_clear_momentary(true);
+  return true;
+}
+
+/// @function menu_back_to_users()
+/// @desc Returns to the user page, on the current user.
+/// @self Id.Instance
+function menu_back_to_users() {
+  win_main_activate(MENU_INDEX.NAME_SELECT,, snd_throw);
+  selector_index_main = global.user_index;
+}
+
+/// @function menu_back_to_user_home()
+/// @desc Returns to the main page of the current user.
+/// @self Id.Instance
+function menu_back_to_user_home() {
+  win_main_activate(menu_user_home(),, snd_throw);
+}
+
+/// @function menu_create_user_pages()
+/// @desc Creates the first pages of the title menu: the user slots, the name entry, and the main page of
+/// a user with or without a saved game.
+/// @self Id.Instance
+function menu_create_user_pages() {
+  var _user_rows = [];
+  for (var i = 0; i < global.max_users; i++) {
+    array_push(_user_rows, menu_item(string(i + 1) + ".", menu_select_user, { user: i, on_draw: menu_draw_user_name }));
+  }
+  array_push(_user_rows, menu_item("{s}" + text_get("menu.title.exit"), function() {
+    game_end();
+  }));
+  menu_create(MENU_INDEX.NAME_SELECT, text_get("menu.title.select_user"), _user_rows);
+
+  menu_create(MENU_INDEX.NEW_USER, text_get("menu.title.register_your_name"), [], { tile_w: 24, selector: false });
+
+  // The titles of these two are set to the name of the user, in menu_select_user
+  menu_create(MENU_INDEX.NEW_GAME, "", [
+    menu_link_side(text_get("menu.new_game"), MENU_INDEX.NEW_GAME_START),
+    menu_link_main("{s}" + text_get("menu.options"), MENU_INDEX.OPTIONS),
+    menu_link_side("{s}" + text_get("menu.title.stats"), MENU_INDEX.STATS),
+    menu_back_item("{s}" + text_get("menu.back"))
+  ], { on_back: menu_back_to_users });
+  menu_create(MENU_INDEX.CONTINUE_GAME, "", [
+    menu_item(text_get("menu.title.continue"), menu_try_continue),
+    menu_link_side("{s}" + text_get("menu.new_game"), MENU_INDEX.NEW_GAME_START),
+    menu_link_main("{s}" + text_get("menu.options"), MENU_INDEX.OPTIONS),
+    menu_link_side("{s}" + text_get("menu.title.stats"), MENU_INDEX.STATS),
+    menu_back_item("{s}" + text_get("menu.back"))
+  ], { on_back: menu_back_to_users });
+
+  menu_create(MENU_INDEX.STATS, text_get("menu.title.stats"), [], { tile_w: 22, selector: false, on_back: menu_back_to_user_home });
+}
+
+/// @function menu_create_start_pages()
+/// @desc Creates the pages that set up a new run: Start Game, and the character, bonus item and
+/// challenges that replace it in the same window.
+/// @self Id.Instance
+function menu_create_start_pages() {
+  menu_create(MENU_INDEX.NEW_GAME_START, text_get("menu.title.start_game"), [
+    menu_item(text_get("menu.title.start"), menu_start_game),
+    menu_link_swap("{s}" + text_get("menu.title.character"), MENU_INDEX.CHARACTER, { on_draw: menu_draw_character_preview }),
+    menu_link_swap("{s}" + text_get("menu.title.bonus_item"), MENU_INDEX.GEAR, { on_draw: menu_draw_gear_preview }),
+    menu_link_swap("{s}" + text_get("menu.title.challenges"), MENU_INDEX.CHALLENGES, { on_draw: menu_draw_challenge_skull }),
+    menu_back_item("{s}" + text_get("menu.back"))
+  ], { tile_w: 18, on_back: menu_back_to_user_home });
+
+  menu_create(MENU_INDEX.CHARACTER, text_get("menu.title.select_a_character"), [], {
+    tile_w: 18, selector: false,
+    on_back: function() {
+      win_options_swap(MENU_INDEX.NEW_GAME_START);
+    }
+  });
+
+  var _gear_rows = [];
+  for (var i = 0; i < array_length(global.gear_info); i++) {
+    var _gear = global.gear_info[i];
+    array_push(_gear_rows, menu_item(text_get(_gear.label, _gear[$ "label_values"]), menu_pick_gear, { gear: i, on_draw: menu_draw_gear_row }));
+  }
+  menu_create(MENU_INDEX.GEAR, text_get("menu.title.pick_a_bonus_item"), _gear_rows, {
+    tile_w: 18,
+    on_back: function() {
+      menu_pick_gear(menu_selected_row()); // Backing out also keeps the highlighted item, like confirming it
+    }
+  });
+
+  var _challenge_rows = [menu_back_item(text_get("menu.challenges.back"))];
+  for (var i = 0; i < array_length(global.challenge_option_info); i++) {
+    array_push(_challenge_rows, menu_item(text_get(global.challenge_option_info[i].label), menu_cycle_challenge_option, {
+      option: i, title: menu_challenge_option_title, on_draw: menu_draw_challenge_option
+    }));
+  }
+  for (var i = 0; i < array_length(global.challenge_info); i++) {
+    array_push(_challenge_rows, menu_item(text_get(global.challenge_info[i].label), menu_toggle_challenge, {
+      challenge: i, title: menu_challenge_title, on_draw: menu_draw_challenge_checkbox
+    }));
+  }
+  menu_create(MENU_INDEX.CHALLENGES, text_get("menu.title.enable_challenges"), _challenge_rows, {
+    tile_w: 18, y_space: 10, font: global.font_small, text_offset_y: 4,
+    on_back: function() {
+      win_options_swap(MENU_INDEX.NEW_GAME_START, snd_throw);
+    }
+  });
+}
+
+/// @function menu_create_options_pages()
+/// @desc Creates the Options page of the title menu and the pages it leads to, except for the cheats.
+/// @self Id.Instance
+function menu_create_options_pages() {
+  menu_create(MENU_INDEX.OPTIONS, text_get("menu.options"), [
+    menu_back_item(),
+    menu_link_side("{s}" + text_get("menu.title.settings"), MENU_INDEX.SETTINGS),
+    menu_link_main("{s}" + text_get("menu.title.controls"), MENU_INDEX.CONTROLS),
+    menu_link_main("{s}" + text_get("menu.title.user"), MENU_INDEX.USER),
+    menu_link_side("{s}" + text_get("menu.cheats"), MENU_INDEX.CHEATS)
+  ], { on_back: menu_back_to_user_home });
+
+  // Settings apply live so they can be previewed; Save writes them to options.ini, Back puts them back
+  menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), [
+    menu_back_item(),
+    menu_save_item(),
+    menu_global_slider(text_get("menu.settings.music_volume"), "music_vol", 0, 1, user_update_music_sfx),
+    menu_global_slider(text_get("menu.settings.sound_volume"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+    menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
+      window_set_fullscreen(global.fullscreen);
+    }),
+    menu_global_toggle(text_get("menu.settings.speedrunning_mode"), "speedrun"),
+    menu_global_toggle(text_get("menu.settings.equip_on_hover"), "hover_equip"),
+    menu_global_toggle(text_get("menu.settings.gore"), "gore"),
+    menu_global_toggle(text_get("menu.settings.lighting"), "global_lighting"),
+    menu_global_toggle(text_get("menu.settings.alt_tab_pause"), "alt_tab_pause"),
+    menu_global_toggle(text_get("menu.settings.stair_pause"), "stair_pause"),
+    menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
+    menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
+    menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
+  ], { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
+
+  menu_create(MENU_INDEX.CONTROLS, text_get("menu.title.controls"), [
+    menu_back_item(),
+    menu_link_side("{s}" + text_get("menu.controls.gamepad"), MENU_INDEX.CONTROLS_GAMEPAD),
+    menu_link_side("{s}" + text_get("menu.controls.keyboard"), MENU_INDEX.CONTROLS_KEYBOARD)
+  ], { tile_w: 30, parent: MENU_INDEX.OPTIONS });
+  menu_create_controls_page(MENU_INDEX.CONTROLS_GAMEPAD, text_get("menu.controls.remap_gamepad"), INPUT_INDEX.GAMEPAD);
+  menu_create_controls_page(MENU_INDEX.CONTROLS_KEYBOARD, text_get("menu.controls.remap_keyboard"), INPUT_INDEX.KEYBOARD);
+
+  menu_create(MENU_INDEX.USER, text_get("menu.title.user"), [
+    menu_back_item(),
+    menu_item("{s}" + text_get("menu.user.rename"), function() {
+      name_entry_rename = true;
+      win_options_activate(MENU_INDEX.NEW_USER, snd_throw);
+      letter_grid_init();
+    }),
+    menu_link_side("{s}" + text_get("menu.user.delete"), MENU_INDEX.USER_DELETE, snd_throw)
+  ], { parent: MENU_INDEX.OPTIONS });
+
+  menu_create(MENU_INDEX.USER_DELETE, text_get("menu.user.delete_question"), [
+    menu_back_item(text_get("menu.user.no")),
+    menu_item(text_get("menu.user.yes"), function() {
+      user_delete();
+      win_main_activate(MENU_INDEX.NAME_SELECT, true, snd_kinstone_connect);
+    })
+  ], { tile_w: 10, parent: MENU_INDEX.USER });
+}
+
+/// @function menu_create_controls_page(_menu_index, _title, _input_index)
+/// @desc Creates the page that remaps one device. Its buttons are drawn by menu_draw_controls.
+/// @self Id.Instance
+/// @param {Enum.MENU_INDEX} _menu_index Index of the menu page
+/// @param {String} _title Title of the page
+/// @param {Enum.INPUT_INDEX} _input_index Device to remap
+function menu_create_controls_page(_menu_index, _title, _input_index) {
+  menu_create(_menu_index, _title, [
+    menu_back_item(),
+    menu_item(text_get("menu.controls.remap"), menu_remap_controls, { input: _input_index }),
+    menu_item(text_get("menu.controls.default"), menu_reset_controls, { input: _input_index })
+  ], { tile_w: 25, parent: MENU_INDEX.CONTROLS });
 }
