@@ -31,10 +31,11 @@ function dungeon_create_struct_level(_level_index) constructor {
 
   map_room_index = array_create_2d(DUNGEON_GRID_W, DUNGEON_GRID_W, -1);
 
-  map_sprite_all = 0; // all Rooms(grey versions)
-  map_sprite_explored = 0; // Only explored Rooms  (blue versions)
-  map_sprite_doors_all = 0; // All Doors
-  map_sprite_doors_explored = 0; // Only explored Doors
+  // Created by map_init and map_update_explored_rooms. -1 is no sprite, because 0 is the ID of a real one.
+  map_sprite_all = -1; // all Rooms(grey versions)
+  map_sprite_explored = -1; // Only explored Rooms  (blue versions)
+  map_sprite_doors_all = -1; // All Doors
+  map_sprite_doors_explored = -1; // Only explored Doors
 
   start_dir = dungeon_start_dir(Index);
   is_boss_level = dungeon_is_boss_level(Index);
@@ -186,15 +187,15 @@ function dungeon_create_struct_room(_room_index) constructor {
   template_index = 0;
   template_name = "";
 
-  map_spr = 0;
-  map_spr_visited = 0;
-  map_spr_doors = 0;
+  map_spr = -1;
+  map_spr_visited = -1;
+  map_spr_doors = -1;
   map_x = GridX * 32;
   map_y = GridY * 32;
   map_w = GridW * 32;
   map_h = GridH * 32;
 
-  template_obj_grid = { WallsUpper: array_create_2d(map_w, map_h, false), OutOfBounds: array_create_2d(map_w, map_h, false), ExtraCeilings: array_create_2d(map_w, map_h, false) };
+  template_obj_grid = {}; // Filled by room_templates_parse_generate_obj_grids
 
   room_struct_pick_special_object(_room_index);
 

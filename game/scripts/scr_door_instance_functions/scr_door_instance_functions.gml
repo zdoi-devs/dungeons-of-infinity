@@ -158,6 +158,8 @@ function dungeon_create_doors(_room_index) {
 
   surface_reset_target();
 
+  if (sprite_exists(CURRENT_ROOM.map_spr_doors))
+    sprite_delete(CURRENT_ROOM.map_spr_doors);
   CURRENT_ROOM.map_spr_doors = sprite_create_from_surface(_doors_spr_surface, 0, 0, CURRENT_ROOM.map_w, CURRENT_ROOM.map_h, false, false, 0, 0);
 
   surface_free(_doors_spr_surface);

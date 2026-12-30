@@ -176,16 +176,7 @@ function dungeon_clear() {
 function dungeon_init_level(_level_index) {
   dungeon_clear();
 
-  if (global.is_continuing) {
-    dungeon_load_level();
-    map_init();
-    dungeon_init_doors();
-    link_set_starting_pos();
-    global.is_continuing = false;
-    exit;
-  } else {
-    global.level = new dungeon_create_struct_level(_level_index);
-  }
+  global.level = new dungeon_create_struct_level(_level_index);
 
   // Init Room data
 
@@ -529,7 +520,14 @@ function dungeon_clear_room(_room_index, _room_list_index) {
     var _obj = _objs_to_destroy_list[| i];
     var _objs = collision_rectangle_list(CURRENT_ROOM.x + 0.5, CURRENT_ROOM.y + 0.5, CURRENT_ROOM.x + (CURRENT_ROOM.GridW * 256) - 1, CURRENT_ROOM.y + (CURRENT_ROOM.GridH * 256) - 1, _obj, false, true, _obj_collision_list, false);
     for (var j = 0; j < _objs; j++) {
-      instance_destroy(_obj_collision_list[| j]);
+      var _inst = _obj_collision_list[| j];
+
+      // The large map reads every instance in this list, so none of them may be destroyed
+      var _map_item_index = ds_list_find_index(global.large_map_items, _inst);
+      if (_map_item_index != -1)
+        ds_list_delete(global.large_map_items, _map_item_index);
+
+      instance_destroy(_inst);
     }
   }
 

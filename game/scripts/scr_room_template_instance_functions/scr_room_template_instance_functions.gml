@@ -490,6 +490,9 @@ function room_templates_parse_generate_obj_grids(_room_index) {
   for (var _objs_type_index = 0; _objs_type_index < _obj_types; _objs_type_index++) {
     var _obj_type_str = _obj_type_array[_objs_type_index];
 
+    // Start empty. If the room was cleared to try another template, the grid still has the shape of the old one.
+    CURRENT_ROOM.template_obj_grid[$ _obj_type_str] = array_create_2d(CURRENT_ROOM.map_w, CURRENT_ROOM.map_h, false);
+
     if (!variable_struct_exists(CURRENT_ROOM.Template, _obj_type_str))
       continue;
 
