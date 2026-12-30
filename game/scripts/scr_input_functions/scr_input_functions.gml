@@ -80,6 +80,7 @@ function bindings_get_icons(_input_index) {
     global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick l", "LTS");
     global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick r", "RTS");
     global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick", "TS");
+    global.binding_icons[_input_index][i] = text_get_or("binding." + global.binding_icons[_input_index][i], global.binding_icons[_input_index][i]);
   }
 }
 

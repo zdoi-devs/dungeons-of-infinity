@@ -84,10 +84,10 @@ menu_enable = false;
 menu_items = 4;
 menu_item_grid = ds_grid_create(2, menu_items); // x0 = menu caption, x1 = enable status
 i = 0;
-menu_item_grid[# 0, i] = "EQUIP"; menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = "USE"; menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = "DROP"; menu_item_grid[# 1, i] = true;
-menu_item_grid[# 0, ++i] = "INFO"; menu_item_grid[# 1, i] = true;
+menu_item_grid[# 0, i] = text_get("inventory.equip"); menu_item_grid[# 1, i] = true;
+menu_item_grid[# 0, ++i] = text_get("inventory.use"); menu_item_grid[# 1, i] = true;
+menu_item_grid[# 0, ++i] = text_get("inventory.drop"); menu_item_grid[# 1, i] = true;
+menu_item_grid[# 0, ++i] = text_get("inventory.info"); menu_item_grid[# 1, i] = true;
 
 menu_seperator = string_repeat(" ", 3);
 menu_str = "";
@@ -130,7 +130,7 @@ function db_script_function_inventory_item_info() {
   var _item_index = _slot.ItemIndex;
   var _item_amount = _slot.Amount;
 
-  return item_name(_item_class, _item_index, _item_amount) + ":^" + item_info(_item_class, _item_index);
+  return text_get("item.info_box", [item_name(_item_class, _item_index, _item_amount), item_info(_item_class, _item_index)]);
 }
 
 db_script_info = ds_grid_create(3, 2);

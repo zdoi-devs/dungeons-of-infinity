@@ -224,7 +224,7 @@ function dungeon_init_level(_level_index) {
       if (DEBUG) {
         error_report("Room index " + string(_room_index) + " doesn't have a suitable template for dungeon index " + string(global.level.dungeon_template_index) + "  with transformation " + transformation_str(global.level.transformation), true);
       } else {
-        error_report("Error: Cannot generate level", true);
+        error_report(text_get("message.level_error"), true);
       }
       exit;
     }

@@ -15,14 +15,14 @@ enum ROD {
   HEART,
   WEALTH
 }
-global.rod_names = ["Stone", "Ice", "Fire", "Bombs", "Hearts", "Wealth"];
+global.rod_names = ["item.rod.stone", "item.rod.ice", "item.rod.fire", "item.rod.bombs", "item.rod.hearts", "item.rod.wealth"];
 
 enum ROD_CHARGER_STATE {
   IDLE,
   DB_STARTED
 }
 
-global.rod_charger_sign_text = "Place a rod into the slot to charge it from your magic meter.";
+global.rod_charger_sign_text = "sign.rod_charger";
 
 global.max_rod_charge[ROD.STONE] = 20;
 global.max_rod_charge[ROD.ICE] = 16;

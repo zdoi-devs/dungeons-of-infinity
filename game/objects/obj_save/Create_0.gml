@@ -16,8 +16,8 @@ frame_centre = frame_x + (frame_w / 2);
 audio_play_sound(snd_antidote, 1, false);
 
 var i = 0;
-menu_text[i++] = "Quit to Title";
-menu_text[i++] = "Quit to Desktop";
+menu_text[i++] = text_get("menu.quit_to_title");
+menu_text[i++] = text_get("menu.quit_to_desktop");
 
 menu_items = array_length(menu_text);
 

@@ -307,7 +307,7 @@ function link_update_state(_new_state, _var1 = undefined) {
       image_index = (item_holding != noone && instance_exists(item_holding) ? 1 : 0);
       if (uncurse_after_star) {
         uncurse_after_star = false;
-        msg_box("Task completed!\\You are now uncursed.",,, curse_done);
+        msg_box(text_get("curse.task_completed"),,, curse_done);
       }
       break;
 

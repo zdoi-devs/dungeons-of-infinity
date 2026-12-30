@@ -16,7 +16,7 @@ draw_set_font(menu_win_main_active ? global.menu_font : global.menu_font_innacti
 
 var _main_changed = menu_has_changes(menu_win_main_menu_index);
 if (_main_changed)
-  _main_title += " (unsaved)";
+  _main_title = text_get("menu.unsaved_title", [_main_title]);
 for (var i = 0; i < menu_count[menu_win_main_menu_index]; i++) {
   if (!menu_is_row_visible(menu_win_main_menu_index, i))
     continue;

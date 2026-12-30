@@ -22,9 +22,9 @@ game_over_seq = noone;
 game_over = false;
 show_menu = false;
 quit = false;
-menu_text[0] = "New Game";
-menu_text[1] = "Quit to Title";
-menu_text[2] = "Quit to Desktop";
+menu_text[0] = text_get("menu.new_game");
+menu_text[1] = text_get("menu.quit_to_title");
+menu_text[2] = text_get("menu.quit_to_desktop");
 
 selector_index = 0;
 selector_frame = 0;

@@ -37,7 +37,7 @@ if (db_started) {
         }
 
         if (item_holding == -1)
-          msg_box("Nothing was found.");
+          msg_box(text_get("dead_guy.no_loot"));
       }
 
       item_holding = -1;

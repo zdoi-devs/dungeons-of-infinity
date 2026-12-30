@@ -13,16 +13,16 @@ enum GEM {
 #macro GEM_COUNT 10
 
 global.gem_names = [
-  "Quartz", // Pink
-  "Topaz", // Orange
-  "Turquoise", // Cyan
-  "Citrine", // Gold
-  "Amethyst", // Purple
-  "Jade", // Green
-  "Diamond", // Silver
-  "Ruby", // Red
-  "Sapphire", // Blue
-  "Opal" // Black
+  "item.gem.quartz", // Pink
+  "item.gem.topaz", // Orange
+  "item.gem.turquoise", // Cyan
+  "item.gem.citrine", // Gold
+  "item.gem.amethyst", // Purple
+  "item.gem.jade", // Green
+  "item.gem.diamond", // Silver
+  "item.gem.ruby", // Red
+  "item.gem.sapphire", // Blue
+  "item.gem.opal" // Black
 ];
 
 /// @function init_gem_prizes()

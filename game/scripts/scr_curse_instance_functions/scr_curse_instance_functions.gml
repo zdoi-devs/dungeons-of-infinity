@@ -6,7 +6,7 @@
 function curse_get_item_uncurse_msg(_item_class, _item_index) {
   if (global.cursed) {
     if (_item_class == ITEM_CLASS.PENDANT && _item_index == PENDANT.IMMUNITY && global.curse_effect != CURSE_EFFECTS.PENDANTS_NO_WORK) {
-      msg_box("You are now uncursed!",, snd_antidote, method(self, curse_done));
+      msg_box(text_get("curse.cured"),, snd_antidote, method(self, curse_done));
       global.cursed = false; // Add a curse false here even though curse_done will be called, if your task is done by getting the pendant of immunity, the msg_box in curse_check will also be called. So prevent that by cancelling the curse early
     }
   }

@@ -22,7 +22,7 @@ switch (state) {
         with (obj_boss_armos) {
           instance_destroy(id);
         }
-        msg_box("Something went wrong, report bug to dev: code 1");
+        msg_box(text_get("message.error_code_1"));
       }
       state = ENEMY_STATE.KILLED;
       break;

@@ -2841,11 +2841,11 @@ function spawn_kinstone(_room_index, _unused_zone) {
 
     if (_rod_charger) {
       _inst = instance_create_layer(_kinstone_x + 16, _kinstone_y + 14, "ObjsHigher_" + _floor_level_str, obj_rod_charger, { room_index: _room_index });
-      sign_create(_kinstone_x + 16, _kinstone_y + 32, global.rod_charger_sign_text, true);
+      sign_create(_kinstone_x + 16, _kinstone_y + 32, text_get(global.rod_charger_sign_text), true);
       global.level.rod_charger = true;
     } else {
       _inst = instance_create_layer(_kinstone_x + 16, _kinstone_y + 14, "ObjsHigher_" + _floor_level_str, obj_item_kinstone_main, { Index: kinstone_pick_index(), room_index: _room_index });
-      sign_create(_kinstone_x + 16, _kinstone_y + 32, global.kinstone_sign_text, true);
+      sign_create(_kinstone_x + 16, _kinstone_y + 32, text_get(global.kinstone_sign_text), true);
     }
 
     add_used_space(_room_index, _used_space_x1, _used_space_y1, _used_space_x2, _used_space_y2, USED_SPACE_TYPE.OBJ, _kinstone_in_section);

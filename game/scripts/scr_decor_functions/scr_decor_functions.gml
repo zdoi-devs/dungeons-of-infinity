@@ -278,7 +278,7 @@ function decor_monument_items(_tmid, _monument_x, _monument_y, _monument_style, 
 
             var _heading_index = dialogue_cycle(global.catacomb_grave_headings, global.users[global.user_index].UsedCatacombGraveHeadings);
 
-            sign_create(_monument_x + 16, _monument_y + 32, global.catacomb_grave_headings[_heading_index], true); // Grave sign
+            sign_create(_monument_x + 16, _monument_y + 32, text_get(global.catacomb_grave_headings[_heading_index]), true); // Grave sign
 
             global.level.catacomb_grave = true;
           }

@@ -21,4 +21,4 @@ global.rain_sound = audio_play_sound(snd_rain, 1, true, 0.3);
 setup = true;
 
 no_more_bombs = false;
-no_more_bombs_text = "What!? You ran out of bombs? Your one job was to get into the castle using all these free bombs. If you couldn't figure that out, how will you defeat Agahnim? Well I guess you're stuck now, start a new game and try again Einstein.";
+no_more_bombs_text = text_get("intro.no_more_bombs");

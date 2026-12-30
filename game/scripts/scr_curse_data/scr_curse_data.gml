@@ -26,19 +26,19 @@ enum CURSE_TASKS {
 #macro CURSE_ATT_DEF_REDUCTION 3
 
 global.curse_effect_str_array = [
-  "Collected rupees are\\worth nothing.",
-  "Items that replenish\\magic won't work.",
-  "Items that replenish\\health won't work.",
-  "Picking up hearts reduce\\your health.",
-  "Items that use magic use\\twice as much.",
-  "Your health keeps draining\\down to 2 hearts.",
-  "Shops refuse to sell you\\anything.",
-  "Shops will only sell at\\the highest prices.",
-  "Pendants no longer\\work.",
-  "Attack points are\\reduced by " + string(CURSE_ATT_DEF_REDUCTION) + ".",
-  "Defense points are\\reduced by " + string(CURSE_ATT_DEF_REDUCTION) + ".",
-  "The map is hidden.",
-  "Enemies are tougher."
+  "curse.effect.rupees_no_value",
+  "curse.effect.magic_no_value",
+  "curse.effect.health_no_value",
+  "curse.effect.hearts_reduce_health",
+  "curse.effect.magic_uses_double",
+  "curse.effect.health_drain",
+  "curse.effect.shops_no_sell",
+  "curse.effect.shops_max_price",
+  "curse.effect.pendants_no_work",
+  "curse.effect.attack_reduced",
+  "curse.effect.defense_reduced",
+  "curse.effect.map_not_visible",
+  "curse.effect.tough_enemies"
 ];
 
 global.cursed = false;

@@ -7,5 +7,5 @@ with (obj_link)
 
 if (uncurse_after_star) {
   uncurse_after_star = false;
-  msg_box("Task completed!\\You are now uncursed.",,, curse_done);
+  msg_box(text_get("curse.task_completed"),,, curse_done);
 }

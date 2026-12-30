@@ -9,7 +9,7 @@ draw_set_alpha(1);
 
 draw_set_halign(fa_center);
 draw_set_font(global.menu_font);
-draw_text(frame_centre, frame_y + 16, "Game Saved!");
+draw_text(frame_centre, frame_y + 16, text_get("menu.game_saved"));
 
 for (var i = 0; i < menu_items; i++) {
   draw_set_font(global.menu_font_innactive);

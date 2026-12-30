@@ -37,7 +37,7 @@ function menu_cycle_challenge_option(_row) {
 /// @param {Struct} _row Menu row struct, as made by menu_item
 /// @return {String} The description
 function menu_challenge_option_title(_row) {
-  return global.challenge_option_info[_row.option].titles[global.challenge_options[_row.option]];
+  return text_get(global.challenge_option_info[_row.option].titles[global.challenge_options[_row.option]]);
 }
 
 /// @function menu_draw_challenge_option(_row, _win_x, _y)
@@ -90,7 +90,7 @@ function menu_toggle_challenge(_row) {
 /// @param {Struct} _row Menu row struct, as made by menu_item
 /// @return {String} The description
 function menu_challenge_title(_row) {
-  return global.challenge_info[_row.challenge].title;
+  return text_get(global.challenge_info[_row.challenge].title);
 }
 
 /// @function menu_draw_challenge_checkbox(_row, _win_x, _y)

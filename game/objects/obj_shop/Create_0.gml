@@ -78,19 +78,19 @@ db_started = false;
 
 #region DialogueBox
 
-dialogue_shop_not_enough_rupees = "Sorry kid, you don't have enough rupees. Come back when you have more.";
-dialogue_shop_already_own = "You already own that item.";
-dialogue_shop_downgrade = "You can't downgrade your item.";
-dialogue_shop_cursed = "Beat it kid!";
-dialogue_shop_max_keys = "You can't hold any more keys.";
-dialogue_shop_max_hearts = "You already have maximum heart containers.";
-dialogue_shop_max_slots = "You already have maximum inventory slots.";
+dialogue_shop_not_enough_rupees = text_get("shop.not_enough_rupees");
+dialogue_shop_already_own = text_get("shop.already_own");
+dialogue_shop_downgrade = text_get("shop.downgrade");
+dialogue_shop_cursed = text_get("shop.cursed");
+dialogue_shop_max_keys = text_get("shop.max_keys");
+dialogue_shop_max_hearts = text_get("shop.max_hearts");
+dialogue_shop_max_slots = text_get("shop.max_slots");
 
 /// @function db_script_function_shop_item_name()
 /// @desc Returns the name and price of the item Link is looking at.
 /// @return {String} The text
 function db_script_function_shop_item_name() {
-  return item_name(obj_link.shop_item_look.class, obj_link.shop_item_look.Index, obj_link.shop_item_look.Amount) + ": " + string(obj_link.shop_item_look.price_modified) + " rupees";
+  return text_get("shop.item_price", [item_name(obj_link.shop_item_look.class, obj_link.shop_item_look.Index, obj_link.shop_item_look.Amount), obj_link.shop_item_look.price_modified]);
 }
 
 /// @function db_script_function_shop_item_info()

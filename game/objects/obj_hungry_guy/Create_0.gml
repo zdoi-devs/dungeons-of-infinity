@@ -28,13 +28,13 @@ function db_script_function_hungry_guy() {
   return inventory_item_exists(ITEM_CLASS.FOOD) || inventory_item_exists(ITEM_CLASS.POP) || inventory_item_exists(ITEM_CLASS.POTION, POTION.MILK);
 }
 
-dialogue_hungry_guy = "I'm very hungry and weak, will you spare me some of your food?";
+dialogue_hungry_guy = text_get("hungry_guy.ask_food");
 
-dialogue_hungry_guy_not_enough = "I'm very hungry and weak. Please bring me some food if you find any.";
+dialogue_hungry_guy_not_enough = text_get("hungry_guy.no_food");
 
-dialogue_thanks = "Thank you kind traveller! Here is some money.";
-dialogue_beat_it = "Very well, hopefully I will survive the night.";
-dialogue_received_food = "I am full now, thank you for your generosity.";
+dialogue_thanks = text_get("hungry_guy.thanks");
+dialogue_beat_it = text_get("hungry_guy.refused");
+dialogue_received_food = text_get("hungry_guy.received_food");
 
 db_script = ds_grid_create(5, 9);
 var i = 0;

@@ -32,7 +32,7 @@ function menu_row_value_text(_row) {
   var _value = _row.get(_row);
   if (_row.slider)
     return string(round(_value * 100)) + "%";
-  return _value ? "On" : "Off";
+  return _value ? text_get("menu.on") : text_get("menu.off");
 }
 
 /// @function menu_row_fraction(_row)
@@ -49,7 +49,7 @@ function menu_row_fraction(_row) {
 /// @param {Bool} _has_changes True if the page has unsaved changes
 /// @return {String} The label
 function menu_row_label(_row, _has_changes) {
-  return (_row.is_back && _has_changes) ? "Discard" : _row.label;
+  return (_row.is_back && _has_changes) ? text_get("menu.discard") : _row.label;
 }
 
 /// @function menu_draw_row_value(_row, _label_right, _right, _y)

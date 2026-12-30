@@ -133,7 +133,7 @@ function item_consume(_item_class, _item_index = 0, _amount = 1) {
           health_add(MILK_HEARTS);
           break;
         case POTION.ANTIDOTE:
-          msg_box("Oof, tastes awful! You are now uncursed!",, snd_antidote, curse_done);
+          msg_box(text_get("curse.antidote"),, snd_antidote, curse_done);
           break;
       }
       break;

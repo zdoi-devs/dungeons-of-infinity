@@ -32,11 +32,11 @@ menu_last_blip = 0;
 // Extra page settings used by this menu: Centered (labels centred, no values) and title_y (where the page title is drawn).
 
 menu_create(GAME_MENU_PAGE.MAIN, "", [
-  menu_item("Resume Game", game_menu_close),
-  menu_item("New Game", game_menu_ask_quit, { quit_to: 0, prompt: "New Game?" }),
-  game_menu_link("Options", GAME_MENU_PAGE.OPTIONS),
-  menu_item("Quit to Title", game_menu_ask_quit, { quit_to: 1, prompt: "Quit to Title?" }),
-  menu_item("Quit to Desktop", game_menu_ask_quit, { quit_to: 2, prompt: "Quit to Desktop?" })
+  menu_item(text_get("menu.pause.resume_game"), game_menu_close),
+  menu_item(text_get("menu.new_game"), game_menu_ask_quit, { quit_to: 0, prompt: text_get("menu.pause.new_game_question") }),
+  game_menu_link(text_get("menu.options"), GAME_MENU_PAGE.OPTIONS),
+  menu_item(text_get("menu.quit_to_title"), game_menu_ask_quit, { quit_to: 1, prompt: text_get("menu.pause.quit_to_title_question") }),
+  menu_item(text_get("menu.quit_to_desktop"), game_menu_ask_quit, { quit_to: 2, prompt: text_get("menu.pause.quit_to_desktop_question") })
 ], { tile_w: 16, top_y: 24, y_space: 20, centered: true, on_back: game_menu_close });
 
 /// @function _back_to_main(_sound)
@@ -47,15 +47,15 @@ var _back_to_main = function(_sound) {
 };
 
 // Options apply live; Save writes them (volumes to options.ini, the rest to the user file), Back puts them back
-menu_create(GAME_MENU_PAGE.OPTIONS, "Options", [
+menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), [
   menu_back_item(),
   menu_save_item(),
-  menu_global_slider("Music", "music_vol", 0, 1, user_update_music_sfx),
-  menu_global_slider("Sound", "sfx_vol", 0, 1, user_update_music_sfx, true),
-  menu_toggle("HUD", menu_get_pref, menu_set_pref, { pref: PREF.HUD }),
-  menu_toggle("CRT Effect", menu_get_pref, menu_set_pref, { pref: PREF.CRT }),
-  menu_toggle("Item Msgs", menu_get_pref, menu_set_pref, { pref: PREF.ITEM_MSG }),
-  game_menu_link("{s}Cheats", GAME_MENU_PAGE.CHEATS)
+  menu_global_slider(text_get("menu.pause.music"), "music_vol", 0, 1, user_update_music_sfx),
+  menu_global_slider(text_get("menu.pause.sound"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+  menu_toggle(text_get("menu.pause.hud"), menu_get_pref, menu_set_pref, { pref: PREF.HUD }),
+  menu_toggle(text_get("menu.pause.crt_effect"), menu_get_pref, menu_set_pref, { pref: PREF.CRT }),
+  menu_toggle(text_get("menu.pause.item_msgs"), menu_get_pref, menu_set_pref, { pref: PREF.ITEM_MSG }),
+  game_menu_link("{s}" + text_get("menu.cheats"), GAME_MENU_PAGE.CHEATS)
 ], {
   tile_w: 16, top_y: 28, title_y: 8, y_space: 18, visible_rows: 5, on_back: _back_to_main,
   on_save: function() {
@@ -78,12 +78,12 @@ var _cheat_groups = menu_cheat_groups();
 for (var i = 0; i < array_length(_cheat_groups); i++) {
   var _group = _cheat_groups[i];
   var _group_page = menu_new_page_index();
-  menu_create(_group_page, _group, array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_group)), {
+  menu_create(_group_page, text_get(_group), array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_group)), {
     tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_back: _back_to_cheats, on_save: game_menu_save_cheats
   });
-  array_push(_cheat_page, game_menu_link((i == 0 ? "{s}" : "") + _group, _group_page));
+  array_push(_cheat_page, game_menu_link((i == 0 ? "{s}" : "") + text_get(_group), _group_page));
 }
-menu_create(GAME_MENU_PAGE.CHEATS, "Cheats", _cheat_page, {
+menu_create(GAME_MENU_PAGE.CHEATS, text_get("menu.cheats"), _cheat_page, {
   tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: game_menu_save_cheats,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.OPTIONS, _sound);
@@ -109,7 +109,7 @@ menu_close_cheat_warning = function(_confirm) {
   if (_confirm)
     menu_save();
 };
-menu_create(GAME_MENU_PAGE.CHEAT_WARNING, "Enable Cheats?", menu_cheat_warning_rows(), {
+menu_create(GAME_MENU_PAGE.CHEAT_WARNING, text_get("menu.cheats.enable_question"), menu_cheat_warning_rows(), {
   tile_w: 24, top_y: 94, title_y: 10, y_space: 16, centered: true, message_text: CHEAT_WARNING_MSG, message_y: 28,
   on_back: function() {
     menu_close_cheat_warning(false);
@@ -117,8 +117,8 @@ menu_create(GAME_MENU_PAGE.CHEAT_WARNING, "Enable Cheats?", menu_cheat_warning_r
 });
 
 menu_create(GAME_MENU_PAGE.QUIT, "", [
-  menu_back_item("Cancel"),
-  menu_item("OK", game_menu_quit)
+  menu_back_item(text_get("menu.cancel")),
+  menu_item(text_get("menu.ok"), game_menu_quit)
 ], { tile_w: 16, top_y: 48, title_y: 24, y_space: 20, centered: true, on_back: _back_to_main });
 
 menu_active_index = GAME_MENU_PAGE.MAIN;

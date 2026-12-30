@@ -42,7 +42,7 @@ function generate_curse() {
   } else {
     global.curse_effect = _curse_effect_list[| 0];
   }
-  global.curse_effect_str = global.curse_effect_str_array[global.curse_effect];
+  global.curse_effect_str = text_get(global.curse_effect_str_array[global.curse_effect], [CURSE_ATT_DEF_REDUCTION]);
   global.curse_last_effect = global.curse_effect;
 
   // Specific effects can't have any task, some don't make sense like ShopsNoSell and CURSE_TASKS.BUY together
@@ -74,21 +74,21 @@ function generate_curse() {
   ds_list_destroy(_curse_effect_list);
   ds_list_destroy(_curse_task_list);
 
-  var _item_str;
+  var _text_key;
   switch (global.curse_task) {
     case CURSE_TASKS.KILL:
       global.curse_task_count = choose(15, 20, 25, 30, 35, 40, 45, 50);
-      global.curse_task_str = "Kill " + string(global.curse_task_count) + " enemies.";
+      global.curse_task_str = text_get("curse.task.kill", [global.curse_task_count]);
       break;
 
     case CURSE_TASKS.TREASURES:
       global.curse_task_count = choose(2, 3, 3, 3, 4, 4, 5);
-      global.curse_task_str = "Open " + string(global.curse_task_count) + " treasures.";
+      global.curse_task_str = text_get("curse.task.treasures", [global.curse_task_count]);
       break;
 
     case CURSE_TASKS.BUY:
       global.curse_task_count = choose(1, 1, 1, 1, 2, 2, 3);
-      global.curse_task_str = "Buy " + string(global.curse_task_count) + " shop" + (global.curse_task_count == 1 ? " item." : " items.");
+      global.curse_task_str = text_get(global.curse_task_count == 1 ? "curse.task.buy_one" : "curse.task.buy_many", [global.curse_task_count]);
       break;
 
     case CURSE_TASKS.COLLECT:
@@ -124,19 +124,19 @@ function generate_curse() {
       switch (global.curse_task_item) {
         case ITEM_CLASS.RUPEE:
           global.curse_task_count = irandom_range(2, 5) * 20;
-          _item_str = " rupees.";
+          _text_key = "curse.task.collect_rupees";
           break;
         case ITEM_CLASS.HEART:
           global.curse_task_count = irandom_range(5, 10);
-          _item_str = " hearts.";
+          _text_key = "curse.task.collect_hearts";
           break;
         case ITEM_CLASS.HEART_PIECE:
           global.curse_task_count = 1;
-          _item_str = " heart container.";
+          _text_key = "curse.task.collect_heart_container";
           break;
       }
 
-      global.curse_task_str = "Collect " + string(global.curse_task_count) + _item_str;
+      global.curse_task_str = text_get(_text_key, [global.curse_task_count]);
       break;
   }
 
@@ -169,7 +169,7 @@ function curse_check_task(_task, _item_class = -1, _amount = 1) {
           obj_link.uncurse_after_star = true;
           return false;
         } else {
-          msg_box("Task completed!\\You are now uncursed.",,, curse_done);
+          msg_box(text_get("curse.task_completed"),,, curse_done);
         }
 
         return true;

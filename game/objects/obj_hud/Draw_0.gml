@@ -11,7 +11,7 @@ if (show_level_name) {
   draw_set_halign(fa_center);
   draw_set_font(global.font_blue);
   draw_set_alpha(show_level_name_alpha);
-  draw_text(obj_camera.X + 128, obj_camera.Y + 100, global.dungeon_names[global.level.Index]);
+  draw_text(obj_camera.X + 128, obj_camera.Y + 100, text_get(global.dungeon_names[global.level.Index]));
   draw_set_alpha(1);
 }
 

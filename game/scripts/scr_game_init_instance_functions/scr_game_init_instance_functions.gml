@@ -71,18 +71,18 @@ function data_init_globals() {
   global.in_water_sprite = spr_in_water;
 
   var i = 0;
-  global.dungeon_names[i++] = "Destroy Agahnim";
-  global.dungeon_names[i++] = "Hyrule Castle";
-  global.dungeon_names[i++] = "Castle Basement";
-  global.dungeon_names[i++] = "Castle Prison";
-  global.dungeon_names[i++] = "Catacombs";
-  global.dungeon_names[i++] = "Sewers";
-  global.dungeon_names[i++] = "Rebel Village";
-  global.dungeon_names[i++] = "Lanmola's Lair";
-  global.dungeon_names[i++] = "Ancient Ruins";
-  global.dungeon_names[i++] = "Water Temple";
-  global.dungeon_names[i++] = "Dwarven Mining Town";
-  global.dungeon_names[i++] = "Moldorm's Lair";
-  global.dungeon_names[i++] = "Agahnim's Fortress";
-  global.dungeon_names[i++] = "Agahnim";
+  global.dungeon_names[i++] = "dungeon.destroy_agahnim";
+  global.dungeon_names[i++] = "dungeon.hyrule_castle";
+  global.dungeon_names[i++] = "dungeon.castle_basement";
+  global.dungeon_names[i++] = "dungeon.castle_prison";
+  global.dungeon_names[i++] = "dungeon.catacombs";
+  global.dungeon_names[i++] = "dungeon.sewers";
+  global.dungeon_names[i++] = "dungeon.rebel_village";
+  global.dungeon_names[i++] = "dungeon.lanmolas_lair";
+  global.dungeon_names[i++] = "dungeon.ancient_ruins";
+  global.dungeon_names[i++] = "dungeon.water_temple";
+  global.dungeon_names[i++] = "dungeon.dwarven_mining_town";
+  global.dungeon_names[i++] = "dungeon.moldorms_lair";
+  global.dungeon_names[i++] = "dungeon.agahnims_fortress";
+  global.dungeon_names[i++] = "dungeon.agahnim";
 }

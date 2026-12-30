@@ -19,7 +19,7 @@ var _create_new_file = false;
 if (file_exists(USERS_FILE)) {
   var _buffer = xzip_read(USERS_FILE, XZIP_FILE_USERS);
   if (_buffer == -1) {
-    error_msg_inst = msg_box("Error reading User file, creating new file.",,,, 80);
+    error_msg_inst = msg_box(text_get("message.user_file_error"),,,, 80);
 
     _create_new_file = true;
   } else {
@@ -114,12 +114,12 @@ var _user_rows = [];
 for (var i = 0; i < global.max_users; i++) {
   array_push(_user_rows, menu_item(string(i + 1) + ".", menu_select_user, { user: i, on_draw: menu_draw_user_name }));
 }
-array_push(_user_rows, menu_item("{s}Exit", function() {
+array_push(_user_rows, menu_item("{s}" + text_get("menu.title.exit"), function() {
   game_end();
 }));
-menu_create(MENU_INDEX.NAME_SELECT, "Select User", _user_rows);
+menu_create(MENU_INDEX.NAME_SELECT, text_get("menu.title.select_user"), _user_rows);
 
-menu_create(MENU_INDEX.NEW_USER, "Register Your Name", [], { tile_w: 24, selector: false });
+menu_create(MENU_INDEX.NEW_USER, text_get("menu.title.register_your_name"), [], { tile_w: 24, selector: false });
 
 /// @function _back_to_users()
 /// @desc Returns to the user page, on the current user.
@@ -128,17 +128,17 @@ var _back_to_users = function() {
   selector_index_main = global.user_index;
 };
 menu_create(MENU_INDEX.NEW_GAME, "", [
-  menu_link_side("New Game", MENU_INDEX.NEW_GAME_START),
-  menu_link_main("{s}Options", MENU_INDEX.OPTIONS),
-  menu_link_side("{s}Stats", MENU_INDEX.STATS),
-  menu_back_item("{s}Back")
+  menu_link_side(text_get("menu.new_game"), MENU_INDEX.NEW_GAME_START),
+  menu_link_main("{s}" + text_get("menu.options"), MENU_INDEX.OPTIONS),
+  menu_link_side("{s}" + text_get("menu.title.stats"), MENU_INDEX.STATS),
+  menu_back_item("{s}" + text_get("menu.back"))
 ], { on_back: _back_to_users });
 menu_create(MENU_INDEX.CONTINUE_GAME, "", [
-  menu_item("Continue", menu_try_continue),
-  menu_link_side("{s}New Game", MENU_INDEX.NEW_GAME_START),
-  menu_link_main("{s}Options", MENU_INDEX.OPTIONS),
-  menu_link_side("{s}Stats", MENU_INDEX.STATS),
-  menu_back_item("{s}Back")
+  menu_item(text_get("menu.title.continue"), menu_try_continue),
+  menu_link_side("{s}" + text_get("menu.new_game"), MENU_INDEX.NEW_GAME_START),
+  menu_link_main("{s}" + text_get("menu.options"), MENU_INDEX.OPTIONS),
+  menu_link_side("{s}" + text_get("menu.title.stats"), MENU_INDEX.STATS),
+  menu_back_item("{s}" + text_get("menu.back"))
 ], { on_back: _back_to_users });
 
 /// @function _back_to_user_home()
@@ -153,47 +153,47 @@ var _back_to_start_game = function() {
   win_options_swap(MENU_INDEX.NEW_GAME_START);
 };
 
-menu_create(MENU_INDEX.NEW_GAME_START, "Start Game", [
-  menu_item("Start", menu_start_game),
-  menu_link_swap("{s}Character", MENU_INDEX.CHARACTER, { on_draw: menu_draw_character_preview }),
-  menu_link_swap("{s}Bonus Item", MENU_INDEX.GEAR, { on_draw: menu_draw_gear_preview }),
-  menu_link_swap("{s}Challenges", MENU_INDEX.CHALLENGES, { on_draw: menu_draw_challenge_skull }),
-  menu_back_item("{s}Back")
+menu_create(MENU_INDEX.NEW_GAME_START, text_get("menu.title.start_game"), [
+  menu_item(text_get("menu.title.start"), menu_start_game),
+  menu_link_swap("{s}" + text_get("menu.title.character"), MENU_INDEX.CHARACTER, { on_draw: menu_draw_character_preview }),
+  menu_link_swap("{s}" + text_get("menu.title.bonus_item"), MENU_INDEX.GEAR, { on_draw: menu_draw_gear_preview }),
+  menu_link_swap("{s}" + text_get("menu.title.challenges"), MENU_INDEX.CHALLENGES, { on_draw: menu_draw_challenge_skull }),
+  menu_back_item("{s}" + text_get("menu.back"))
 ], { tile_w: 18, on_back: _back_to_user_home });
 
-menu_create(MENU_INDEX.CHARACTER, "Select a Character", [], { tile_w: 18, selector: false, on_back: _back_to_start_game });
+menu_create(MENU_INDEX.CHARACTER, text_get("menu.title.select_a_character"), [], { tile_w: 18, selector: false, on_back: _back_to_start_game });
 
 var _gear_rows = [];
 for (var i = 0; i < array_length(global.gear_info); i++) {
-  array_push(_gear_rows, menu_item(global.gear_info[i].label, menu_pick_gear, { gear: i, on_draw: menu_draw_gear_row }));
+  array_push(_gear_rows, menu_item(text_get(global.gear_info[i].label, global.gear_info[i][$ "label_values"]), menu_pick_gear, { gear: i, on_draw: menu_draw_gear_row }));
 }
 // Backing out also keeps the highlighted item, like confirming it
-menu_create(MENU_INDEX.GEAR, "Pick a Bonus Item", _gear_rows, { tile_w: 18, on_back: function() {
+menu_create(MENU_INDEX.GEAR, text_get("menu.title.pick_a_bonus_item"), _gear_rows, { tile_w: 18, on_back: function() {
   menu_pick_gear(menu_selected_row());
 } });
 
-var _challenge_rows = [menu_back_item("BACK")];
+var _challenge_rows = [menu_back_item(text_get("menu.challenges.back"))];
 for (var i = 0; i < array_length(global.challenge_option_info); i++) {
-  array_push(_challenge_rows, menu_item(global.challenge_option_info[i].label, menu_cycle_challenge_option, { option: i, title: menu_challenge_option_title, on_draw: menu_draw_challenge_option }));
+  array_push(_challenge_rows, menu_item(text_get(global.challenge_option_info[i].label), menu_cycle_challenge_option, { option: i, title: menu_challenge_option_title, on_draw: menu_draw_challenge_option }));
 }
 for (var i = 0; i < array_length(global.challenge_info); i++) {
-  array_push(_challenge_rows, menu_item(global.challenge_info[i].label, menu_toggle_challenge, { challenge: i, title: menu_challenge_title, on_draw: menu_draw_challenge_checkbox }));
+  array_push(_challenge_rows, menu_item(text_get(global.challenge_info[i].label), menu_toggle_challenge, { challenge: i, title: menu_challenge_title, on_draw: menu_draw_challenge_checkbox }));
 }
-menu_create(MENU_INDEX.CHALLENGES, "Enable Challenges", _challenge_rows, {
+menu_create(MENU_INDEX.CHALLENGES, text_get("menu.title.enable_challenges"), _challenge_rows, {
   tile_w: 18, y_space: 10, font: global.font_small, text_offset_y: 4,
   on_back: function() {
     win_options_swap(MENU_INDEX.NEW_GAME_START, snd_throw);
   }
 });
 
-menu_create(MENU_INDEX.STATS, "Stats", [], { tile_w: 22, selector: false, on_back: _back_to_user_home });
+menu_create(MENU_INDEX.STATS, text_get("menu.title.stats"), [], { tile_w: 22, selector: false, on_back: _back_to_user_home });
 
-menu_create(MENU_INDEX.OPTIONS, "Options", [
+menu_create(MENU_INDEX.OPTIONS, text_get("menu.options"), [
   menu_back_item(),
-  menu_link_side("{s}Settings", MENU_INDEX.SETTINGS),
-  menu_link_main("{s}Controls", MENU_INDEX.CONTROLS),
-  menu_link_main("{s}User", MENU_INDEX.USER),
-  menu_link_side("{s}Cheats", MENU_INDEX.CHEATS)
+  menu_link_side("{s}" + text_get("menu.title.settings"), MENU_INDEX.SETTINGS),
+  menu_link_main("{s}" + text_get("menu.title.controls"), MENU_INDEX.CONTROLS),
+  menu_link_main("{s}" + text_get("menu.title.user"), MENU_INDEX.USER),
+  menu_link_side("{s}" + text_get("menu.cheats"), MENU_INDEX.CHEATS)
 ], { on_back: _back_to_user_home });
 
 // Cheats are toggles on the current user, listed from global.cheat_list. Ungrouped cheats go on the Cheats page,
@@ -210,15 +210,15 @@ var _cheat_groups = menu_cheat_groups();
 for (var i = 0; i < array_length(_cheat_groups); i++) {
   var _group = _cheat_groups[i];
   var _group_page = menu_new_page_index();
-  menu_create(_group_page, _group, array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_group)), {
+  menu_create(_group_page, text_get(_group), array_concat([menu_back_item(), menu_cheat_save_item()], menu_cheat_rows(_group)), {
     tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, on_save: _save_cheats,
     on_back: function(_sound) {
       win_options_swap(MENU_INDEX.CHEATS, _sound);
     }
   });
-  array_push(_cheat_page, menu_link_swap((i == 0 ? "{s}" : "") + _group, _group_page));
+  array_push(_cheat_page, menu_link_swap((i == 0 ? "{s}" : "") + text_get(_group), _group_page));
 }
-menu_create(MENU_INDEX.CHEATS, "Cheats", _cheat_page, {
+menu_create(MENU_INDEX.CHEATS, text_get("menu.cheats"), _cheat_page, {
   tile_w: 25, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: _save_cheats
 });
 
@@ -246,7 +246,7 @@ menu_close_cheat_warning = function(_confirm) {
   else
     audio_play_sound(snd_throw, 1, false);
 };
-menu_create(MENU_INDEX.CHEAT_WARNING, "Enable Cheats?", menu_cheat_warning_rows(), {
+menu_create(MENU_INDEX.CHEAT_WARNING, text_get("menu.cheats.enable_question"), menu_cheat_warning_rows(), {
   top_y: 140, message_text: CHEAT_WARNING_MSG,
   on_back: function() {
     menu_close_cheat_warning(false);
@@ -254,56 +254,56 @@ menu_create(MENU_INDEX.CHEAT_WARNING, "Enable Cheats?", menu_cheat_warning_rows(
 });
 
 // Settings apply live so they can be previewed; Save writes them to options.ini, Back puts them back
-menu_create(MENU_INDEX.SETTINGS, "Settings", [
+menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), [
   menu_back_item(),
   menu_save_item(),
-  menu_global_slider("Music Volume", "music_vol", 0, 1, user_update_music_sfx),
-  menu_global_slider("Sound Volume", "sfx_vol", 0, 1, user_update_music_sfx, true),
-  menu_global_toggle("Fullscreen", "fullscreen", function() {
+  menu_global_slider(text_get("menu.settings.music_volume"), "music_vol", 0, 1, user_update_music_sfx),
+  menu_global_slider(text_get("menu.settings.sound_volume"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+  menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
     window_set_fullscreen(global.fullscreen);
   }),
-  menu_global_toggle("Speedrunning Mode", "speedrun"),
-  menu_global_toggle("Equip on Hover", "hover_equip"),
-  menu_global_toggle("Gore", "gore"),
-  menu_global_toggle("Lighting", "global_lighting"),
-  menu_global_toggle("Alt-Tab Pause", "alt_tab_pause"),
-  menu_global_toggle("Stair Pause", "stair_pause"),
-  menu_global_toggle("Save Version Check", "save_version_check"),
-  menu_global_toggle("Skip Intro", "can_skip_title"),
-  menu_global_slider("Stick Sens.", "gamepad_analogue_threshold", 0.05, 0.95)
+  menu_global_toggle(text_get("menu.settings.speedrunning_mode"), "speedrun"),
+  menu_global_toggle(text_get("menu.settings.equip_on_hover"), "hover_equip"),
+  menu_global_toggle(text_get("menu.settings.gore"), "gore"),
+  menu_global_toggle(text_get("menu.settings.lighting"), "global_lighting"),
+  menu_global_toggle(text_get("menu.settings.alt_tab_pause"), "alt_tab_pause"),
+  menu_global_toggle(text_get("menu.settings.stair_pause"), "stair_pause"),
+  menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
+  menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
+  menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
 ], { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
 
-menu_create(MENU_INDEX.CONTROLS, "Controls", [
+menu_create(MENU_INDEX.CONTROLS, text_get("menu.title.controls"), [
   menu_back_item(),
-  menu_link_side("{s}Gamepad", MENU_INDEX.CONTROLS_GAMEPAD),
-  menu_link_side("{s}Keyboard", MENU_INDEX.CONTROLS_KEYBOARD)
+  menu_link_side("{s}" + text_get("menu.controls.gamepad"), MENU_INDEX.CONTROLS_GAMEPAD),
+  menu_link_side("{s}" + text_get("menu.controls.keyboard"), MENU_INDEX.CONTROLS_KEYBOARD)
 ], { tile_w: 30, parent: MENU_INDEX.OPTIONS });
 
-menu_create(MENU_INDEX.CONTROLS_GAMEPAD, "Remap Gamepad", [
+menu_create(MENU_INDEX.CONTROLS_GAMEPAD, text_get("menu.controls.remap_gamepad"), [
   menu_back_item(),
-  menu_item("Remap", menu_remap_controls, { input: INPUT_INDEX.GAMEPAD }),
-  menu_item("Default", menu_reset_controls, { input: INPUT_INDEX.GAMEPAD })
+  menu_item(text_get("menu.controls.remap"), menu_remap_controls, { input: INPUT_INDEX.GAMEPAD }),
+  menu_item(text_get("menu.controls.default"), menu_reset_controls, { input: INPUT_INDEX.GAMEPAD })
 ], { tile_w: 25, parent: MENU_INDEX.CONTROLS });
 
-menu_create(MENU_INDEX.CONTROLS_KEYBOARD, "Remap Keyboard", [
+menu_create(MENU_INDEX.CONTROLS_KEYBOARD, text_get("menu.controls.remap_keyboard"), [
   menu_back_item(),
-  menu_item("Remap", menu_remap_controls, { input: INPUT_INDEX.KEYBOARD }),
-  menu_item("Default", menu_reset_controls, { input: INPUT_INDEX.KEYBOARD })
+  menu_item(text_get("menu.controls.remap"), menu_remap_controls, { input: INPUT_INDEX.KEYBOARD }),
+  menu_item(text_get("menu.controls.default"), menu_reset_controls, { input: INPUT_INDEX.KEYBOARD })
 ], { tile_w: 25, parent: MENU_INDEX.CONTROLS });
 
-menu_create(MENU_INDEX.USER, "User", [
+menu_create(MENU_INDEX.USER, text_get("menu.title.user"), [
   menu_back_item(),
-  menu_item("{s}Rename", function() {
+  menu_item("{s}" + text_get("menu.user.rename"), function() {
     name_entry_rename = true;
     win_options_activate(MENU_INDEX.NEW_USER, snd_throw);
     letter_grid_init();
   }),
-  menu_link_side("{s}Delete", MENU_INDEX.USER_DELETE, snd_throw)
+  menu_link_side("{s}" + text_get("menu.user.delete"), MENU_INDEX.USER_DELETE, snd_throw)
 ], { parent: MENU_INDEX.OPTIONS });
 
-menu_create(MENU_INDEX.USER_DELETE, "Delete?", [
-  menu_back_item("No"),
-  menu_item("Yes", function() {
+menu_create(MENU_INDEX.USER_DELETE, text_get("menu.user.delete_question"), [
+  menu_back_item(text_get("menu.user.no")),
+  menu_item(text_get("menu.user.yes"), function() {
     user_delete();
     win_main_activate(MENU_INDEX.NAME_SELECT, true, snd_kinstone_connect);
   })

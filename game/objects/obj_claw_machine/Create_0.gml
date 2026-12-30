@@ -37,7 +37,7 @@ db_started = false;
 /// @desc Returns the instructions of the game.
 /// @return {String} The instructions
 function db_script_function_claw_machine_item_info() {
-  return "Control the claw using Left and Right, press Sword button to drop claw.";
+  return text_get("claw_machine.info");
 }
 
 /// @function db_script_function_claw_machine_check_cost()
@@ -57,11 +57,11 @@ function db_script_function_claw_machine_check_prizes() {
 db_script = ds_grid_create(5, 8);
 var i = 0;
 
-db_script[# 0, 0] = DB_SCRIPT_CODE.DIALOGUE_BUY; db_script[# ++i, 0] = "1 Play: " + string(CLAW_MACHINE_COST) + " rupees"; db_script[# ++i, 0] = 1; db_script[# ++i, 0] = 6; db_script[# ++i, 0] = 5; i = 0;
+db_script[# 0, 0] = DB_SCRIPT_CODE.DIALOGUE_BUY; db_script[# ++i, 0] = text_get("claw_machine.price", [CLAW_MACHINE_COST]); db_script[# ++i, 0] = 1; db_script[# ++i, 0] = 6; db_script[# ++i, 0] = 5; i = 0;
 db_script[# 0, 1] = DB_SCRIPT_CODE.IF_GOTO; db_script[# ++i, 1] = method(self, db_script_function_claw_machine_check_prizes); db_script[# ++i, 1] = 3; db_script[# ++i, 1] = 2; i = 0;
-db_script[# 0, 2] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, 2] = "No more prizes left."; db_script[# ++i, 2] = 6; i = 0;
+db_script[# 0, 2] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, 2] = text_get("claw_machine.no_prizes"); db_script[# ++i, 2] = 6; i = 0;
 db_script[# 0, 3] = DB_SCRIPT_CODE.IF_GOTO; db_script[# ++i, 3] = method(self, db_script_function_claw_machine_check_cost); db_script[# ++i, 3] = 7; db_script[# ++i, 3] = 4; i = 0;
-db_script[# 0, 4] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, 4] = "You don't have enough rupees."; db_script[# ++i, 4] = 6; i = 0;
+db_script[# 0, 4] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, 4] = text_get("machine.not_enough_rupees"); db_script[# ++i, 4] = 6; i = 0;
 db_script[# 0, 5] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, 5] = method(self, db_script_function_claw_machine_item_info); db_script[# ++i, 5] = 0; i = 0;
 db_script[# 0, 6] = DB_SCRIPT_CODE.END; db_script[# ++i, 6] = 0; i = 0;
 db_script[# 0, 7] = DB_SCRIPT_CODE.END; db_script[# ++i, 7] = 1;

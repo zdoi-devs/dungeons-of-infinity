@@ -2,12 +2,16 @@
 #macro GAME_DIR_DATA_CONTROLLERS GAME_DIR_DATA + "controller_db\\"
 #macro GAME_FILE_DUNGEON_TEMPLATES GAME_DIR_DATA + "data_d"
 #macro GAME_FILE_ROOM_TEMPLATES GAME_DIR_DATA + "data_r"
+#macro GAME_FILE_TEXT GAME_DIR_DATA + "text.xlsx"
+
+// Column of the text workbook that is used for texts without a translation
+#macro TEXT_LANGUAGE_DEFAULT "ENG"
 
 #macro USERS_FILE "Users"
 #macro XZIP_FILE_USERS "UserData"
 #macro XZIP_FILE_ARCADES "AHS"
 
-#macro VERSION "1.2.2 CE"
+#macro VERSION "1.2.3 CE"
 
 #macro DEBUG false
 

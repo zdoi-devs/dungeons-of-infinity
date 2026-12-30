@@ -4,6 +4,6 @@ alpha = 0;
 alpha_inc = 0.1;
 _init = true;
 _end_reached = false;
-str = "A SECRET DOOR IS NEAR!";
+str = text_get("message.secret_door");
 
 audio_play_sound(snd_rupee_get, 1, false);

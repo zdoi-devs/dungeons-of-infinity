@@ -176,3 +176,245 @@ function asset_name_from_template(_name) {
 
   return "obj_" + string_to_snake_case(string_delete(_name, 1, 1));
 }
+
+/// @function text_init()
+/// @desc Loads all text of the game from the text workbook (GAME_FILE_TEXT) into global.text, in the language
+/// global.text_language. Every tab with a "Key" header is read, so tabs can be added, renamed or moved freely.
+function text_init() {
+  // An .xlsx file is a zip archive with one XML file per tab
+  var _zip_file = "text_unpack.zip";
+  var _dir = "text_unpack";
+
+  global.text = {};
+
+  var _workbook_buffer = buffer_load(GAME_FILE_TEXT);
+  if (_workbook_buffer != -1) {
+    buffer_save(_workbook_buffer, _zip_file);
+    buffer_delete(_workbook_buffer);
+    zip_unzip(_zip_file, _dir + "/");
+
+    var _shared_strings = text_workbook_read_shared_strings(file_read_text(_dir + "/xl/sharedStrings.xml"));
+    var _sheet_index = 1;
+    var _sheet_file = _dir + "/xl/worksheets/sheet1.xml";
+    while (file_exists(_sheet_file)) {
+      text_add_sheet(file_read_text(_sheet_file), _shared_strings);
+      _sheet_index++;
+      _sheet_file = _dir + "/xl/worksheets/sheet" + string(_sheet_index) + ".xml";
+    }
+
+    file_delete(_zip_file);
+    directory_destroy(_dir);
+  }
+
+  if (struct_names_count(global.text) == 0) {
+    error_report("The text of the game could not be loaded from " + GAME_FILE_TEXT + ".", true);
+  }
+}
+
+/// @function text_get(_key, [_values])
+/// @desc Returns a text from the text workbook.
+/// @param {String} _key Key of the text, from the "Key" column
+/// @param {Array} [_values] Values for the placeholders {0}, {1}... in the text
+/// @return {String} The text, or the key if the workbook doesn't have it
+function text_get(_key, _values = undefined) {
+  var _text = text_get_or(_key, _key);
+  return is_undefined(_values) ? _text : string_ext(_text, _values);
+}
+
+/// @function text_get_or(_key, _fallback)
+/// @desc Returns a text from the text workbook, or another value if the workbook doesn't have it.
+/// @param {String} _key Key of the text, from the "Key" column
+/// @param {Any} _fallback Value to use without a text
+/// @return {Any} The text or the other value
+function text_get_or(_key, _fallback) {
+  return global.text[$ _key] ?? _fallback;
+}
+
+/// @function text_get_lines(_key, [_fallback])
+/// @desc Returns the numbered texts "<key>.1", "<key>.2"... from the text workbook.
+/// @param {String} _key Key of the texts, without the number
+/// @param {Array} [_fallback] Lines to use if the workbook has none
+/// @return {Array} The lines
+function text_get_lines(_key, _fallback = []) {
+  var _lines = [];
+  var _line = text_get_or(_key + ".1", undefined);
+
+  while (!is_undefined(_line)) {
+    array_push(_lines, _line);
+    _line = text_get_or(_key + "." + string(array_length(_lines) + 1), undefined);
+  }
+
+  return array_length(_lines) > 0 ? _lines : _fallback;
+}
+
+/// @function text_add_sheet(_xml, _shared_strings)
+/// @desc Adds the texts of one tab of the text workbook to global.text. Texts without a translation use
+/// TEXT_LANGUAGE_DEFAULT.
+/// @param {String} _xml Contents of the XML file of the tab
+/// @param {Array} _shared_strings Texts that the cells refer to
+function text_add_sheet(_xml, _shared_strings) {
+  var _rows = string_split(string_split(_xml, "</sheetData>")[0], "<row ");
+  if (array_length(_rows) < 2) {
+    return;
+  }
+
+  // The first row has the names of the columns
+  var _header = text_workbook_read_row(_rows[1], _shared_strings);
+  var _columns = struct_get_names(_header);
+  var _key_column = "";
+  var _default_column = "";
+  var _language_column = "";
+  for (var i = 0; i < array_length(_columns); i++) {
+    var _title = string_trim(_header[$ _columns[i]]);
+    if (_title == "Key") {
+      _key_column = _columns[i];
+    }
+    if (_title == TEXT_LANGUAGE_DEFAULT) {
+      _default_column = _columns[i];
+    }
+    if (_title == global.text_language) {
+      _language_column = _columns[i];
+    }
+  }
+
+  // Tabs without keys are notes for the people who edit the workbook
+  if (_key_column == "") {
+    return;
+  }
+
+  for (var i = 2; i < array_length(_rows); i++) {
+    var _cells = text_workbook_read_row(_rows[i], _shared_strings);
+    var _key = string_trim(_cells[$ _key_column] ?? "");
+    if (_key == "") {
+      continue;
+    }
+
+    if (struct_exists(global.text, _key)) {
+      show_debug_message("Text workbook: the key " + _key + " is used more than once.");
+    }
+
+    var _text = _cells[$ _language_column] ?? "";
+    global.text[$ _key] = (_text != "") ? _text : (_cells[$ _default_column] ?? "");
+  }
+}
+
+/// @function text_workbook_read_shared_strings(_xml)
+/// @desc Reads the list of texts that the cells of an .xlsx file refer to.
+/// @param {String} _xml Contents of sharedStrings.xml
+/// @return {Array} The texts
+function text_workbook_read_shared_strings(_xml) {
+  var _items = string_split(string_replace_all(_xml, "<si/>", "<si></si>"), "<si>");
+  var _shared_strings = [];
+
+  for (var i = 1; i < array_length(_items); i++) {
+    array_push(_shared_strings, text_xml_read(_items[i], "t"));
+  }
+
+  return _shared_strings;
+}
+
+/// @function text_workbook_read_row(_row_xml, _shared_strings)
+/// @desc Reads the cells of one row of an .xlsx file.
+/// @param {String} _row_xml XML of the row
+/// @param {Array} _shared_strings Texts that the cells refer to
+/// @return {Struct} The text of each cell, by the letters of its column
+function text_workbook_read_row(_row_xml, _shared_strings) {
+  var _cells = {};
+  var _cells_xml = string_split(_row_xml, "<c ");
+
+  for (var i = 1; i < array_length(_cells_xml); i++) {
+    var _cell_xml = _cells_xml[i];
+    var _attributes = " " + string_copy(_cell_xml, 1, string_pos(">", _cell_xml));
+    var _reference = string_split(_attributes, " r=\"");
+    if (array_length(_reference) < 2) {
+      continue;
+    }
+
+    var _text;
+    if (string_pos(" t=\"s\"", _attributes) > 0) {
+      var _index = text_xml_read(_cell_xml, "v");
+      _text = (_index != "") ? _shared_strings[real(_index)] : "";
+    } else if (string_pos(" t=\"inlineStr\"", _attributes) > 0) {
+      _text = text_xml_read(_cell_xml, "t");
+    } else {
+      _text = text_xml_read(_cell_xml, "v");
+    }
+
+    // "B5" is column B
+    var _column = string_letters(string_split(_reference[1], "\"")[0]);
+    _cells[$ _column] = _text;
+  }
+
+  return _cells;
+}
+
+/// @function text_xml_read(_xml, _tag)
+/// @desc Returns the text inside all elements with a name. Text with mixed formatting is stored in several
+/// elements, which are joined.
+/// @param {String} _xml XML to read
+/// @param {String} _tag Name of the elements
+/// @return {String} The text
+function text_xml_read(_xml, _tag) {
+  // Everything after the first <rPh> is pronunciation, which Excel adds to Japanese text
+  var _elements = string_split(string_split(_xml, "<rPh")[0], "<" + _tag);
+  var _text = "";
+
+  for (var i = 1; i < array_length(_elements); i++) {
+    var _element = _elements[i];
+    var _first_char = string_char_at(_element, 1);
+    var _start = string_pos(">", _element);
+    // Skip longer names that start the same, and empty elements ("<t/>")
+    if ((_first_char != ">" && _first_char != " ") || string_char_at(_element, _start - 1) == "/") {
+      continue;
+    }
+
+    var _end = string_pos("</" + _tag + ">", _element);
+    _text += string_copy(_element, _start + 1, _end - _start - 1);
+  }
+
+  return text_xml_decode(_text);
+}
+
+/// @function text_xml_decode(_text)
+/// @desc Replaces the codes that XML uses for special characters with the characters.
+/// @param {String} _text Text from an XML file
+/// @return {String} The readable text
+function text_xml_decode(_text) {
+  // Characters by number, such as "&#233;"
+  var _parts = string_split(_text, "&#");
+  var _decoded = _parts[0];
+  for (var i = 1; i < array_length(_parts); i++) {
+    var _end = string_pos(";", _parts[i]);
+    var _code = string_copy(_parts[i], 1, _end - 1);
+    if (_code != "" && string_digits(_code) == _code) {
+      _decoded += chr(real(_code)) + string_delete(_parts[i], 1, _end);
+    } else {
+      _decoded += "&#" + _parts[i];
+    }
+  }
+
+  // Windows line breaks have an extra character
+  _decoded = string_replace_all(_decoded, "_x000D_", "");
+  _decoded = string_replace_all(_decoded, "\r", "");
+
+  _decoded = string_replace_all(_decoded, "&lt;", "<");
+  _decoded = string_replace_all(_decoded, "&gt;", ">");
+  _decoded = string_replace_all(_decoded, "&quot;", "\"");
+  _decoded = string_replace_all(_decoded, "&apos;", "'");
+  return string_replace_all(_decoded, "&amp;", "&"); // Last, so that "&amp;lt;" becomes "&lt;"
+}
+
+/// @function file_read_text(_file)
+/// @desc Reads a whole text file.
+/// @param {String} _file Path of the file
+/// @return {String} The contents, or an empty string if the file can't be read
+function file_read_text(_file) {
+  var _buffer = buffer_load(_file);
+  if (_buffer == -1) {
+    return "";
+  }
+
+  var _text = buffer_read(_buffer, buffer_text);
+  buffer_delete(_buffer);
+  return _text;
+}

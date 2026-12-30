@@ -12,7 +12,7 @@ if (db_started) {
 }
 
 if (offer_game) {
-  msg_box("Want to play a game of chess with me?", true);
+  msg_box(text_get("chess_player.ask"), true);
   offer_game = false;
   db_started = true;
 }

@@ -9,129 +9,129 @@
 function item_name(_item_class, _item_index, _amount = 1) {
   switch (_item_class) {
     case ITEM_CLASS.ARROW_QUIVER:
-      return "Arrow Quiver";
+      return text_get("item.arrow_quiver");
     case ITEM_CLASS.ARROWS:
-      return "Arrows";
+      return text_get("item.arrows");
     case ITEM_CLASS.BAG_SLOT:
-      return "Extra Inventory Slot";
+      return text_get("item.extra_inventory_slot");
     case ITEM_CLASS.BOMB_BAG:
-      return "Bomb Bag";
+      return text_get("item.bomb_bag");
     case ITEM_CLASS.GEM_BAG:
-      return "Treasure Bag";
+      return text_get("item.treasure_bag");
     case ITEM_CLASS.FOOD_BAG:
-      return "Food Bag";
+      return text_get("item.food_bag");
     case ITEM_CLASS.PENDANT_BAG:
-      return "Pendant Bag";
+      return text_get("item.pendant_bag");
     case ITEM_CLASS.BOMBS:
-      return "Bombs";
+      return text_get("item.bombs");
     case ITEM_CLASS.BOOMERANG:
-      return "Boomerang";
+      return text_get("item.boomerang");
     case ITEM_CLASS.BOW:
       switch (_item_index) {
         case BOW.NORMAL:
-          return "Bow";
+          return text_get("item.bow");
         case BOW.SPREAD:
-          return "Spread Bow";
+          return text_get("item.spread_bow");
       }
       break;
     case ITEM_CLASS.CAPE:
-      return "Magic Cape";
+      return text_get("item.magic_cape");
     case ITEM_CLASS.COMPASS:
-      return "Compass";
+      return text_get("item.compass");
     case ITEM_CLASS.COUPON:
-      return "Coupon";
+      return text_get("item.coupon");
     case ITEM_CLASS.FOOD:
-      return _item_index == -1 ? "Invalid name" : (_amount > 1 ? global.food_names_plural[_item_index] : global.food_names[_item_index]);
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(_amount > 1 ? global.food_names_plural[_item_index] : global.food_names[_item_index]);
     case ITEM_CLASS.GEM:
-      return _item_index == -1 ? "Invalid name" : (global.gem_names[_item_index] + " Gemstone");
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.gem_names[_item_index]);
     case ITEM_CLASS.GLOVES:
       switch (_item_index) {
         case 0:
-          return "Leather Gloves";
+          return text_get("item.leather_gloves");
         case 1:
-          return "Power Gloves";
+          return text_get("item.power_gloves");
         case 2:
-          return "Super-Duper Gloves";
+          return text_get("item.super_duper_gloves");
       }
       break;
     case ITEM_CLASS.HEART_PIECE:
-      return "Heart Container";
+      return text_get("item.heart_container");
     case ITEM_CLASS.HOOKSHOT:
-      return "Hookshot";
+      return text_get("item.hookshot");
     case ITEM_CLASS.KEY:
-      return "Spare Key";
+      return text_get("item.spare_key");
     case ITEM_CLASS.MASTER_KEY:
-      return "Master Key";
+      return text_get("item.master_key");
     case ITEM_CLASS.KINSTONE:
       switch (_item_index) {
         case 0:
-          return "Green Kinstone Piece";
+          return text_get("item.green_kinstone_piece");
         case 1:
-          return "Blue Kinstone Piece";
+          return text_get("item.blue_kinstone_piece");
         case 2:
-          return "Red Kinstone Piece";
+          return text_get("item.red_kinstone_piece");
         case 3:
-          return "Gold Kinstone Piece";
+          return text_get("item.gold_kinstone_piece");
       }
       break;
     case ITEM_CLASS.LAMP:
       switch (_item_index) {
         case 0:
-          return "Candle";
+          return text_get("item.lamp.candle");
         case 1:
-          return "Oil Lamp";
+          return text_get("item.lamp.oil");
       }
       break;
     case ITEM_CLASS.MAGIC:
-      return "Small Magic Refill";
+      return text_get("item.small_magic_refill");
     case ITEM_CLASS.MAGIC_LARGE:
-      return "Large Magic Refill";
+      return text_get("item.large_magic_refill");
     case ITEM_CLASS.MAP:
-      return "Map";
+      return text_get("item.map");
     case ITEM_CLASS.MOON_PEARL:
-      return "Moon Pearl";
+      return text_get("item.moon_pearl");
     case ITEM_CLASS.ORB:
-      return _item_index == -1 ? "Invalid name" : (global.orb_names[_item_index] + " Orb" + (_amount > 1 ? "s" : ""));
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.orb_names[_item_index] + (_amount > 1 ? ".plural" : ""));
     case ITEM_CLASS.PENDANT:
-      return _item_index == -1 ? "Invalid name" : ("Pendant of " + global.pendant_names[_item_index]);
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.pendant_names[_item_index]);
     case ITEM_CLASS.POP:
-      return _item_index == -1 ? "Invalid name" : ("Can" + (_amount > 1 ? "s" : "") + " of " + global.pop_names[_item_index]);
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(_amount > 1 ? "item.pop.many" : "item.pop.one", [text_get(global.pop_names[_item_index])]);
     case ITEM_CLASS.POTION:
-      return _item_index == -1 ? "Invalid name" : global.potion_names[_item_index];
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.potion_names[_item_index]);
     case ITEM_CLASS.RING:
-      return _item_index == -1 ? "Invalid name" : ("Ring of " + global.ring_names[_item_index]);
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.ring_names[_item_index]);
     case ITEM_CLASS.ROD:
-      return _item_index == -1 ? "Invalid name" : ("Rod of " + global.rod_names[_item_index]);
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.rod_names[_item_index]);
     case ITEM_CLASS.SHIELD:
-      return _item_index == -1 ? "Invalid name" : (global.shield_names[_item_index] + " Shield");
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.shield_names[_item_index]);
     case ITEM_CLASS.SWORD:
-      return _item_index == -1 ? "Invalid name" : (global.sword_name[_item_index] + " Sword");
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get(global.sword_name[_item_index]);
 
     case ITEM_CLASS.TREASURE:
-      return "Treasure Chest";
+      return text_get("item.treasure_chest");
     case ITEM_CLASS.TUNIC:
-      return _item_index == -1 ? "Invalid name" : ("Level " + string(_item_index + 1) + " Tunic");
+      return _item_index == -1 ? text_get("item.invalid_name") : text_get("item.tunic", [_item_index + 1]);
 
     // Village items
     case ITEM_CLASS.BOOK:
-      return "The All-Donut Diet Book";
+      return text_get("item.the_all_donut_diet_book");
     case ITEM_CLASS.MIRROR:
-      return "Mirror";
+      return text_get("item.mirror");
     case ITEM_CLASS.MUSHROOM:
-      return "Mushroom";
+      return text_get("item.mushroom");
     case ITEM_CLASS.POWDER:
-      return "Magic Powder";
+      return text_get("item.magic_powder");
     case ITEM_CLASS.MEDALLION:
-      return "Bombos Medallion";
+      return text_get("item.bombos_medallion");
     case ITEM_CLASS.SPECIAL_KEY:
-      return "Treasure Room Key";
+      return text_get("item.treasure_room_key");
     case ITEM_CLASS.LETTER:
-      return "Pezo's Letter";
+      return text_get("item.pezos_letter");
     case ITEM_CLASS.WISH_STONE:
-      return "Wishing Stone";
+      return text_get("item.wishing_stone");
   }
 
-  return "Item Name Unavailable";
+  return text_get("item.name_unavailable");
 }
 
 /// @function item_info(_item_class, _item_index)
@@ -142,258 +142,252 @@ function item_name(_item_class, _item_index, _amount = 1) {
 function item_info(_item_class, _item_index) {
   switch (_item_class) {
     case ITEM_CLASS.ARROWS:
-      return "Use with a bow to shoot enemies.";
+      return text_get("item.info.arrows");
 
     case ITEM_CLASS.ARROW_QUIVER:
-      return "Increases your arrow capacity to " + string(MAX_ARROWS_QUIVER) + ". Arrows no longer take up an inventory slot.";
+      return text_get("item.info.arrow_quiver", [MAX_ARROWS_QUIVER]);
 
     case ITEM_CLASS.BOMB_BAG:
-      return "Increases your bomb capacity to " + string(MAX_BOMBS_BAG) + ". Bombs no longer take up an inventory slot.";
+      return text_get("item.info.bomb_bag", [MAX_BOMBS_BAG]);
 
     case ITEM_CLASS.GEM_BAG:
-      return "A separate bag to hold your gems and kinstones.";
+      return text_get("item.info.gem_bag");
 
     case ITEM_CLASS.FOOD_BAG:
-      return "A separate bag to hold 3 food items.";
+      return text_get("item.info.food_bag");
 
     case ITEM_CLASS.PENDANT_BAG:
-      return "A separate bag to hold 3 pendants.";
+      return text_get("item.info.pendant_bag");
 
     case ITEM_CLASS.BAG_SLOT:
-      return "Unlocks an extra inventory slot.";
+      return text_get("item.info.bag_slot");
 
     case ITEM_CLASS.BOOMERANG:
-      return "Stuns enemies, kills small ones, shoots in 8 directions.";
+      return text_get("item.info.boomerang");
 
     case ITEM_CLASS.BOMBS:
-      return "Blow stuff up!";
+      return text_get("item.info.bombs");
 
     case ITEM_CLASS.BOW:
       switch (_item_index) {
         case BOW.NORMAL:
-          return "Shoots arrows.";
+          return text_get("item.info.bow.normal");
         case BOW.SPREAD:
-          return "Shoots 3 arrows at the cost of 1 arrow.";
+          return text_get("item.info.bow.spread");
       }
       break;
 
     case ITEM_CLASS.HOOKSHOT:
-      return "Stuns enemies, kills small ones, can pick up items.";
+      return text_get("item.info.hookshot");
 
     case ITEM_CLASS.MAP:
-      return "Reveals all unexplored rooms on the dungeon map.";
+      return text_get("item.info.map");
 
     case ITEM_CLASS.COMPASS:
-      return "Reveals doors and important locations on the dungeon map.";
+      return text_get("item.info.compass");
 
     case ITEM_CLASS.COUPON:
       switch (_item_index) {
         case COUPON.BLUE:
-          return "15% off any shop item. Equip to apply.";
+          return text_get("item.info.coupon.blue");
         case COUPON.SILVER:
-          return "30% off any shop item. Equip to apply.";
+          return text_get("item.info.coupon.silver");
         case COUPON.GOLD:
-          return "50% off any shop item. Equip to apply.";
+          return text_get("item.info.coupon.gold");
         case COUPON.GREEN:
-          return "Good for 1 free magic refill item at any shop. Equip to apply.";
+          return text_get("item.info.coupon.green");
         case COUPON.RED:
-          return "Good for 1 free health item at any shop. Equip to apply.";
+          return text_get("item.info.coupon.red");
         case COUPON.PINK:
-          return "Good for 1 free treasure chest at any shop. Equip to apply.";
+          return text_get("item.info.coupon.pink");
       }
       break;
 
     case ITEM_CLASS.RING:
       switch (_item_index) {
         case RING.HEALTH:
-          return "Converts magic from your magic meter into hearts.";
+          return text_get("item.info.ring.health");
         case RING.RUPEES:
-          return "Converts magic from your magic meter into rupees.";
+          return text_get("item.info.ring.rupees");
         case RING.BOMBS:
-          return "Converts magic from your magic meter into bombs.";
+          return text_get("item.info.ring.bombs");
         case RING.ARROWS:
-          return "Converts magic from your magic meter into arrows.";
+          return text_get("item.info.ring.arrows");
       }
       break;
 
     case ITEM_CLASS.ROD:
       switch (_item_index) {
         case ROD.STONE:
-          return "Shoot a beam that turns enemies into stone. Needs to be charged.";
+          return text_get("item.info.rod.stone");
         case ROD.ICE:
-          return "Shoot a beam that turns enemies into ice. Needs to be charged.";
+          return text_get("item.info.rod.ice");
         case ROD.FIRE:
-          return "Shoot a beam that ignites enemies on fire. Needs to be charged.";
+          return text_get("item.info.rod.fire");
         case ROD.BOMB:
-          return "Shoot a beam that turns enemies into ignited bombs. Needs to be charged.";
+          return text_get("item.info.rod.bomb");
         case ROD.HEART:
-          return "Shoot a beam that turns enemies into hearts. Needs to be charged.";
+          return text_get("item.info.rod.heart");
         case ROD.WEALTH:
-          return "Shoot a beam that turns enemies into rupees. Needs to be charged.";
+          return text_get("item.info.rod.wealth");
       }
       break;
 
     case ITEM_CLASS.CAPE:
-      return "You are invisible when you wear it. Uses magic.";
+      return text_get("item.info.cape");
 
     case ITEM_CLASS.GEM:
-      return "Find one of Zora's ponds to trade gems for items.";
+      return text_get("item.info.gem");
 
     case ITEM_CLASS.FOOD:
       switch (_item_index) {
         default:
           var _food_hearts = food_hearts(_item_index);
-          return "Replenishes " + string(_food_hearts) + " hearts.";
+          return text_get("item.info.food", [_food_hearts]);
         case FOOD.GOLDEN_EGG:
-          return "Replenishes all of your health and gives you " + string(GOLDEN_EGG_RUPEES) + " rupees.";
+          return text_get("item.info.food.golden_egg", [GOLDEN_EGG_RUPEES]);
       }
 
     case ITEM_CLASS.POP:
-      return "Replenishes " + string(POP_HEARTS) + " hearts.";
+      return text_get("item.info.pop", [POP_HEARTS]);
 
     case ITEM_CLASS.MAGIC_LARGE:
-      return "Fills up 50% of your magic meter.";
+      return text_get("item.info.magic_large");
 
     case ITEM_CLASS.HEART_PIECE:
-      return "Increases your max health by 1.";
+      return text_get("item.info.heart_piece");
 
     case ITEM_CLASS.TREASURE:
-      return "Contains a random item inside. Could be good, could be bad. Take a risk and find out.";
+      return text_get("item.info.treasure");
 
     case ITEM_CLASS.KEY:
-      return "Spare key to unlock a door.";
+      return text_get("item.info.key");
     case ITEM_CLASS.MASTER_KEY:
-      return "Unlocks all regular locked doors.";
+      return text_get("item.info.master_key");
 
     case ITEM_CLASS.MOON_PEARL:
-      return "Colored gates will automatically lower when you walk up to them. No need to activate the crystal switches.";
+      return text_get("item.info.moon_pearl");
 
     case ITEM_CLASS.SWORD:
-      var _str = "+" + string(_item_index + 1) + " Attack";
       switch (_item_index) {
         case SWORDS.STEEL:
-          _str += ". Break pots with your sword.";
-          break;
+          return text_get("item.info.sword.steel", [_item_index + 1]);
         case SWORDS.LONG:
-          _str += ". Spin Attack. Hold sword button to charge.";
-          break;
+          return text_get("item.info.sword.long", [_item_index + 1]);
         case SWORDS.DRAGON:
-          _str += ". Shock resistant.";
-          break;
+          return text_get("item.info.sword.dragon", [_item_index + 1]);
         case SWORDS.BLOOD:
-          _str += ". Destroy more enemy types.";
-          break;
+          return text_get("item.info.sword.blood", [_item_index + 1]);
         case SWORDS.MASTER:
-          _str += ". Shoot a beam when at max health.";
-          break;
+          return text_get("item.info.sword.master", [_item_index + 1]);
       }
-      return _str;
+      return text_get("item.info.sword.basic", [_item_index + 1]);
 
     case ITEM_CLASS.TUNIC:
-      return "+" + string(_item_index) + " Defense";
+      return text_get("item.info.tunic", [_item_index]);
     case ITEM_CLASS.SHIELD:
       switch (_item_index) {
         case 0:
-          return "+" + string(_item_index + 1) + " Defense. Blocks small projectiles.";
+          return text_get("item.info.shield.0", [_item_index + 1]);
         case 1:
-          return "+" + string(_item_index + 1) + " Defense. Blocks larger projectiles and small fireballs.";
+          return text_get("item.info.shield.1", [_item_index + 1]);
         case 2:
-          return "+" + string(_item_index + 1) + " Defense. Blocks larger projectiles, large fireballs, and magic beams.";
+          return text_get("item.info.shield.2", [_item_index + 1]);
         case 3:
-          return "+" + string(_item_index + 1) + " Defense. Blocks all projectiles, magic beams, and lasers.";
+          return text_get("item.info.shield.3", [_item_index + 1]);
       }
       break;
 
     case ITEM_CLASS.GLOVES:
       switch (_item_index) {
         case 0:
-          return "+1 Defense";
+          return text_get("item.info.gloves.0");
         case 1:
-          return "+1 Attack, +1 Defense";
+          return text_get("item.info.gloves.1");
         case 2:
-          return "+2 Attack, +1 Defense";
+          return text_get("item.info.gloves.2");
       }
       break;
 
     case ITEM_CLASS.KINSTONE:
-      return "Find the other half of this kinstone and fuse them together.";
+      return text_get("item.info.kinstone");
     case ITEM_CLASS.LETTER:
-      return "Deliver this to his friend who lives in the rebel village.";
+      return text_get("item.info.letter");
     case ITEM_CLASS.WISH_STONE:
-      return "Throw this stone into a wishing pond and make a wish.";
+      return text_get("item.info.wish_stone");
 
     case ITEM_CLASS.LAMP:
       switch (_item_index) {
         case 0:
-          return "Helps you see in the dark. You can light torches with the action button.";
+          return text_get("item.info.lamp.0");
         case 1:
-          return "Shines brighter than the candle.";
+          return text_get("item.info.lamp.1");
       }
       break;
 
     case ITEM_CLASS.ORB:
       switch (_item_index) {
         case ORB.FIRE:
-          return "Break to unleash a fire storm.";
+          return text_get("item.info.orb.fire");
         case ORB.ICE:
-          return "Break to unleash an ice storm.";
+          return text_get("item.info.orb.ice");
         case ORB.FAIRY:
-          return "Break to reveal 1 or more fairies inside.";
+          return text_get("item.info.orb.fairy");
       }
       break;
 
     case ITEM_CLASS.PENDANT:
       switch (_item_index) {
         case PENDANT.HEALTH:
-          return "+25% bonus for items that replenish your health.";
+          return text_get("item.info.pendant.health");
         case PENDANT.MAGIC:
-          return "Items that use magic will use 25% less.";
+          return text_get("item.info.pendant.magic");
         case PENDANT.PROTECTION:
-          return "Protects you against floor spikes and explosion blasts.";
+          return text_get("item.info.pendant.protection");
         case PENDANT.SECRETS:
-          return "You will be alerted when a hidden door is in the room.";
+          return text_get("item.info.pendant.secrets");
         case PENDANT.DIRECTION:
-          return "Gives you a permanent map and compass, revealing all dungeon rooms and special locations.";
+          return text_get("item.info.pendant.direction");
         case PENDANT.IMMUNITY:
-          return "Blocks all curses.";
+          return text_get("item.info.pendant.immunity");
         case PENDANT.WEALTH:
-          return "+" + string(round((WEALTH_MULTIPLIER - 1) * 100)) + "% bonus added to all collected rupees.";
+          return text_get("item.info.pendant.wealth", [round((WEALTH_MULTIPLIER - 1) * 100)]);
         case PENDANT.REVIVAL:
-          return "You will be revived if you die. You will lose this pendant afterwards.";
+          return text_get("item.info.pendant.revival");
       }
       break;
 
     case ITEM_CLASS.POTION:
       switch (_item_index) {
         case POTION.HEALTH:
-          return "Restores all your health.";
+          return text_get("item.info.potion.health");
         case POTION.MAGIC:
-          return "Restores all your magic.";
+          return text_get("item.info.potion.magic");
         case POTION.HEALTH_MAGIC:
-          return "Restores all your health and magic.";
+          return text_get("item.info.potion.health_magic");
         case POTION.ANTIDOTE:
-          return "Cancels the effect of curses.";
+          return text_get("item.info.potion.antidote");
         case POTION.MILK:
-          return "Restores " + string(MILK_HEARTS) + " hearts.";
+          return text_get("item.info.potion.milk", [MILK_HEARTS]);
       }
       break;
 
     // Village items
     case ITEM_CLASS.BOOK:
-      return "Probably belongs to the library.";
+      return text_get("item.info.book");
     case ITEM_CLASS.MIRROR:
-      return "Someone is probably looking for this.";
+      return text_get("item.info.mirror");
     case ITEM_CLASS.MUSHROOM:
-      return "Sweet and magical smelling.";
+      return text_get("item.info.mushroom");
     case ITEM_CLASS.POWDER:
-      return "Sprinkle it on things, who knows what might happen. Uses magic.";
+      return text_get("item.info.powder");
     case ITEM_CLASS.MEDALLION:
-      return "Wreak havoc! Uses magic.";
+      return text_get("item.info.medallion");
     case ITEM_CLASS.SPECIAL_KEY:
-      return "Key to the King's treasure room!";
+      return text_get("item.info.special_key");
   }
 
-  return "No Info Available";
+  return text_get("item.info.unavailable");
 }
 
 /// @function item_price(_item_class, _item_index, _amount)
@@ -847,30 +841,30 @@ function item_get_dialogue(_item_class, _item_index = 0, _amount = 1) {
   if (!item_get_dialogue_class(_item_class) || !global.users[global.user_index].Prefs[PREF.ITEM_MSG])
     exit;
 
-  var _suffix = "a ";
+  var _message_key = "item.got.a";
 
   switch (_item_class) {
     case ITEM_CLASS.ARROW_QUIVER:
     case ITEM_CLASS.LAMP:
-      _suffix = "an ";
+      _message_key = "item.got.an";
       break;
 
     case ITEM_CLASS.ORB:
       if (_amount == 1) {
         switch (_item_index) {
           case ORB.ICE:
-            _suffix = "an ";
+            _message_key = "item.got.an";
             break;
         }
       } else {
-        _suffix = "some ";
+        _message_key = "item.got.some";
       }
 
       break;
 
     case ITEM_CLASS.POP:
       if (_amount != 1) {
-        _suffix = "";
+        _message_key = "item.got.no_article";
       }
       break;
 
@@ -883,7 +877,7 @@ function item_get_dialogue(_item_class, _item_index = 0, _amount = 1) {
           case FOOD.ENERGY_BAR:
           case FOOD.ICE_CREAM_BAR:
           case FOOD.ORANGE:
-            _suffix = "an ";
+            _message_key = "item.got.an";
             break;
 
           case FOOD.BACON_EGGS:
@@ -902,11 +896,11 @@ function item_get_dialogue(_item_class, _item_index = 0, _amount = 1) {
           case FOOD.SOUP:
           case FOOD.SPAGHETTI:
           case FOOD.SUSHI:
-            _suffix = "some ";
+            _message_key = "item.got.some";
             break;
         }
       } else {
-        _suffix = "some ";
+        _message_key = "item.got.some";
       }
       break;
 
@@ -914,7 +908,7 @@ function item_get_dialogue(_item_class, _item_index = 0, _amount = 1) {
       switch (_item_index) {
         case GEM.AMETHYST:
         case GEM.OPAL:
-          _suffix = "an ";
+          _message_key = "item.got.an";
           break;
       }
       break;
@@ -922,35 +916,35 @@ function item_get_dialogue(_item_class, _item_index = 0, _amount = 1) {
     case ITEM_CLASS.POTION:
       switch (_item_index) {
         case POTION.MILK:
-          _suffix = "some ";
+          _message_key = "item.got.some";
           break;
 
         case POTION.ANTIDOTE:
-          _suffix = "an ";
+          _message_key = "item.got.an";
           break;
       }
       break;
 
     case ITEM_CLASS.GLOVES:
     case ITEM_CLASS.BOOK:
-      _suffix = "";
+      _message_key = "item.got.no_article";
       break;
 
     case ITEM_CLASS.SWORD:
       switch (_item_index) {
         case SWORDS.MASTER:
-          _suffix = "the ";
+          _message_key = "item.got.the";
           break;
       }
       break;
 
     case ITEM_CLASS.MASTER_KEY:
     case ITEM_CLASS.MOON_PEARL:
-      _suffix = "the ";
+      _message_key = "item.got.the";
       break;
   }
 
-  msg_box("You got " + _suffix + item_name(_item_class, _item_index, _amount) + "!^" + item_info(_item_class, _item_index));
+  msg_box(text_get(_message_key, [item_name(_item_class, _item_index, _amount), item_info(_item_class, _item_index)]));
 }
 
 /// @function item_get_dialogue_class(_item_class)
@@ -1493,7 +1487,7 @@ function from_any_kinstone(_from) {
 function item_health_bonus_str(_original_amount) {
   // Returns a string that says how many bonus hearts you get because of the pendant of health. Used in Item Info dialogues
   var _bonus_amount = _original_amount * 0.25;
-  return pendant_check(PENDANT.HEALTH) ? " (+" + string_format(_bonus_amount, 1, frac(_bonus_amount) != 0 ? 1 : 0) + " bonus)" : "";
+  return pendant_check(PENDANT.HEALTH) ? text_get("item.health_bonus", [string_format(_bonus_amount, 1, frac(_bonus_amount) != 0 ? 1 : 0)]) : "";
 }
 
 /// @function item_class_from_obj_index(_obj_index)

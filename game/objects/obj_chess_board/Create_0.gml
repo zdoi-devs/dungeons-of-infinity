@@ -5,10 +5,10 @@ with (obj_link) {
 }
 
 stockfish_process = 0;
-stockfish_str_win = "Checkmate! Good game!";
-stockfish_str_lose = "You are a chess master!";
-stockfish_str_draw = "It's a draw! Good Game!";
-stockfish_str_start = "Your move. Good luck!";
+stockfish_str_win = text_get("chess.win");
+stockfish_str_lose = text_get("chess.lose");
+stockfish_str_draw = text_get("chess.draw");
+stockfish_str_start = text_get("chess.start");
 
 allow_ai_move = true;
 

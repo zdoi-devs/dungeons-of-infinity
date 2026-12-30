@@ -44,7 +44,7 @@ if (surface_h > 0) {
   switch (script_code) {
     case DB_SCRIPT_CODE.DIALOGUE_YES_NO:
       draw_set_halign(fa_center);
-      _str = "Yes   No";
+      _str = text_get("dialogue.choice.yes_no");
       y_pos = (_dialogue_len mod 3 == 2 ? _y + 16 : _y + 24);
       draw_text(box_center, y_pos, _str);
       draw_text(box_center + (input_choice == 0 ? -25 : 6), y_pos, chr(136));
@@ -52,7 +52,7 @@ if (surface_h > 0) {
 
     case DB_SCRIPT_CODE.DIALOGUE_BUY:
       draw_set_halign(fa_center);
-      _str = "Buy   Cancel   Info";
+      _str = text_get("dialogue.choice.buy");
       draw_text(box_center, _y + 24, _str);
       switch (input_choice) {
         case 0:
@@ -69,7 +69,7 @@ if (surface_h > 0) {
 
     case DB_SCRIPT_CODE.DIALOGUE_CHESS_END:
       draw_set_halign(fa_center);
-      _str = "Cancel    Quit    New Game";
+      _str = text_get("dialogue.choice.chess_end");
       draw_text(box_center, _y + 24, _str);
       switch (input_choice) {
         case 0:

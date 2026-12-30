@@ -29,7 +29,7 @@ db_started = false;
 
 #region DialogueBox
 
-dialogues = "I will sooth your wounds and comfort your weariness...Close your eyes and relax...";
+dialogues = text_get("fairy.heal");
 
 db_script = ds_grid_create(3, 2);
 var i = 0;

@@ -32,21 +32,21 @@ enum CHALLENGES {
 
 // Menu label and per-level description of each challenge option, keyed by CHALLENGE_OPTION
 global.challenge_option_info = [];
-global.challenge_option_info[CHALLENGE_OPTION.STARTING_HEARTS] = { label: "STARTING HEARTS", titles: ["4 hearts",      "3 hearts",          "2 hearts",            "1 heart"] };
-global.challenge_option_info[CHALLENGE_OPTION.HEARTS_MAX]      = { label: "MAX HEARTS",      titles: ["16 hearts",     "8 hearts",          "6 hearts",            "5 hearts"] };
-global.challenge_option_info[CHALLENGE_OPTION.DEFENSE]         = { label: "MAX DEFENSE",     titles: ["Normal",        "Lvl 4 defense max", "Lvl 3 defense max",   "Lvl 2 defense max"] };
-global.challenge_option_info[CHALLENGE_OPTION.DARKNESS]        = { label: "DARKNESS",        titles: ["Normal",        "More dark rooms",   "All dark rooms",      "No lights, no lamps"] };
-global.challenge_option_info[CHALLENGE_OPTION.INVENTORY]       = { label: "STARTING INV",    titles: ["5 slots",       "4 slots",           "3 slots",             "2 slots"] };
-global.challenge_option_info[CHALLENGE_OPTION.MAX_RUPEES]      = { label: "MAX RUPEES",      titles: ["No Limit",      "400 Rupees",        "300 Rupees",          "200 Rupees"] };
-global.challenge_option_info[CHALLENGE_OPTION.SHOP_PRICES]     = { label: "SHOP PRICES",     titles: ["Normal prices", "More expensive",    "Much more expensive", "5th Avenue"] };
-global.challenge_option_info[CHALLENGE_OPTION.ENEMIES]         = { label: "ENEMIES",         titles: ["Normal",        "More enemies",      "Much more enemies",   "I am Death Incarnate!"] };
-global.challenge_option_info[CHALLENGE_OPTION.CURSES]          = { label: "CURSES",          titles: ["Normal",        "More curses",       "Much more curses",    "Curses Galore!"] };
+global.challenge_option_info[CHALLENGE_OPTION.STARTING_HEARTS] = { label: "menu.challenges.starting_hearts", titles: ["menu.challenges.starting_hearts.level_0", "menu.challenges.starting_hearts.level_1", "menu.challenges.starting_hearts.level_2", "menu.challenges.starting_hearts.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.HEARTS_MAX]      = { label: "menu.challenges.hearts_max", titles: ["menu.challenges.hearts_max.level_0", "menu.challenges.hearts_max.level_1", "menu.challenges.hearts_max.level_2", "menu.challenges.hearts_max.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.DEFENSE]         = { label: "menu.challenges.defense", titles: ["menu.challenges.defense.level_0", "menu.challenges.defense.level_1", "menu.challenges.defense.level_2", "menu.challenges.defense.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.DARKNESS]        = { label: "menu.challenges.darkness", titles: ["menu.challenges.darkness.level_0", "menu.challenges.darkness.level_1", "menu.challenges.darkness.level_2", "menu.challenges.darkness.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.INVENTORY]       = { label: "menu.challenges.inventory", titles: ["menu.challenges.inventory.level_0", "menu.challenges.inventory.level_1", "menu.challenges.inventory.level_2", "menu.challenges.inventory.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.MAX_RUPEES]      = { label: "menu.challenges.max_rupees", titles: ["menu.challenges.max_rupees.level_0", "menu.challenges.max_rupees.level_1", "menu.challenges.max_rupees.level_2", "menu.challenges.max_rupees.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.SHOP_PRICES]     = { label: "menu.challenges.shop_prices", titles: ["menu.challenges.shop_prices.level_0", "menu.challenges.shop_prices.level_1", "menu.challenges.shop_prices.level_2", "menu.challenges.shop_prices.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.ENEMIES]         = { label: "menu.challenges.enemies", titles: ["menu.challenges.enemies.level_0", "menu.challenges.enemies.level_1", "menu.challenges.enemies.level_2", "menu.challenges.enemies.level_3"] };
+global.challenge_option_info[CHALLENGE_OPTION.CURSES]          = { label: "menu.challenges.curses", titles: ["menu.challenges.curses.level_0", "menu.challenges.curses.level_1", "menu.challenges.curses.level_2", "menu.challenges.curses.level_3"] };
 
 // Menu label and description of each on/off challenge, keyed by Challenges
 global.challenge_info = [];
-global.challenge_info[CHALLENGES.NO_MAP]      = { label: "NO MAP",        title: "Map isn't visible" };
-global.challenge_info[CHALLENGES.NO_FOOD]     = { label: "NO FOOD ITEMS", title: "No food items spawned" };
-global.challenge_info[CHALLENGES.WALL_MASTER] = { label: "WALL MASTER",   title: "A Wall Master hunts you" };
+global.challenge_info[CHALLENGES.NO_MAP]      = { label: "menu.challenges.no_map", title: "menu.challenges.no_map.title" };
+global.challenge_info[CHALLENGES.NO_FOOD]     = { label: "menu.challenges.no_food", title: "menu.challenges.no_food.title" };
+global.challenge_info[CHALLENGES.WALL_MASTER] = { label: "menu.challenges.wall_master", title: "menu.challenges.wall_master.title" };
 
 global.challenge_max_array_hearts = [16, 8, 6, 5];
 #macro CHALLENGE_MAX_HEARTS global.challenge_max_array_hearts[global.challenge_options[CHALLENGE_OPTION.HEARTS_MAX]]

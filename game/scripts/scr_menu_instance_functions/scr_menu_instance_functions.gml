@@ -314,11 +314,11 @@ function menu_select_user(_row) {
   var _sound = snd_text_done;
   switch (user_verify_integrity()) {
     case 1:
-      error_msg_inst = msg_box("Keyboard profile error, resetting to default controls.",,,, 80);
+      error_msg_inst = msg_box(text_get("message.keyboard_profile_error"),,,, 80);
       _sound = snd_error;
       break;
     case 2:
-      error_msg_inst = msg_box("Gamepad profile error, resetting to default controls.",,,, 80);
+      error_msg_inst = msg_box(text_get("message.gamepad_profile_error"),,,, 80);
       _sound = snd_error;
       break;
   }
@@ -340,7 +340,7 @@ function menu_try_continue() {
   if (!global.save_version_check || global.users[global.user_index].SaveData.GameVersion == VERSION) {
     menu_continue_game();
   } else {
-    error_msg_inst = msg_box("Save file version error!\\Use the game version the save\\was created with.",, snd_error,, 80);
+    error_msg_inst = msg_box(text_get("message.save_version_error"),, snd_error,, 80);
   }
 }
 
@@ -354,7 +354,7 @@ function menu_draw_options_page(_options_title) {
   var _win_x = menu_win_inst_options.x;
   var _changed = menu_has_changes(_page);
   if (_changed)
-    _options_title += " (unsaved)";
+    _options_title = text_get("menu.unsaved_title", [_options_title]);
 
   var _msg = menu_config[_page][$ "message_text"];
   if (_msg != undefined) {
@@ -408,13 +408,13 @@ function menu_draw_new_user() {
       var _pos_y = letter_grid_y + (_y * global.letter_grid_spacing_h) + (_y < global.letter_grid_rows - 1 ? 8 : 0);
       switch (_letter) {
         case "!":
-          draw_text(_pos_x, _pos_y, "Ok");
+          draw_text(_pos_x, _pos_y, text_get("menu.name_entry.ok"));
           break;
         case "@":
           draw_text(_pos_x, _pos_y, "");
           break;
         case "#":
-          draw_text(_pos_x, _pos_y, "Back");
+          draw_text(_pos_x, _pos_y, text_get("menu.name_entry.back"));
           break;
         case "$":
           draw_text(_pos_x, _pos_y, "");
@@ -442,21 +442,21 @@ function menu_draw_stats() {
   var _pos_y = menu_win_inst_options.y + 14;
   var _stats = global.users[global.user_index].Stats;
 
-  draw_text(_pos_x, _pos_y, "Games Played:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.games_played"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Games Won:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.games_won"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Deaths:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.deaths"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Monsters Killed:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.monsters_killed"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Rupees Collected:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.rupees_collected"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Treasures Opened:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.treasures_opened"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Best Time:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.best_time"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Sum of Best Floors:");
+  draw_text(_pos_x, _pos_y, text_get("menu.stats.sum_of_best_floors"));
   _pos_y += 16;
 
   // Compute sum of best
@@ -500,21 +500,21 @@ function menu_draw_controls_gamepad(_options_title) {
   var _pos_x = menu_win_inst_options.x + 136;
   var _pos_y = menu_win_inst_options.y + 14;
 
-  draw_text(_pos_x, _pos_y, "Sword:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.sword"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Action:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.action"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Item:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.item"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Map:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.map"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Strafe:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.strafe"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Inventory:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.inventory"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "Menu:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.menu"));
   _pos_y += 16;
-  draw_text(_pos_x, _pos_y, "HUD:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.gamepad.hud"));
   _pos_y += 16;
 
   draw_set_halign(fa_left);
@@ -523,7 +523,7 @@ function menu_draw_controls_gamepad(_options_title) {
 
   for (var i = 0; i < global.binding_icon_count[INPUT_INDEX.GAMEPAD]; i++) {
     if (bindings_remap) {
-      _options_title = "Backspace to skip";
+      _options_title = text_get("menu.controls.backspace_to_skip");
       if (i == global.binding_remap_verb_index)
         draw_rectangle(_pos_x, _pos_y, _pos_x + 36, _pos_y + 15, false);
       else
@@ -551,29 +551,29 @@ function menu_draw_controls_keyboard(_options_title) {
   var _pos_y = menu_win_inst_options.y + 22;
   var _text_sep = 9;
 
-  draw_text(_pos_x, _pos_y, "UP:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.up"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "DOWN:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.down"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "LEFT:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.left"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "RIGHT:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.right"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "SWORD:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.sword"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "ACTION:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.action"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "ITEM:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.item"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "MAP:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.map"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "STRAFE:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.strafe"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "INVENTORY:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.inventory"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "MENU:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.menu"));
   _pos_y += _text_sep;
-  draw_text(_pos_x, _pos_y, "HUD:");
+  draw_text(_pos_x, _pos_y, text_get("menu.controls.keyboard.hud"));
   _pos_y += _text_sep;
 
   draw_set_halign(fa_left);
@@ -585,7 +585,7 @@ function menu_draw_controls_keyboard(_options_title) {
     _binding_icon = string_replace(_binding_icon, "empty", "");
 
     if (bindings_remap) {
-      _options_title = "Backspace to skip";
+      _options_title = text_get("menu.controls.backspace_to_skip");
       if (i == global.binding_remap_verb_index)
         draw_rectangle(_pos_x, _pos_y, _pos_x + 36, _pos_y + 5, false);
       else
@@ -706,7 +706,7 @@ function menu_step_new_user(_input_menu_input, _input_menu_back) {
   name_entry_cross_grid_y = letter_grid_get_grid_y(name_entry_cross_y);
 
   if (name_entry_name == "")
-    menu_title[menu_win_options_menu_index] = "Register Your Name";
+    menu_title[menu_win_options_menu_index] = text_get("menu.title.register_your_name");
   else
     menu_title[menu_win_options_menu_index] = name_entry_name;
 

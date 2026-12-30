@@ -47,7 +47,7 @@ if (point_in_rectangle(mouse_x, mouse_y, _x - 50, _y - 50, _x + 50, _y + 50)) { 
     clipboard_set_text(__str); // Copy PGN Code
     show_message_async(__str); // Show PGN Code
   } else {
-    show_message_async("Can't generate PGN Code becuase Enter FEN Code");
+    show_message_async(text_get("chess.pgn_unavailable"));
   }
 }
 
@@ -65,7 +65,7 @@ if (point_in_rectangle(mouse_x, mouse_y, _x - 50, _y - 50, _x + 50, _y + 50)) { 
   array_can_move = []; // Reset when selected piece
   array_can_capture = []; // Reset when selected piece
   piece_selected = []; // Reset when selected piece
-  msg_fen = get_string_async("Enter FEN", fen_arr[fen_index]); // Show dialog to enter FEN Code
+  msg_fen = get_string_async(text_get("chess.enter_fen"), fen_arr[fen_index]); // Show dialog to enter FEN Code
 }
 
 // Back Move
@@ -105,7 +105,7 @@ if (point_in_rectangle(mouse_x, mouse_y, _x - 50, _y - 50, _x + 50, _y + 50)) { 
   array_can_move = []; // Reset when selected piece
   array_can_capture = []; // Reset when selected piece
   piece_selected = []; // Reset when selected piece
-  msg_pgn = get_string_async("Enter PGN", ""); // Show dialog to enter PGN Code
+  msg_pgn = get_string_async(text_get("chess.enter_pgn"), ""); // Show dialog to enter PGN Code
 }
 // Play AI
 _x = room_width / 2 - 120;

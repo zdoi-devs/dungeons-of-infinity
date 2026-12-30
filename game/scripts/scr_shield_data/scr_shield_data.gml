@@ -1,4 +1,4 @@
-global.shield_names = ["Wooden", "Triforce", "Mirror", "Golden"];
+global.shield_names = ["item.shield.wooden", "item.shield.triforce", "item.shield.mirror", "item.shield.golden"];
 
 /// @function shield_init_data()
 /// @desc Fills the shield tables: sprites, offsets and collision boxes for each state and frame.

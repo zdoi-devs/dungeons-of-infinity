@@ -20,4 +20,4 @@ global.kinstone_color_names[KINSTONE_COLOR.BLUE] = "Blue";
 global.kinstone_color_names[KINSTONE_COLOR.RED] = "Red";
 global.kinstone_color_names[KINSTONE_COLOR.GOLD] = "Gold";
 
-global.kinstone_sign_text = "Bring me the other half of this kinstone piece and I shall grant you a reward.";
+global.kinstone_sign_text = "sign.kinstone";

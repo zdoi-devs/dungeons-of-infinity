@@ -106,4 +106,4 @@ switch (prize_class) {
     break;
 }
 
-msg_box("Thank you for the gems.\\Here's an item.");
+msg_box(text_get("zora.thanks"));

@@ -68,7 +68,8 @@ The layout of these files was changed to match our formatting, so a new version 
 | What an enemy can do, and in which levels it appears | `scr_enemy_data` |
 | The behavior of one enemy | its object, e.g. `obj_enemy_rat` |
 | Behavior that all enemies share | `obj_enemy`, `scr_enemy_*` |
-| Item names, descriptions, prices and effects | `scr_item_functions`, `scr_item_instance_functions` |
+| Any text the player can read | `datafiles/data/text.xlsx`. See [Text](#text) |
+| Item prices and effects | `scr_item_functions`, `scr_item_instance_functions` |
 | Link's states and movement | `obj_link`, `scr_link_*` |
 | Level generation | `scr_dungeon_*`, `scr_room_template_*` |
 | What is placed in a room | `scr_special_object_instance_functions`, `scr_forced_special_object_instance_functions` |
@@ -77,7 +78,7 @@ The layout of these files was changed to match our formatting, so a new version 
 
 ## How the game runs
 
-1. **`rm_init`** creates `obj_init`. It reads `options.ini`, sets up the window and calls `init_game()`, which loads the templates and fills all data tables.
+1. **`rm_init`** creates `obj_init`. It reads `options.ini`, loads all text with `text_init()`, sets up the window and calls `init_game()`, which loads the templates and fills all data tables.
 2. **`rm_title`** shows the title screen.
 3. **`rm_menu`** shows the title menu. The player picks a user, a character, challenges and starting gear.
 4. **`rm_dungeon`** is where the game is played. Its creation code creates the global objects: `obj_render`, `obj_music`, `obj_hud`, `obj_link`, `obj_camera` and `obj_game`.
@@ -126,6 +127,25 @@ Change the vertical position with `obj_set_y()`, so that all three stay correct.
 ### Dialogue
 
 A conversation is a small program stored in a grid named `db_script`. Each row is one step, such as `DB_SCRIPT_CODE.DIALOGUE`, `IF_GOTO` or `END`. `obj_dialogue_box` runs it. For a single message, use `msg_box()`.
+
+### Text
+
+All text that the player can read is in one Excel workbook, `game/datafiles/data/text.xlsx`. The game loads it when it starts. Each row is one text, and each language has its own column. The *Read Me* tab explains the columns and the special characters.
+
+In code, use the key of the row, never the text itself:
+
+```gml
+msg_box(text_get("curse.task_completed"));
+draw_text(_x, _y, text_get("ending.total_time", [_time])); // Fills in {0}
+```
+
+- Tables in `scr_*_data` store keys, because scripts run before the workbook is loaded. Call `text_get()` where the text is used.
+- Write whole sentences with placeholders instead of joining parts, so that they can be translated.
+- `text_get_lines()` reads numbered rows: `<key>.1`, `<key>.2` and so on.
+- Villagers and signs in room templates use the ID of their object in Tiled: `npc.<name>.<id>.dialogue.<number>`, `npc.<name>.<id>.response.<number>` and `sign.room.<id>`. The workbook replaces the text in Tiled. The game only uses the text in Tiled if the workbook has no row for the object.
+- Text that only appears while `DEBUG` is on stays in the code.
+
+To add a language, write its name in the first empty header cell of every tab, and set `Language` in `options.ini` to that name. Texts without a translation use the `ENG` column. The fonts are sprites, so they need new images for letters that English doesn't have.
 
 ## Save data
 

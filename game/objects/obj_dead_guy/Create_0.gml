@@ -21,8 +21,8 @@ function db_script_function_dead_guy_check_loot() {
   return item_holding != -1;
 }
 
-dialogue_dead_guy_intro = "Looks like a dead explorer! Search his body for loot?";
-dialogue_dead_guy_no_loot = "Nothing was found.";
+dialogue_dead_guy_intro = text_get("dead_guy.intro");
+dialogue_dead_guy_no_loot = text_get("dead_guy.no_loot");
 
 db_script = ds_grid_create(5, 5);
 var i = 0;

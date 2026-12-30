@@ -150,7 +150,7 @@ function menu_link_swap(_label, _menu_index, _fields = {}) {
 /// @self Id.Instance
 /// @param {String} [_label] Text shown on the menu row
 /// @return {Struct} The row
-function menu_back_item(_label = "Back") {
+function menu_back_item(_label = text_get("menu.back")) {
   return menu_item(_label, menu_back, { is_back: true });
 }
 
@@ -159,7 +159,7 @@ function menu_back_item(_label = "Back") {
 /// @self Id.Instance
 /// @param {String} [_label] Text shown on the menu row
 /// @return {Struct} The row
-function menu_save_item(_label = "Save") {
+function menu_save_item(_label = text_get("menu.save")) {
   return menu_item(_label, menu_save);
 }
 

@@ -8,14 +8,14 @@ enum PENDANT {
   IMMUNITY,
   WEALTH
 }
-global.pendant_names = ["Health", // red
-  "Magic", // green
-  "Protection", // blue
-  "Revival", // white
-  "Direction", // Purple
-  "Secrets", // cyan
-  "Immunity", // pink
-  "Wealth"]; // gold
+global.pendant_names = ["item.pendant.health", // red
+  "item.pendant.magic", // green
+  "item.pendant.protection", // blue
+  "item.pendant.revival", // white
+  "item.pendant.direction", // Purple
+  "item.pendant.secrets", // cyan
+  "item.pendant.immunity", // pink
+  "item.pendant.wealth"]; // gold
 #macro PENDANT_COUNT 8
 
 #macro WEALTH_MULTIPLIER 1.2

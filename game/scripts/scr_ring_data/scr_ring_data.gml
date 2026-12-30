@@ -4,10 +4,10 @@ enum RING {
   BOMBS,
   ARROWS
 }
-global.ring_names = ["Health", // red
-  "Rupees", // green
-  "Bombs", // Blue
-  "Arrows"]; // yellow
+global.ring_names = ["item.ring.health", // red
+  "item.ring.rupees", // green
+  "item.ring.bombs", // Blue
+  "item.ring.arrows"]; // yellow
 #macro RINGS 4
 
 #macro RING_HEALTH_AMOUNT 1

@@ -37,8 +37,11 @@ global.alt_tab_pause = ini_read_real("Preferences", "AltTabPause", 1) == 1 ? tru
 global.save_version_check = ini_read_real("Preferences", "SaveVersionCheck", 1) == 1 ? true : false;
 global.stair_pause = ini_read_real("Preferences", "StairPause", 1) == 1 ? true : false;
 global.can_skip_title = ini_read_real("Preferences", "CanSkipTitle", 1) == 1 ? true : false;
+global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_DEFAULT);
 
 ini_close();
+
+text_init();
 
 draw = false;
 init = false;

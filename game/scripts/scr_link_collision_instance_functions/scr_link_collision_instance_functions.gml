@@ -393,7 +393,7 @@ function link_check_doors() {
         // Swordless quest enabled if entering without a sword
         if (!global.swordless) {
           if (!inventory_item_exists(ITEM_CLASS.SWORD)) {
-            msg_box("Swordless quest enabled! No swords will be generated during the game. Good Luck!");
+            msg_box(text_get("message.swordless"));
             global.swordless = true;
             exit;
           }

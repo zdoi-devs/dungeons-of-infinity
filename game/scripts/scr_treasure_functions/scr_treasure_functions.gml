@@ -83,7 +83,7 @@ function treasure_open(_inst) {
       audio_play_sound(snd_chest_open, 1, false);
     } else {
       audio_play_sound(snd_arrow_hit, 1, false);
-      msg_box("Nothing inside");
+      msg_box(text_get("message.nothing_inside"));
     }
   }
 
@@ -102,7 +102,7 @@ function treasure_large_open(_inst) {
     audio_play_sound(snd_chest_open, 1, false);
   } else {
     audio_play_sound(snd_arrow_hit, 1, false);
-    msg_box("Nothing inside");
+    msg_box(text_get("message.nothing_inside"));
   }
 
   _inst.image_index = 1;

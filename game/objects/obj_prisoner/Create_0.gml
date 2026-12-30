@@ -42,9 +42,9 @@ function script_function_gave_rupees() {
 /// @return {String} The dialogue
 function script_function_dialogue_prisoner() {
   if (gave_letter) {
-    return global.dialogue_prisoner_gave_letter;
+    return text_get(global.dialogue_prisoner_gave_letter);
   } else if (got_fortune) {
-    return global.dialogue_prisoner_got_fortune;
+    return text_get(global.dialogue_prisoner_got_fortune);
   } else {
     switch (Index) {
       case PRISONER.FORTUNE_TELLER:
@@ -52,12 +52,12 @@ function script_function_dialogue_prisoner() {
         var _fortune_index = dialogue_cycle(global.dialogue_prisoner[PRISONER.FORTUNE_TELLER], global.users[global.user_index].UsedFortuneTellerReadings);
 
         got_fortune = true;
-        return "Here is your fortune: " + global.dialogue_prisoner[PRISONER.FORTUNE_TELLER][_fortune_index];
+        return text_get("prisoner.fortune_teller.intro", [text_get(global.dialogue_prisoner[PRISONER.FORTUNE_TELLER][_fortune_index])]);
 
       default:
         if (dialogue_sentence >= (array_length(dialogue) - (script_function_gave_rupees() ? 1 : 0)))
           dialogue_sentence = 0;
-        return dialogue[dialogue_sentence++];
+        return text_get(dialogue[dialogue_sentence++]);
     }
   }
 }
@@ -78,10 +78,10 @@ if (global.speedrun) {
 
   db_script[# 0, _addr] = DB_SCRIPT_CODE.IF_GOTO; db_script[# ++i, _addr] = method(self, script_function_letter); db_script[# ++i, _addr] = 2; db_script[# ++i, _addr] = 1; i = 0;
   _addr = 1; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, _addr] = method(self, script_function_dialogue_prisoner); db_script[# ++i, _addr] = 6; i = 0;
-  _addr = 2; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE_YES_NO; db_script[# ++i, _addr] = global.dialogue_prisoner_letter_intro; db_script[# ++i, _addr] = 3; db_script[# ++i, _addr] = 5; i = 0;
-  _addr = 3; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE_YES_NO; db_script[# ++i, _addr] = global.dialogue_prisoner_letter_yes1; db_script[# ++i, _addr] = 4; db_script[# ++i, _addr] = 5; i = 0;
-  _addr = 4; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, _addr] = global.dialogue_prisoner_letter_yes2; db_script[# ++i, _addr] = 7; i = 0;
-  _addr = 5; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, _addr] = global.dialogue_prisoner_letter_no; db_script[# ++i, _addr] = 6; i = 0;
+  _addr = 2; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE_YES_NO; db_script[# ++i, _addr] = text_get(global.dialogue_prisoner_letter_intro); db_script[# ++i, _addr] = 3; db_script[# ++i, _addr] = 5; i = 0;
+  _addr = 3; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE_YES_NO; db_script[# ++i, _addr] = text_get(global.dialogue_prisoner_letter_yes1); db_script[# ++i, _addr] = 4; db_script[# ++i, _addr] = 5; i = 0;
+  _addr = 4; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, _addr] = text_get(global.dialogue_prisoner_letter_yes2); db_script[# ++i, _addr] = 7; i = 0;
+  _addr = 5; db_script[# 0, _addr] = DB_SCRIPT_CODE.DIALOGUE; db_script[# ++i, _addr] = text_get(global.dialogue_prisoner_letter_no); db_script[# ++i, _addr] = 6; i = 0;
   _addr = 6; db_script[# 0, _addr] = DB_SCRIPT_CODE.END; db_script[# ++i, _addr] = 0; i = 0;
   _addr = 7; db_script[# 0, _addr] = DB_SCRIPT_CODE.END; db_script[# ++i, _addr] = 1; i = 0;
 }

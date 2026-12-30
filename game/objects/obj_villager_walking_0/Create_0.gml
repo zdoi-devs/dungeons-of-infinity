@@ -1,8 +1,8 @@
 /// @description obj_villager_walking_0 Create Event - Walking villager for testing
 
-dialogue[0] = "Test 123";
-dialogue[1] = "Test 456";
-dialogue[2] = "Test 789";
+dialogue[0] = text_get("npc.villager_walking_0.placeholder.1");
+dialogue[1] = text_get("npc.villager_walking_0.placeholder.2");
+dialogue[2] = text_get("npc.villager_walking_0.placeholder.3");
 
 event_inherited();
 

@@ -5,10 +5,10 @@ var _msg_inst;
 if (!db_started && input_check_pressed("item")) {
   switch (Status) {
     case CHESS_STATUS.PLAYING:
-      _msg_inst = instance_create_layer(0, 0, "System", obj_dialogue_box_chess, { msg: "Resign?" });
+      _msg_inst = instance_create_layer(0, 0, "System", obj_dialogue_box_chess, { msg: text_get("chess.resign_question") });
       break;
     case CHESS_STATUS.GAME_OVER:
-      _msg_inst = instance_create_layer(0, 0, "System", obj_dialogue_box_chess, { msg: "New Game?" });
+      _msg_inst = instance_create_layer(0, 0, "System", obj_dialogue_box_chess, { msg: text_get("chess.new_game_question") });
       break;
   }
 

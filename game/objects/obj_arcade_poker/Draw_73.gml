@@ -41,7 +41,7 @@ for (var i = 0; i < 9; i++) {
 
 draw_set_font(global.arcade_font);
 draw_set_halign(fa_left);
-draw_text(5, cam_h - 13, "BALANCE:" + string(global.inventory.ItemData[ITEM_CLASS.RUPEE].Amount));
+draw_text(5, cam_h - 13, text_get("arcade.balance", [global.inventory.ItemData[ITEM_CLASS.RUPEE].Amount]));
 
 var _button1_x = 88;
 var _buttons_y = 135;
@@ -76,7 +76,7 @@ switch (state) {
 
     draw_set_font(global.arcade_font2);
     draw_set_halign(fa_center);
-    draw_text(cam_w_2, cam_h_2 - 13, "VIDEO POKER");
+    draw_text(cam_w_2, cam_h_2 - 13, text_get("arcade.poker.title"));
 
     break;
 
@@ -106,7 +106,7 @@ switch (state) {
         draw_set_halign(fa_left);
         for (var i = 0; i < 5; i++) {
           if (held_cards[i])
-            draw_text(19 + (i * 37), 72, "HELD");
+            draw_text(19 + (i * 37), 72, text_get("arcade.poker.held"));
         }
 
         var _arrow_x = 22 + (hold_pos * 37);
@@ -129,7 +129,7 @@ switch (state) {
     if (game_state == POKER_STATE.WIN) {
       draw_set_font(global.arcade_font);
       draw_set_halign(fa_center);
-      draw_text(cam_w_2, 63, win_amount > 0 ? string_upper(current_hand_str) + "! YOU WIN " + string(win_amount) + "!" : "GAME OVER");
+      draw_text(cam_w_2, 63, win_amount > 0 ? text_get("arcade.poker.win", [string_upper(current_hand_str), win_amount]) : text_get("arcade.game_over"));
     }
     break;
 }

@@ -33,7 +33,7 @@ if (rod_inserted) {
     if (can_add_shot) {
       if (INVENTORY_EQUIPED_ITEM.Amount >= global.max_rod_charge[rod_index]) {
         if (!fill_error) {
-          msg_box("Maximum charge reached!",, snd_error);
+          msg_box(text_get("rod_charger.max_charge"),, snd_error);
           fill_error = true;
         }
       } else if (magic_use(magic_cost) > 0) {
@@ -43,7 +43,7 @@ if (rod_inserted) {
         alarm[0] = charge_delay;
       } else {
         if (!fill_error) {
-          msg_box("Not enough magic to add a charge!",, snd_error);
+          msg_box(text_get("rod_charger.not_enough_magic"),, snd_error);
           fill_error = true;
         }
       }

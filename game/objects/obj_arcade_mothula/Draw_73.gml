@@ -16,7 +16,7 @@ draw_set_halign(fa_center);
 
 draw_set_font(global.arcade_font);
 draw_set_halign(fa_left);
-draw_text(5, cam_h - 13, "BALANCE:" + string(global.inventory.ItemData[ITEM_CLASS.RUPEE].Amount));
+draw_text(5, cam_h - 13, text_get("arcade.balance", [global.inventory.ItemData[ITEM_CLASS.RUPEE].Amount]));
 
 var _button1_x = 132;
 var _buttons_y = 135;
@@ -40,7 +40,7 @@ switch (state) {
     draw_set_font(global.arcade_font2);
     draw_set_halign(fa_center);
     draw_set_color(c_white);
-    draw_text(cam_w_2, 36, "MOTHULA'S MONEY");
+    draw_text(cam_w_2, 36, text_get("arcade.mothula.title"));
 
     break;
 
@@ -52,7 +52,7 @@ switch (state) {
       case SLOT_STATE.SPIN:
         draw_set_font(global.arcade_font);
         draw_set_halign(fa_center);
-        draw_text(cam_w_2, 40, "GOOD LUCK");
+        draw_text(cam_w_2, 40, text_get("arcade.mothula.good_luck"));
         break;
     }
 
@@ -62,7 +62,7 @@ switch (state) {
     if (game_state == SLOT_STATE.WIN) {
       draw_set_font(global.arcade_font);
       draw_set_halign(fa_center);
-      draw_text(cam_w_2, 40, win_amount > 0 ? "YOU WIN " + string(win_amount) + "!" : "GAME OVER");
+      draw_text(cam_w_2, 40, win_amount > 0 ? text_get("arcade.mothula.win", [win_amount]) : text_get("arcade.game_over"));
     }
     break;
 }

@@ -41,11 +41,11 @@ if (global.cursed) {
   draw_set_color(#E00000); // red
   draw_set_font(global.font_small);
   draw_set_halign(fa_center);
-  draw_text(_text_x, _curse_y + 12, "YOU ARE CURSED!");
+  draw_text(_text_x, _curse_y + 12, text_get("curse.inventory.title"));
 
   draw_set_color(c_white);
-  draw_text(_text_x, _curse_y + 24, "EFFECT: " + string_upper(string_replace(global.curse_effect_str, "\\", " ")));
-  draw_text(_text_x, _curse_y + 34, "TASK: " + string_upper(string_replace(global.curse_task_str, "\\", " ")) + "  (" + string(global.curse_task_count) + " REMAINING)");
+  draw_text(_text_x, _curse_y + 24, text_get("curse.inventory.effect", [string_upper(string_replace(global.curse_effect_str, "\\", " "))]));
+  draw_text(_text_x, _curse_y + 34, text_get("curse.inventory.task", [string_upper(string_replace(global.curse_task_str, "\\", " ")), global.curse_task_count]));
 
   draw_set_halign(fa_left);
 }

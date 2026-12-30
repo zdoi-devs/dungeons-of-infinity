@@ -123,7 +123,7 @@ hit_sound = snd_boss_hit;
 intro = true;
 
 intro_msg1 = false;
-intro_msg1_str = "Well well, if it isn't my old friend Link. You are foolish to have come here, I have grown more powerful since the last time you saw me. This time you don't stand a chance. Say goodbye to your precious items. MWAH HA HA!";
+intro_msg1_str = text_get("aghanim.intro_1");
 
 take_items = false;
 take_items_show_bag = false;
@@ -136,7 +136,7 @@ take_items_explosions = 8;
 take_items_explosion_delay = 8;
 
 intro_msg2 = false;
-intro_msg2_str = "Now, prepare to meet your demise!";
+intro_msg2_str = text_get("aghanim.intro_2");
 
 alarm[5] = 30;
 

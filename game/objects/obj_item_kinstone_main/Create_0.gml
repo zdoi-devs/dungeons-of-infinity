@@ -43,8 +43,8 @@ function db_script_function_kinstone_match() {
   return inventory_item_exists(ITEM_CLASS.KINSTONE, Index);
 }
 
-dialogue_match = "Match found! Fuse kinstone?";
-dialogue_no_match = "No matching kinstones found.";
+dialogue_match = text_get("kinstone.match");
+dialogue_no_match = text_get("kinstone.no_match");
 
 db_script = ds_grid_create(4, 5);
 var i = 0;

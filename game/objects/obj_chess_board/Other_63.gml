@@ -30,10 +30,10 @@ if (async_load[? "id"] == msg_pgn) {
         if (chess_array_find(__t[0], __pgn_move[1]) || chess_array_find(__t[1], __pgn_move[1])) {
           chess_move_piece(__pgn_move[0], __pgn_move[1]);
         } else {
-          show_message_async("wrong move");
+          show_message_async(text_get("chess.wrong_move"));
         }
       } else {
-        show_message_async("wrong text");
+        show_message_async(text_get("chess.wrong_text"));
       }
     }
   }

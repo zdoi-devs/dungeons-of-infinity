@@ -10,7 +10,7 @@ floor_level_str = get_floor_level_string(floor_level);
 room_index = dungeon_get_room_index(x, y);
 
 Name = "";
-info = "No Info Available";
+info = text_get("item.info.unavailable");
 Index = 0;
 
 y_base = y;

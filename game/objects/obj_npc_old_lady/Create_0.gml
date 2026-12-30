@@ -32,14 +32,14 @@ db_started = false;
 
 #region DialogueBox
 
-dialogue_intro = "Cough, cough...I don't feel very good. I only wish I knew how my friend Pezo was doing. I haven't seen him in 8 years. He was captured during the rebellion. They would have sent him to jail. ";
-dialogue_letter = "Oh! You have a letter from Pezo?! Thank you very much! Here, take this reward for your troubles, it is all that I own.";
-dialogue_no_letter = "If you see him, please tell him that Doris misses him.";
+dialogue_intro = text_get("old_lady.intro");
+dialogue_letter = text_get("old_lady.letter");
+dialogue_no_letter = text_get("old_lady.no_letter");
 
-dialogue_read_letter = "Cough...Cough...Now please\\read me his letter...\\\\'My dearest Doris,\\I lay here in my cold cell, thinking\\about you.\\Jail is lonely at night and my\\heart aches living without you.\\Sleeping alone between these cold\\walls, I cry. I have thought about\\us under warm blankets, caressing\\you, as moonbeams guide us\\through our dreams.\\I sense you're not feeling well, my\\heart aches thinking of you in\\pain. I wish I could take it away\\from you, carry your burden.\\\\I will always be with you, in our\\dreams riding the clouds, holding\\hands, laughing and smiling, as we\\once did.\\Though distance may keep us apart\\for the moment, you are embedded\\deep within my heart.\\Love always,\\Pezo.'";
+dialogue_read_letter = text_get("old_lady.read_letter");
 
-dialogue_thank_you = "Thank you, that is what I needed\\to hear.\\\\";
-dialogue_farewell = "Farewell...\\\\\\my...\\\\\\friend...";
+dialogue_thank_you = text_get("old_lady.thank_you");
+dialogue_farewell = text_get("old_lady.farewell");
 
 /// @function script_function_old_lady_letter()
 /// @desc Checks whether Link has the letter or already delivered it.
@@ -52,7 +52,7 @@ function script_function_old_lady_letter() {
 /// @desc Returns what she says after waking up.
 /// @return {String} The dialogue
 function script_function_old_lady_dialogue_awake() {
-  return dialogue_intro + (script_function_old_lady_letter() ? dialogue_letter : dialogue_no_letter);
+  return dialogue_intro + " " + (script_function_old_lady_letter() ? dialogue_letter : dialogue_no_letter);
 }
 
 /// @function script_function_old_lady_dialogue_farewell()

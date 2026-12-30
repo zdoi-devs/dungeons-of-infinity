@@ -21,7 +21,7 @@ var _title = menu_title[_page];
 if (_title != "") {
   draw_set_font(global.menu_font);
   draw_set_halign(fa_center);
-  draw_text(frame_centre, frame_y + (_config[$ "title_y"] ?? 8), _changed ? _title + " (unsaved)" : _title);
+  draw_text(frame_centre, frame_y + (_config[$ "title_y"] ?? 8), _changed ? text_get("menu.unsaved_title", [_title]) : _title);
 }
 
 // Warning text
@@ -83,7 +83,7 @@ menu_draw_scroll_arrows(_page, _value_right - 4, frame_y + menu_row_y(_page, men
 draw_set_font(global.font_small);
 draw_set_halign(fa_center);
 draw_set_color(#AAAAAA);
-draw_text(frame_centre, play_time_y, "PLAYING TIME");
+draw_text(frame_centre, play_time_y, text_get("menu.pause.playing_time"));
 draw_text(frame_centre, play_time_y + 8, TimePlayed);
 draw_set_halign(fa_left);
 

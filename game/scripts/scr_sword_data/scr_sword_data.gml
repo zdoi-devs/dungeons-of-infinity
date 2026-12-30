@@ -9,7 +9,7 @@ enum SWORDS {
 
 #macro SWORD_CHARGE_READY 0.95
 
-global.sword_name = ["Basic", "Steel", "Long", "Dragon", "Blood", "Master"];
+global.sword_name = ["item.sword.basic", "item.sword.steel", "item.sword.long", "item.sword.dragon", "item.sword.blood", "item.sword.master"];
 
 global.sword_sound = [snd_sword1, snd_sword2, snd_sword3, snd_sword4, snd_sword5, snd_sword6];
 

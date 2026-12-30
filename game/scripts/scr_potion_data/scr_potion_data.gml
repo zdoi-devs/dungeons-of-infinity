@@ -5,5 +5,5 @@ enum POTION {
   ANTIDOTE,
   MILK
 }
-global.potion_names = ["Health Potion", "Magic Potion", "Health & Magic Potion", "Antidote Potion", "Lon Lon Milk"];
+global.potion_names = ["item.potion.health_potion", "item.potion.magic_potion", "item.potion.health_and_magic_potion", "item.potion.antidote_potion", "item.potion.lon_lon_milk"];
 #macro MILK_HEARTS 8

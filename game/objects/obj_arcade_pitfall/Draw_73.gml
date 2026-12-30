@@ -24,21 +24,21 @@ switch (state) {
   case ARCADE_STATE.ATTRACT_SCREEN:
 
     draw_set_font(global.arcade_font2);
-    draw_text(cam_w_2, cam_w_3, "PITFALL");
+    draw_text(cam_w_2, cam_w_3, text_get("arcade.pitfall.title"));
 
     draw_set_font(global.arcade_font);
-    draw_text(cam_w_2, cam_h_2 + 5, "HI-SCORE");
+    draw_text(cam_w_2, cam_h_2 + 5, text_get("arcade.hi_score"));
     draw_text(cam_w_2, cam_h_2 + 15, string(hiscore));
 
     draw_set_halign(fa_left);
-    draw_text(3, cam_h - 10, "CREDITS " + string(credits));
+    draw_text(3, cam_h - 10, text_get("arcade.credits", [credits]));
 
     draw_set_halign(fa_right);
     if (credits_flash) {
       if (credits == 0)
-        draw_text(cam_w - 3, cam_h - 10, "INSERT RUPEE");
+        draw_text(cam_w - 3, cam_h - 10, text_get("arcade.insert_rupee"));
       else
-        draw_text(cam_w - 3, cam_h - 10, "PRESS START");
+        draw_text(cam_w - 3, cam_h - 10, text_get("arcade.press_start"));
     }
 
     break;
@@ -60,10 +60,10 @@ switch (state) {
 
   case ARCADE_STATE.GAME_OVER:
 
-    draw_text(cam_w_2, cam_h_3 + 13, "GAME OVER");
+    draw_text(cam_w_2, cam_h_3 + 13, text_get("arcade.game_over"));
 
     if (show_new_hiscore) {
-      draw_text(cam_w_2, cam_h_2 + 5, "NEW HI-SCORE");
+      draw_text(cam_w_2, cam_h_2 + 5, text_get("arcade.pitfall.new_hi_score"));
       draw_text(cam_w_2, cam_h_2 + 15, string(hiscore));
     }
 

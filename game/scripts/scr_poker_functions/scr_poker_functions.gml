@@ -5,23 +5,23 @@
 function poker_hand_string(_hand_index) {
   switch (_hand_index) {
     case POKER_HAND.PAIR:
-      return "Jacks or Better";
+      return text_get("arcade.poker.jacks_or_better");
     case POKER_HAND.TWO_PAIR:
-      return "2 Pairs";
+      return text_get("arcade.poker.2_pairs");
     case POKER_HAND.THREE:
-      return "3 of a Kind";
+      return text_get("arcade.poker.3_of_a_kind");
     case POKER_HAND.STRAIGHT:
-      return "Straight";
+      return text_get("arcade.poker.straight");
     case POKER_HAND.FLUSH:
-      return "Flush";
+      return text_get("arcade.poker.flush");
     case POKER_HAND.FULL_HOUSE:
-      return "Full House";
+      return text_get("arcade.poker.full_house");
     case POKER_HAND.FOUR:
-      return "Four of a Kind";
+      return text_get("arcade.poker.four_of_a_kind");
     case POKER_HAND.STRAIGHT_FLUSH:
-      return "Straight Flush";
+      return text_get("arcade.poker.straight_flush");
     case POKER_HAND.ROYAL:
-      return "Royal Flush";
+      return text_get("arcade.poker.royal_flush");
   }
   return "";
 }

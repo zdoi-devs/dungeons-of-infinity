@@ -36,16 +36,16 @@ function db_script_function_magic_guy() {
   return global.inventory.ItemData[ITEM_CLASS.MAGIC].Amount > 33;
 }
 
-dialogue_heart_guy = "Hi, I'm fealing weak, can you\\spare me 3/4 of your health?\\I'll give you all of my rupees\\in exchange.";
+dialogue_heart_guy = text_get("heart_guy.ask_hearts");
 
-dialogue_heart_guy_not_enough = "Hi, I'm looking to buy health from someone. Looks like you don't have enough to spare. Come back when you have more.";
+dialogue_heart_guy_not_enough = text_get("heart_guy.not_enough_hearts");
 
-dialogue_magic_guy = "Hi, I'm fealing weak, can you\\spare me all of your magic?\\I'll give you all of my rupees\\in exchange.";
+dialogue_magic_guy = text_get("heart_guy.ask_magic");
 
-dialogue_magic_guy_not_enough = "Hi, I'm looking to buy magic from someone. Looks like you don't have enough to spare. Come back when you have more.";
+dialogue_magic_guy_not_enough = text_get("heart_guy.not_enough_magic");
 
-dialogue_thanks_sucker = "Haha, thanks sucker!";
-dialogue_beat_it = "Fine, beat it kid";
+dialogue_thanks_sucker = text_get("heart_guy.thanks");
+dialogue_beat_it = text_get("heart_guy.refused");
 
 db_script = ds_grid_create(5, 7);
 var i = 0;

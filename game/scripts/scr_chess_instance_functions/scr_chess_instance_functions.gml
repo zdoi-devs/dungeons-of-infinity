@@ -312,7 +312,7 @@ function chess_verify_checks() {
 
   if (_valid_moves) {
     if (check_king[1])
-      stockfish_str = "Check!";
+      stockfish_str = text_get("chess.check");
   } else {
     Status = CHESS_STATUS.GAME_OVER;
     if (check_king[1]) {

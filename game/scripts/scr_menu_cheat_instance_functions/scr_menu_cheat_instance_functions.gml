@@ -9,7 +9,7 @@ function menu_cheat_rows(_group = undefined) {
     var _cheat = global.cheat_list[i];
     if (_cheat[$ "group"] != _group)
       continue;
-    array_push(_rows, menu_toggle(_cheat.label, menu_get_cheat, menu_set_cheat, { key: _cheat.key }));
+    array_push(_rows, menu_toggle(text_get(_cheat.label), menu_get_cheat, menu_set_cheat, { key: _cheat.key }));
   }
   return _rows;
 }
@@ -21,7 +21,7 @@ function menu_cheat_rows(_group = undefined) {
 /// @self Id.Instance
 /// @return {Struct} The row
 function menu_cheat_save_item() {
-  return menu_item("Save", menu_try_save_cheats);
+  return menu_item(text_get("menu.save"), menu_try_save_cheats);
 }
 
 /// @function menu_try_save_cheats()
@@ -41,8 +41,8 @@ function menu_try_save_cheats() {
 /// @return {Array} The rows
 function menu_cheat_warning_rows() {
   return [
-    menu_back_item("Cancel"),
-    menu_item("OK", function() {
+    menu_back_item(text_get("menu.cancel")),
+    menu_item(text_get("menu.ok"), function() {
       menu_close_cheat_warning(true);
     })
   ];

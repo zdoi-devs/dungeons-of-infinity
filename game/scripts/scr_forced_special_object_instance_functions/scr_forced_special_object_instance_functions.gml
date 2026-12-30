@@ -61,7 +61,8 @@ function dungeon_draw_special_objs_forced(_room_index) {
       floor_tmid: _floor_tmid,
       water_tmid: _water_tmid,
       wall_tmid: _wall_tmid,
-      decor_tmid: _decor_tmid
+      decor_tmid: _decor_tmid,
+      template_id: _obj[$ "id"]
     };
 
     switch (_obj_gid) {
@@ -248,7 +249,7 @@ function dungeon_draw_special_objs_forced(_room_index) {
         break;
 
       case TEMPLATE_OBJ_GID.SIGN:
-        sign_create(_obj_x + 8, _obj_y + 16, get_property_value(_properties_array, "Text"), get_property_value(_properties_array, "Hidden") != -1);
+        sign_create(_obj_x + 8, _obj_y + 16, text_get_or("sign.room." + string(_area.template_id), get_property_value(_properties_array, "Text")), get_property_value(_properties_array, "Hidden") != -1);
         break;
 
       case TEMPLATE_OBJ_GID.STATUE:
@@ -614,7 +615,7 @@ function forced_kinstone_create(_area, _room_index) {
   var _inst;
   if (_rod_charger) {
     _inst = instance_create_layer(_area.x + 16, _area.y + 14, "ObjsHigher_" + _area.floor_level_str, obj_rod_charger, { room_index: _room_index });
-    sign_create(_area.x + 16, _area.y + 32, global.rod_charger_sign_text, true);
+    sign_create(_area.x + 16, _area.y + 32, text_get(global.rod_charger_sign_text), true);
     global.level.rod_charger = true;
   } else {
     _inst = instance_create_layer(_area.x + 16, _area.y + 14, "ObjsHigher_" + _area.floor_level_str, obj_item_kinstone_main, { Index: kinstone_pick_index(), room_index: _room_index });
@@ -640,7 +641,7 @@ function forced_kinstone_create(_area, _room_index) {
         }
       }
     }
-    sign_create(_area.x + 16, _area.y + 32, global.kinstone_sign_text, true);
+    sign_create(_area.x + 16, _area.y + 32, text_get(global.kinstone_sign_text), true);
   }
 
   // Add kinstone to large map items so we can draw the icon if Link has a compass
@@ -903,12 +904,12 @@ function forced_pond_create(_area, _room_index) {
   var _sign_text = "";
   switch (_area.gid) {
     case TEMPLATE_OBJ_GID.GEM_POND:
-      _sign_text = "-Zora's Gem Pond-^Throw in 2 gems to receive an item. No refunds!";
+      _sign_text = text_get("sign.gem_pond");
       // Add GemPond to large map items so we can draw the icon if Link has a compass
       ds_list_add(global.large_map_items, _feature_inst);
       break;
     case TEMPLATE_OBJ_GID.WISH_POND:
-      _sign_text = "-Wishing Pond-^Throw in a wishing stone and make a wish.";
+      _sign_text = text_get("sign.wishing_pond");
       break;
   }
 
@@ -1685,10 +1686,13 @@ function forced_bar_draw(_area) {
 function forced_npc_create(_area) {
   switch (_area.type) {
     default:
-      var _inst = instance_create_layer(_area.x, _area.y, "Objs_" + _area.floor_level_str, asset_get_index("obj_" + string_to_snake_case(_area.name)),
+      // The text sheet has the lines of each villager. New villagers use the lines from their room template until they are in the sheet.
+      var _name = string_to_snake_case(_area.name);
+      var _text_key = "npc." + _name + "." + string(_area.template_id);
+      var _inst = instance_create_layer(_area.x, _area.y, "Objs_" + _area.floor_level_str, asset_get_index("obj_" + _name),
         { Name: _area.name,
-          dialogue: split_str_to_array(get_property_value(_area.properties, "Dialogue"), "\n"),
-          response: split_str_to_array(get_property_value(_area.properties, "Response"), "\n"),
+          dialogue: text_get_lines(_text_key + ".dialogue", split_str_to_array(get_property_value(_area.properties, "Dialogue"), "\n")),
+          response: text_get_lines(_text_key + ".response", split_str_to_array(get_property_value(_area.properties, "Response"), "\n")),
           add_wall: get_property_value(_area.properties, "NoWall") == -1
         });
       if (get_property_value(_area.properties, "RandomizeDialogue") != -1) {

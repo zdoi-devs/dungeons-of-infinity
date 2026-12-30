@@ -23,9 +23,9 @@ db_started = false;
 /// @return {String} The message
 function db_script_function_cursed_info() {
   if (pendant_check(PENDANT.IMMUNITY)) {
-    return "Curse blocked by the Pendant of Immunity!";
+    return text_get("curse.blocked");
   } else {
-    return "Oh No! You have been cursed!\\Effect: " + global.curse_effect_str + "\\Task: " + string_replace(global.curse_task_str, ".", "") + " to\\remove the curse.";
+    return text_get("curse.new", [global.curse_effect_str, string_replace(global.curse_task_str, ".", "")]);
   }
 }
 

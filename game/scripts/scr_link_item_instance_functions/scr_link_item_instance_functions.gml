@@ -16,7 +16,7 @@ function link_interact() {
     if (obj_link.facing == DIR_RIGHT) {
       var _save_tent_inst = instance_position(bbox_right, y, obj_save_tent);
       if (_save_tent_inst != noone) {
-        msg_box("Take a break? Save and quit?", true);
+        msg_box(text_get("message.save_and_quit"), true);
         _save_tent_inst.db_started = true;
       }
     }
@@ -442,7 +442,7 @@ function link_interact_village() {
     var _pop_machine_inst = instance_position(x, bbox_top + 6, obj_pop_machine);
     if (_pop_machine_inst != noone) {
       if (global.challenges[CHALLENGES.NO_FOOD]) {
-        msg_box("\\Out of Order",,,,, true);
+        msg_box(text_get("message.out_of_order"),,,,, true);
       } else {
         _pop_machine_inst.db_init = true;
       }
@@ -661,7 +661,7 @@ function link_check_special_items() {
       var _entrance_wall_inst = instance_position(x, y + 4, castle_entrance_wall_inst);
       if (_entrance_wall_inst != noone) {
         allow_castle_entrance_wall_collide = false;
-        msg_box("Where are you going? The action is the other way!");
+        msg_box(text_get("message.wrong_way"));
       }
     } else {
       if (!instance_position(x, y + 4, castle_entrance_wall_inst))
