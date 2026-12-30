@@ -273,18 +273,30 @@ async function prepare_discord_notif() {
     }
     let pr_title = event_manifest?.pull_request?.title ?? "???"
 
+    // If we've got a branch name
     if (event_manifest?.pull_request?.head?.ref) {
-      pr.id += ":" + event_manifest.pull_request.head.ref
+      // If we've got an account name
+      if (event_manifest?.pull_request?.head?.repo?.name) {
+        // If the account name isn't the same as recipient
+        if (event_manifest.pull_request.head.repo.name != env.REPO_NAME) {
+          // Notate it
+          pr.id += ":"
+          pr.id += event_manifest.pull_request.head.repo.name
+        }
+      }
+      // Notate branch name
+      pr.id += ":"
+      pr.id += event_manifest.pull_request.head.ref
     }
 
     // More-specific action for this Pull Request
-    if (event_manifest?.pull_request?.action) {
-      switch (event_manifest.pull_request.action) {
+    if (event_manifest?.action) {
+      switch (event_manifest.action) {
         case "synchronize":
           env.EVENT_ACTION = "pushed to"
           break
         default:
-          env.EVENT_ACTION = event_manifest.pull_request.action
+          env.EVENT_ACTION = event_manifest.action
           break
       }
     }
