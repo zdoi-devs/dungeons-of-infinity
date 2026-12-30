@@ -49,11 +49,16 @@ function hud_draw_speedrun() {
     // First clean run
     if (run_personal_best == 0) {
       for (var i = 0; i < current_splits_length; i++) {
+        // Skip segments that start or end at an unknown split of an older save
+        if (run_splits[i] == 0 || (i > 0 && run_splits[i - 1] == 0)) {
+          continue;
+        }
+
         time_string = (i == 0) ? run_splits[i] : (run_splits[i] - run_splits[i - 1]);
         draw_text(split_timers_x, split_timers_y[i], time_str(time_string));
       }
       // Draw upcoming split
-      if (!(current_splits_length == 13)) {
+      if (!(current_splits_length == SPLIT_COUNT)) {
         time_string = (current_splits_length == 0) ? ingame_time : (ingame_time - run_splits[current_splits_length - 1]);
         draw_text(split_timers_x, split_timers_y[current_splits_length], time_str(time_string));
       }
@@ -61,6 +66,11 @@ function hud_draw_speedrun() {
     } else {
       // Compute and draw comparisons
       for (var i = 0; i < current_splits_length; i++) {
+        // Skip segments that start or end at an unknown split of an older save
+        if (run_splits[i] == 0 || (i > 0 && run_splits[i - 1] == 0)) {
+          continue;
+        }
+
         comparison_delta = run_splits[i] - run_personal_best[i];
         personal_best_segment = (i == 0) ? run_personal_best[i] : (run_personal_best[i] - run_personal_best[i - 1]);
         current_splits_segment = (i == 0) ? run_splits[i] : (run_splits[i] - run_splits[i - 1]);
@@ -85,7 +95,7 @@ function hud_draw_speedrun() {
         draw_text(split_timers_x, split_timers_y[i], string_concat(comparison_sign, time_str(abs(comparison_delta))));
       }
       // Check if upcoming comparison is behind
-      if (!(current_splits_length == 13)) {
+      if (!(current_splits_length == SPLIT_COUNT)) {
         comparison_delta = ingame_time - run_personal_best[current_splits_length];
         personal_best_segment = (current_splits_length == 0) ? run_personal_best[current_splits_length] : (run_personal_best[current_splits_length] - run_personal_best[current_splits_length - 1]);
         current_splits_segment = (current_splits_length == 0) ? ingame_time : (ingame_time - run_splits[current_splits_length - 1]);
@@ -105,7 +115,7 @@ function hud_draw_speedrun() {
           draw_text(split_timers_x, split_timers_y[current_splits_length], string_concat(comparison_sign, time_str(abs(comparison_delta))));
           // Otherwise, draw upcoming split time
         } else {
-          if (!(current_splits_length == 12)) {
+          if (!(current_splits_length == SPLIT_COUNT - 1)) {
             draw_set_font(global.font_small);
             if (current_splits_length == 0) {
               draw_text(split_timers_x, split_timers_y[current_splits_length], time_str(ingame_time));
@@ -115,9 +125,9 @@ function hud_draw_speedrun() {
           }
         }
         // Draw personal best
-        if (!(current_splits_length == 12 && (comparison_delta > 0 || current_splits_segment > personal_best_segment))) {
+        if (!(current_splits_length == SPLIT_COUNT - 1 && (comparison_delta > 0 || current_splits_segment > personal_best_segment))) {
           draw_set_font(global.font_small);
-          draw_text(split_timers_x, split_timers_y[12], time_str(run_personal_best[12]));
+          draw_text(split_timers_x, split_timers_y[SPLIT_COUNT - 1], time_str(run_personal_best[SPLIT_COUNT - 1]));
         }
       }
     }

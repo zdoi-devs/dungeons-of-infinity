@@ -11,6 +11,9 @@ enum STAT {
 }
 global.stat_count = 9;
 
+// Split times of a complete run: one for each level after the start
+#macro SPLIT_COUNT 13
+
 enum PREF {
   SFX,
   MUSIC,

@@ -36,6 +36,7 @@ function user_load_game() {
   obj_hud.BossesDefeated = global.users[global.user_index].SaveData.BossesDefeated;
 
   global.time_playing_total_saved = global.users[global.user_index].SaveData.TimePlayed;
+  global.current_splits = struct_copy(global.users[global.user_index].SaveData.CurrentSplits);
 
   global.swordless = global.users[global.user_index].SaveData.Swordless;
 

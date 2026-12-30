@@ -66,24 +66,25 @@ function user_verify_integrity() {
   } else {
     variable_struct_set(_user, "Stats", array_create(global.stat_count));
   }
-  if ((is_array(_user.Stats[7])) && (array_length(_user.Stats[7]) == 0)) {
-    _user.Stats[7] = 0;
+  // Runs that were continued from a save could store an incomplete personal best
+  if (is_array(_user.Stats[STAT.PERSONAL_BEST_SPLITS]) && array_length(_user.Stats[STAT.PERSONAL_BEST_SPLITS]) != SPLIT_COUNT) {
+    _user.Stats[STAT.PERSONAL_BEST_SPLITS] = 0;
   }
-  if (!is_array(_user.Stats[8]) || array_length(_user.Stats[8]) < 13) {
-    if (_user.Stats[8] == 0) {
-      _user.Stats[8] = array_create(13, 0);
-    } else if (is_array(_user.Stats[8])) {
-      array_resize(_user.Stats[8], 13);
+  if (!is_array(_user.Stats[STAT.BEST_SEGMENTS]) || array_length(_user.Stats[STAT.BEST_SEGMENTS]) < SPLIT_COUNT) {
+    if (_user.Stats[STAT.BEST_SEGMENTS] == 0) {
+      _user.Stats[STAT.BEST_SEGMENTS] = array_create(SPLIT_COUNT, 0);
+    } else if (is_array(_user.Stats[STAT.BEST_SEGMENTS])) {
+      array_resize(_user.Stats[STAT.BEST_SEGMENTS], SPLIT_COUNT);
     }
   }
   // Append personal best splits to best times if there is a personal best but no best times
-  if (array_length(_user.Stats[7]) == 13) {
-    for (var i = 0; i < 13; i++) {
-      if (_user.Stats[8][i] == 0) {
+  if (array_length(_user.Stats[STAT.PERSONAL_BEST_SPLITS]) == SPLIT_COUNT) {
+    for (var i = 0; i < SPLIT_COUNT; i++) {
+      if (_user.Stats[STAT.BEST_SEGMENTS][i] == 0) {
         if (i == 0) {
-          _user.Stats[8][0] = _user.Stats[7][0];
+          _user.Stats[STAT.BEST_SEGMENTS][0] = _user.Stats[STAT.PERSONAL_BEST_SPLITS][0];
         } else {
-          _user.Stats[8][i] = _user.Stats[7][i] - _user.Stats[7][i - 1];
+          _user.Stats[STAT.BEST_SEGMENTS][i] = _user.Stats[STAT.PERSONAL_BEST_SPLITS][i] - _user.Stats[STAT.PERSONAL_BEST_SPLITS][i - 1];
         }
       }
     }
@@ -136,6 +137,10 @@ function user_verify_integrity() {
 
       if (!variable_struct_exists(_user.SaveData, "TimePlayed"))
         variable_struct_set(_user.SaveData, "TimePlayed", 0);
+
+      // The splits of older saves are unknown, which is stored as 0. The level of the save is not finished yet.
+      if (!variable_struct_exists(_user.SaveData, "CurrentSplits"))
+        variable_struct_set(_user.SaveData, "CurrentSplits", array_create(max(_user.SaveData.Level - 1, 0), 0));
 
       if (!variable_struct_exists(_user.SaveData, "Swordless"))
         variable_struct_set(_user.SaveData, "Swordless", 0);
@@ -204,6 +209,8 @@ function user_save_data_struct() constructor {
 
   TimePlayed = 0;
 
+  CurrentSplits = [];
+
   Swordless = false;
 
   BonusItem = STARTING_GEAR.NONE;
@@ -246,6 +253,8 @@ function user_save_game() {
   global.users[global.user_index].SaveData.BossesDefeated = obj_hud.BossesDefeated;
 
   global.users[global.user_index].SaveData.TimePlayed = time_playing_total();
+
+  global.users[global.user_index].SaveData.CurrentSplits = struct_copy(global.current_splits);
 
   global.users[global.user_index].SaveData.Swordless = global.swordless;
 
@@ -325,14 +334,22 @@ function user_update_stats() {
     if (_user_stats[STAT.BEST_TIME] == 0 || global.time_playing_total_end < _user_stats[STAT.BEST_TIME]) {
       _user_stats[STAT.BEST_TIME] = global.time_playing_total_end;
     }
-    if (_user_stats[STAT.PERSONAL_BEST_SPLITS] == 0) {
-      _user_stats[STAT.PERSONAL_BEST_SPLITS] = global.current_splits;
-    } else if (global.current_splits[12] < _user_stats[STAT.PERSONAL_BEST_SPLITS][12]) {
-      _user_stats[STAT.PERSONAL_BEST_SPLITS] = global.current_splits;
+    // Runs with unknown splits can't be compared, see user_verify_integrity
+    if (array_length(global.current_splits) == SPLIT_COUNT && !array_contains(global.current_splits, 0)) {
+      if (_user_stats[STAT.PERSONAL_BEST_SPLITS] == 0) {
+        _user_stats[STAT.PERSONAL_BEST_SPLITS] = global.current_splits;
+      } else if (global.current_splits[SPLIT_COUNT - 1] < _user_stats[STAT.PERSONAL_BEST_SPLITS][SPLIT_COUNT - 1]) {
+        _user_stats[STAT.PERSONAL_BEST_SPLITS] = global.current_splits;
+      }
     }
   }
 
   for (var i = 0; i < array_length(global.current_splits); i++) {
+    // Skip segments that start or end at an unknown split
+    if (global.current_splits[i] == 0 || (i > 0 && global.current_splits[i - 1] == 0)) {
+      continue;
+    }
+
     var _current_segment_time = (i == 0) ? global.current_splits[i] : (global.current_splits[i] - global.current_splits[i - 1]);
     if (_user_stats[STAT.BEST_SEGMENTS][i] > _current_segment_time || _user_stats[STAT.BEST_SEGMENTS][i] == 0) {
       _user_stats[STAT.BEST_SEGMENTS][i] = _current_segment_time;
