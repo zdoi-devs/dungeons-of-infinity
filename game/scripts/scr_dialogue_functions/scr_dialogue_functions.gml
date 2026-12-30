@@ -58,3 +58,18 @@ function dialogue_cycle(_dialogue_array, _saved_dialogue_array) {
 
   return _dialogue_index;
 }
+
+/// @function dialogue_script_set_row(_script, _row, _code, _value, [_next_rows])
+/// @desc Fills one row of a dialogue script. The table above DB_SCRIPT_CODE lists what each code needs.
+/// @param {Id.DsGrid} _script Script to change
+/// @param {Real} _row Row to fill
+/// @param {Enum.DB_SCRIPT_CODE} _code What the row does
+/// @param {Any} _value Text, method, exit code or next row, depending on the code
+/// @param {Array} [_next_rows] Rows to continue with, one for each choice or result
+function dialogue_script_set_row(_script, _row, _code, _value, _next_rows = []) {
+  _script[# 0, _row] = _code;
+  _script[# 1, _row] = _value;
+
+  for (var i = 0; i < array_length(_next_rows); i++)
+    _script[# 2 + i, _row] = _next_rows[i];
+}

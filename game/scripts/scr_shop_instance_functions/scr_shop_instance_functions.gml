@@ -183,3 +183,97 @@ function shop_space_items() {
     _item_x += (_item_spr_w + _item_spacing);
   }
 }
+
+/// @function shop_create_shop_keeper()
+/// @desc Creates the shop keeper and picks who it is.
+/// @self Id.Instance
+function shop_create_shop_keeper() {
+  shop_keeper_inst = instance_create_layer(x + (shop_w / 2), y + 21, "Objs_" + floor_level_str, obj_shop_keeper, { shop_type: shop_type });
+
+  if (global.level.Index == DUNGEON_LEVEL.MINES) {
+    shop_keeper_inst.sprite_index = spr_shop_keeper_mines;
+  } else if (global.level.Index == DUNGEON_LEVEL.AGHANIM1 && !global.shopkeeper_justin) {
+    shop_keeper_inst.sprite_index = spr_shop_keeper_justin;
+    global.shopkeeper_justin = true;
+  } else {
+    var _shop_keeper_index;
+    if (ds_list_size(global.unused_shop_keepers) > 0) {
+      // The list is shuffled, so its first entry is a random one. Delete it so it's not picked twice
+      _shop_keeper_index = global.unused_shop_keepers[| 0];
+      ds_list_delete(global.unused_shop_keepers, 0);
+    } else {
+      // If all shop keepers were used, just pick random one
+      _shop_keeper_index = irandom_range(0, SHOP_KEEPER_IDS - 2);
+    }
+    shop_keeper_inst.sprite_index = asset_get_index("spr_shop_keeper" + string(_shop_keeper_index));
+  }
+
+  shop_keeper_inst.shop_inst = id;
+}
+
+/// @function shop_create_torches()
+/// @desc Creates a torch in both upper corners of the shop, unless the room has no lighting.
+/// @self Id.Instance
+function shop_create_torches() {
+  if (!global.level.Rooms[room_index].Lighting || global.challenge_options[CHALLENGE_OPTION.DARKNESS] == CHALLENGE_OPTION_DARKNESS.NO_LIGHTS)
+    return;
+
+  var _torch1 = instance_create_layer(x, y, "ObjsDoors_" + floor_level_str, obj_torch, { room_index: room_index, lit: true });
+  var _torch2 = instance_create_layer(x + shop_w - 16, y, "ObjsDoors_" + floor_level_str, obj_torch, { room_index: room_index, lit: true });
+
+  // The torches stand at the sides, so the width of the shop decides how much their lights overlap:
+  // a narrow shop gets too bright and a wide one too dark
+  var _brightness_change = 0;
+  if (Slots == 2)
+    _brightness_change = -0.075;
+  else if (Slots > 3)
+    _brightness_change = 0.1;
+
+  if (_brightness_change != 0) {
+    var _new_rgb = _torch1.light_max_rgb + _brightness_change;
+    lighting_update_light_rgb(room_index, _torch1.light_index, [_new_rgb, _new_rgb, _new_rgb]);
+    lighting_update_light_rgb(room_index, _torch2.light_index, [_new_rgb, _new_rgb, _new_rgb]);
+  }
+}
+
+/// @function shop_create_dialogue()
+/// @desc Builds the dialogue script that runs when Link wants to buy an item. It ends with exit code 1 if
+/// he buys it, and 0 if not.
+/// @self Id.Instance
+/// @return {Id.DsGrid} The script. The caller has to destroy it.
+function shop_create_dialogue() {
+  var _script = ds_grid_create(DB_SCRIPT_COLUMNS, SHOP_DIALOGUE.ROW_COUNT);
+
+  // A curse stops the sale before the question is even asked
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_CURSED, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_is_cursed), [SHOP_DIALOGUE.CURSED_SOUND, SHOP_DIALOGUE.ASK_TO_BUY]);
+
+  // Choices: buy, do not buy, info
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.ASK_TO_BUY, DB_SCRIPT_CODE.DIALOGUE_BUY, method(self, shop_dialogue_item_name), [SHOP_DIALOGUE.CHECK_ALREADY_OWN, SHOP_DIALOGUE.END_NO_SALE, SHOP_DIALOGUE.ITEM_INFO]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.ITEM_INFO, DB_SCRIPT_CODE.DIALOGUE, method(self, shop_dialogue_item_info), [SHOP_DIALOGUE.ASK_TO_BUY]);
+
+  // Each check goes to its refusal if it is true, and to the next check if not
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_ALREADY_OWN, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_is_already_owned), [SHOP_DIALOGUE.ALREADY_OWN_SOUND, SHOP_DIALOGUE.CHECK_DOWNGRADE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_DOWNGRADE, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_is_downgrade), [SHOP_DIALOGUE.DOWNGRADE_SOUND, SHOP_DIALOGUE.CHECK_MAX_HEARTS]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_MAX_HEARTS, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_has_max_hearts), [SHOP_DIALOGUE.MAX_HEARTS_SOUND, SHOP_DIALOGUE.CHECK_MAX_SLOTS]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_MAX_SLOTS, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_has_max_slots), [SHOP_DIALOGUE.MAX_SLOTS_SOUND, SHOP_DIALOGUE.CHECK_COST]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CHECK_COST, DB_SCRIPT_CODE.IF_GOTO, method(self, shop_dialogue_is_too_expensive), [SHOP_DIALOGUE.TOO_EXPENSIVE_SOUND, SHOP_DIALOGUE.END_SALE]);
+
+  // Refusals: the error sound replaces the usual text sounds
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CURSED_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.CURSED);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.CURSED, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.cursed"), [SHOP_DIALOGUE.END_NO_SALE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.ALREADY_OWN_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.ALREADY_OWN);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.ALREADY_OWN, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.already_own"), [SHOP_DIALOGUE.END_NO_SALE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.DOWNGRADE_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.DOWNGRADE);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.DOWNGRADE, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.downgrade"), [SHOP_DIALOGUE.END_NO_SALE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.MAX_HEARTS_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.MAX_HEARTS);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.MAX_HEARTS, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.max_hearts"), [SHOP_DIALOGUE.END_NO_SALE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.MAX_SLOTS_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.MAX_SLOTS);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.MAX_SLOTS, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.max_slots"), [SHOP_DIALOGUE.END_NO_SALE]);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.TOO_EXPENSIVE_SOUND, DB_SCRIPT_CODE.ERROR, SHOP_DIALOGUE.TOO_EXPENSIVE);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.TOO_EXPENSIVE, DB_SCRIPT_CODE.DIALOGUE_NO_SOUND, text_get("shop.not_enough_rupees"), [SHOP_DIALOGUE.END_NO_SALE]);
+
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.END_NO_SALE, DB_SCRIPT_CODE.END, 0);
+  dialogue_script_set_row(_script, SHOP_DIALOGUE.END_SALE, DB_SCRIPT_CODE.END, 1);
+
+  return _script;
+}

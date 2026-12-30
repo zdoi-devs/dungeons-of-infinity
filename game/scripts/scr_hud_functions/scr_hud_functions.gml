@@ -134,3 +134,14 @@ function hud_set_positions(_main_side) {
     split_timers_y[12] = dungeon_y + 133;
   }
 }
+
+/// @function hud_segment_time(_splits, _split, _end_time)
+/// @desc Returns how long a segment of a speedrun took.
+/// @param {Array} _splits Total times of the splits in the same run
+/// @param {Real} _split Index of the split that ends the segment
+/// @param {Real} _end_time Total time at the end of the segment, or the current time if it is still running
+/// @return {Real} Time of the segment
+function hud_segment_time(_splits, _split, _end_time) {
+  // The first segment starts at 0
+  return _split == 0 ? _end_time : (_end_time - _splits[_split - 1]);
+}
