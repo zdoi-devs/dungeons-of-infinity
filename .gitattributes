@@ -1,5 +1,5 @@
-# Normalize line endings for text files
-* text=auto
+# Use LF line endings for text files on every system (Linux, macOS and Windows)
+* text=auto eol=lf
 
 # GameMaker source: keep diffs readable
 *.gml   text diff
