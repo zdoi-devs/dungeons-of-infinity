@@ -233,7 +233,7 @@ async function prepare_env() {
   env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
   env.COMMIT_COMPARE = process.env.TRAVIS_COMMIT_RANGE ?? ""
 
-  // Event Data
+    // Event Data
   env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
   env.EVENT_LOG = process.env.GITHUB_EVENT_PATH ?? ""
   env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT

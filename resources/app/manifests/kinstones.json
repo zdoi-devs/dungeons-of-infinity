@@ -1,0 +1,40 @@
+{
+  "green": [
+    "Arrows",
+    "Bombs",
+    "Food",
+    "Gem",
+    "MagicDecanter",
+    "Orb",
+    "Pop",
+    "Rupee"
+  ],
+  "blue": [
+    "bag-arrows",
+    "bag-inventory",
+    "bag-bombs",
+    "Food",
+    "heartcontainer",
+    "Potion",
+    "Rupee"
+  ],
+  "red": [
+    "bag-food",
+    "bag-pendants",
+    "Bow",
+    "oil-lamp",
+    "Ring",
+    "Rod",
+    "Rupee"
+  ],
+  "gold": [
+    "cape",
+    "bag-gems",
+    "Gloves",
+    "Pendant",
+    "Rupee",
+    "Shield",
+    "Sword",
+    "Tunic"
+  ]
+}
