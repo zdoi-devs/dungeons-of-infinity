@@ -248,7 +248,8 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
 #macro SOUND_PAN 0.865
 #macro SOUND_SPRITE_W_2 8
 
-// How much sound the SPC player prepares in advance, in buffers of 16 ms. Only for browsers.
+// How much sound the SPC player prepares in advance, in buffers of 16 ms. Only for browsers
+// that can do no better.
 // Elsewhere it plays on a thread of its own, so nothing has to be prepared
 #macro SOUND_SPC_BUFFERS 4
 

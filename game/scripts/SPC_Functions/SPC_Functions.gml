@@ -3,9 +3,8 @@
 //
 // SPC player for GameMaker. The extension emulates the SNES sound hardware.
 //
-// Everywhere except on the web it plays the sound itself, on a thread of its own, so
-// that it goes on while the game is busy, for example when it loads a room. On the web,
-// or if that doesn't work, it writes samples into buffers, which GameMaker's own audio
+// It plays the sound itself, on a thread of its own, so that it goes on while the game
+// is busy, for example when it loads a room. If that doesn't work, it writes samples into buffers, which GameMaker's own audio
 // engine plays through an audio queue. obj_spc_player keeps the queue topped up, and is
 // created for you the first time something is played.
 
@@ -733,7 +732,13 @@ function __spc_step_output()
         if (--output_retry > 0) return;
         output_retry = 60;
         __spc_native_output(__SPC_OUTPUT_CLOSE, 0, 0);
-        __spc_native_output(__SPC_OUTPUT_OPEN, 0, 0);
+        var _opened = __spc_native_output(__SPC_OUTPUT_OPEN, 0, 0);
+        if (web_rate > 0 && !_opened)
+        {
+            // Browsers only find out later whether they can. If not, GameMaker plays the song instead.
+            output = false;
+            preparing = playing;
+        }
     }
 }
 
@@ -819,7 +824,11 @@ function __spc_update_meters()
         }
         else if (get_timer() - meters_time < 4000) return;
         meters_time = get_timer();
-        if (__spc_has_sound()) __spc_native_monitor(buffer_get_address(meters), 0);
+        if (__spc_has_sound())
+        {
+            if (web_rate > 0) buffer_base64_decode_ext(meters, __spc_native_web_fetch(1), 0);
+            else __spc_native_monitor(buffer_get_address(meters), 0);
+        }
         else buffer_fill(meters, 0, buffer_u8, 0, SPC_MONITOR_BYTES);
     }
 }
