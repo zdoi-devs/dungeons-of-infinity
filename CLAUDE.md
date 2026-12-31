@@ -1,2 +1,1 @@
 @AGENTS.md
-HAMMER TIME!!
