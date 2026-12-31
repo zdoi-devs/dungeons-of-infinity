@@ -337,9 +337,7 @@ class PushEvent extends GitHubEvent {
       this.commits.push(`[\`${commit.id.substring(0, 7)}\`](${url}) ${title}`)
     }
 
-    if (this.commits.length === 1 && event.compare) {
-      env.NUM_EVENTS = "Many"
-    }
+    env.NUM_EVENTS = event.commits?.length ?? 0
   }
 }
 
@@ -585,7 +583,9 @@ async function prepare_discord_notif() {
   }
   embed_title += "[" + env.REPO_NAME + ":" + env.BRANCH + "] "
   embed_title += env.NUM_EVENTS + " " + env.EVENT_ACTION + " " + env.EVENT_TYPE
-  if (typeof num_events == "string" || (typeof num_events == "number" && num_events != 1)) {
+  embed_title += `${env.NUM_EVENTS} ${env.EVENT_ACTION} ${env.EVENT_TYPE}`
+
+  if (Number(env.NUM_EVENTS) !== 1) {
     embed_title += "s"
   }
 
