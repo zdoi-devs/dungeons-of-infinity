@@ -832,7 +832,8 @@ function room_templates_generate_image_sheet() {
   surface_reset_target();
   surface_free(_image_sheet_surface);
 
-  sprite_save(_full_sheet_spr, 0, "C:\\Omnitron\\Zelda\\" + "TemplateSheet.png");
+  // Without a folder, the image goes to the save folder of the parser and stays out of the repository
+  sprite_save(_full_sheet_spr, 0, "TemplateSheet.png");
   sprite_delete(_full_sheet_spr);
 }
 

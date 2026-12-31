@@ -1,6 +1,7 @@
 /// @description obj_main Create Event - Loads the dungeon data and creates the editor
 
-#macro TEMPLATESFILE "C:\\Omnitron\\Zelda\\Project Files\\datafiles\\Data\\data_d"
+// The compiler fills in the path of this project, so the file is found wherever the repository is stored
+#macro TEMPLATESFILE (filename_path(GM_project_filename) + "../../game/datafiles/data/data_d")
 
 data_init_door_coordinates();
 

@@ -263,6 +263,12 @@ enum ROOM_TEMPLATE_CLASS {
   SPECIAL,
   OTHER
 }
+
+// The compiler fills in the path of this project, so the files are found wherever the repository is stored
+#macro DIR_REPOSITORY (filename_path(GM_project_filename) + "../../")
+#macro FILE_ROOM_TEMPLATES_TILED (DIR_REPOSITORY + "data/room-templates/Room Templates ") // Add the class and ".json"
+#macro FILE_ROOM_TEMPLATES_PARSED (DIR_REPOSITORY + "game/datafiles/data/data_r")
+
 #macro ROOM_TEMPLATE_CLASSES 10
 
 #macro ROOM_TEMPLATE_CLASSES_MAIN_UPPER 2 // 2 for 1x1 and 1x2 room sizes

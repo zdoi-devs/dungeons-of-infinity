@@ -60,6 +60,8 @@ The layout of these files was changed to match our formatting, so a new version 
 
 `editors/dungeon-editor/` and `editors/room-template-parser/` are separate GameMaker projects. They use the same folders, names and code style as the game. The fields they save are read by the game, so never rename a field written in `PascalCase` in only one place.
 
+Both editors find the repository through their own project file, so run them from GameMaker. They write straight to `game/datafiles/data/`: the dungeon editor to `data_d`, and the room template parser to `data_r`.
+
 ### Finding code
 
 | You want to change... | Look in... |
