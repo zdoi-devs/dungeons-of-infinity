@@ -171,6 +171,13 @@ function sound_spc_song_resume(_playing) {
     spc_resume();
 }
 
+/// @function sound_spc_song_set_pan(_playing, _pan)
+/// @desc Does nothing: songs are in stereo.
+/// @param {Struct} _playing What sound_spc_song_play() returned
+/// @param {Real} _pan From -1 (left) to 1 (right)
+function sound_spc_song_set_pan(_playing, _pan) {
+}
+
 /// @function sound_spc_song_set_gain(_playing, _gain, _time)
 /// @desc Changes the volume of a song. sound_spc_song_update() applies it.
 /// @param {Struct} _playing What sound_spc_song_play() returned

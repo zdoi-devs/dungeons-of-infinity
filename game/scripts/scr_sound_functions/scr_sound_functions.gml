@@ -1,5 +1,6 @@
 /// @function sound_play(_sound, [_loop], [_gain], [_priority], [_pan], [_echo])
-/// @desc Plays a sound or a song. All sound of the game starts here, whatever format it has.
+/// @desc Plays a sound or a song. All sound of the game starts here, whatever format it has. No sound overlaps
+/// itself: if it is already playing, the old one stops first, so what sound_play() returned for it is over.
 /// @param {String} _sound Name of the sound, such as SND_TEXT. Nothing plays if it is noone
 /// @param {Bool} [_loop] True to loop it
 /// @param {Real} [_gain] Volume from 0 to 1
@@ -13,6 +14,7 @@ function sound_play(_sound, _loop = false, _gain = 1, _priority = 1, _pan = unde
   if (!is_string(_sound))
     return noone;
 
+  sound_stop(_sound);
   sound_forget_finished();
 
   var _player = sound_get_player(_sound);
@@ -40,26 +42,29 @@ function sound_get_player(_sound) {
 
 /// @function sound_get_pan()
 /// @desc Returns how far a sound of the calling instance is to the left or right. Like in A Link to the Past,
-/// that depends on which part of the screen the instance is in. Menus have no place in the room, so while
-/// the game is paused or without Link, everything is in the center.
+/// that depends on which part of the screen the instance is in, wherever the camera has scrolled to. Everything
+/// that has no place in the room is in the center: menus, sounds while the game is paused or without Link, and
+/// objects at 0, 0, which only control something.
 /// @self Id.Instance
 /// @return {Real} From -1 (left) to 1 (right)
 function sound_get_pan() {
   // global.paused does not exist before the first game starts, so check for Link first
   if (!instance_exists(obj_link) || !instance_exists(obj_camera) || global.paused)
     return 0;
+  if (x == 0 && y == 0)
+    return 0;
 
-  var _screen_x = x - obj_camera.X;
+  var _center_x = sprite_exists(sprite_index) ? obj_center_x() : x;
+  var _screen_x = _center_x - SOUND_SPRITE_W_2 - obj_camera.X;
   if (_screen_x < SOUND_CENTER_X1)
     return -SOUND_PAN;
   return _screen_x >= SOUND_CENTER_X2 ? SOUND_PAN : 0;
 }
 
 /// @function sound_restart(_sound)
-/// @desc Plays a sound and ends it first if it is already playing, so it never overlaps itself.
+/// @desc Plays a sound from its beginning. sound_play() does the same, as no sound overlaps itself.
 /// @param {String} _sound Name of the sound
 function sound_restart(_sound) {
-  sound_stop(_sound);
   sound_play(_sound);
 }
 
@@ -111,6 +116,28 @@ function sound_stop(_sound) {
   var _found = sound_find(_sound);
   for (var i = 0; i < array_length(_found); i++)
     _found[i].player.stop(_found[i].id);
+}
+
+/// @function sound_finish(_sound)
+/// @desc Lets a looped sound play to its end instead of starting over. Unlike sound_stop(), this does not cut it
+/// off.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+function sound_finish(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.finish(_found[i].id);
+}
+
+/// @function sound_update_pan(_sound)
+/// @desc Moves a looped sound to where the calling instance is on the screen now. Call it every step if the
+/// instance or the camera can move meanwhile.
+/// @self Id.Instance
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+function sound_update_pan(_sound) {
+  var _found = sound_find(_sound);
+  var _pan = sound_get_pan();
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.set_pan(_found[i].id, _pan);
 }
 
 /// @function sound_stop_all()

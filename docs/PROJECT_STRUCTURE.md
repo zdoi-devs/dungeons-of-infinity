@@ -155,7 +155,8 @@ To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Fo
 ]}
 ```
 
-- `Length`: seconds until the sound is over. When looped, it starts over each time this has passed.
+- `Length`: seconds until the sound is over. When looped, it starts over each time this has passed, unless it has a `Repeat`.
+- `Repeat`: seconds after which it starts over when looped, if that is not its `Length`. The values from *A Link to the Past* are a number of frames divided by 60.0988.
 - `Endless`: `true` if the SPC file loops by itself, such as rain. When looped, it just plays on instead of starting over.
 - `Parts`: the SPC files that make up the sound. They all start together, unless they have a `Delay` in seconds. If there are more than eight voices, later parts win.
 - `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to everything, sound assets included. It leaves room for a song and several effects at full volume, so raising it can make them clip.
@@ -178,6 +179,8 @@ Sound effects use the echo of the song that is playing, as on the Super Nintendo
 ```gml
 sound_play(SND_SECRET, false, 1, 1, 0, SPC_SFX_ECHO_ON); // In the center, with echo
 ```
+
+No sound overlaps itself: `sound_play()` stops the old one first. If two objects play the same looped sound, only the last one is heard. A looped sound stays where it started, so call `sound_update_pan()` every step if its object moves, and end it with `sound_finish()` to let it ring out.
 
 Songs that change with the level are started with `music_play()`.
 

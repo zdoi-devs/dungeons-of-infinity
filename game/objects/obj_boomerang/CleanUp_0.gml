@@ -1,3 +1,3 @@
 /// @description obj_boomerang Clean Up Event
 
-sound_stop(sound_inst);
+sound_finish(sound_inst);

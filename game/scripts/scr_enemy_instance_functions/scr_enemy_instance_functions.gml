@@ -1200,6 +1200,7 @@ function enemy_state_jump() {
       vx = lengthdir_x(jump_speed + 0.25, _d);
       vy = lengthdir_y(jump_speed + 0.25, _d);
       layer = global.layer_id_objs_highest;
+      sound_play(SND_THROW);
 
       break;
 

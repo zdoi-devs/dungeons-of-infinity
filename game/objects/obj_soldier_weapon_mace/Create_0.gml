@@ -16,6 +16,9 @@ spin_extend = false;
 spin_contract = false;
 spin_extend_speed = 1;
 
+spin_sound_delay = 0;
+spin_sound_delay_len = 16;
+
 can_hurt_link_when_soldier_hurt = true;
 
 state = 0;

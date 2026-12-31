@@ -2,6 +2,7 @@
 
 if (sound_paused) {
   if ((obj_camera.room_transition != DIR_NONE && global.transition_room_index == room_index) || link_leaving_house) {
+    sound_id = sound_play(SND_WATERFALL, true, 0);
     sound_set_gain(sound_id, 0.6, 600);
     sound_fade_in = true;
     sound_paused = false;

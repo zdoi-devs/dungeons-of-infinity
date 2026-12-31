@@ -63,6 +63,7 @@ vy = lengthdir_y(travel_speed, dir);
 
 image_angle = dir;
 
-sound_play(SND_HOOKSHOT, true);
+sound_inst = sound_play(SND_HOOKSHOT, true);
+sound_paused = false;
 
 outside_room_destroy = false;

@@ -408,6 +408,8 @@ function inventory_use_carried_item(_slot, _item_class, _item_index, _from_inven
 
   if (_item_class == ITEM_CLASS.BOMBS && !_from_inventory) {
     _inst.alarm[0] = BOMB_IGNITE_DELAY;
+    with (obj_link)
+      sound_play(SND_BOMB_DROP);
   } else {
     with (obj_link)
       link_update_state(LINK_STATE.PICK_UP, _inst);

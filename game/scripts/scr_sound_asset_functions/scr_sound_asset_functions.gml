@@ -17,6 +17,20 @@ function sound_asset_play(_sound, _loop, _gain, _priority, _options) {
   return _id < 0 ? noone : _id;
 }
 
+/// @function sound_asset_finish(_id)
+/// @desc Lets a looped sound asset play to its end instead of starting over.
+/// @param {Id.Sound} _id The playing sound
+function sound_asset_finish(_id) {
+  audio_sound_loop(_id, false);
+}
+
+/// @function sound_asset_set_pan(_id, _pan)
+/// @desc Does nothing: sound assets are played as they are.
+/// @param {Id.Sound} _id The playing sound
+/// @param {Real} _pan From -1 (left) to 1 (right)
+function sound_asset_set_pan(_id, _pan) {
+}
+
 /// @function sound_asset_get_length(_sound)
 /// @desc Returns how long a sound asset is.
 /// @param {String} _sound Name of the sound

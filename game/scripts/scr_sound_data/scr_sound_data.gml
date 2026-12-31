@@ -51,6 +51,7 @@
 #macro SND_FAIRY_GET                              "snd_fairy_get"
 #macro SND_FAIRY_SPRINKLE                         "snd_fairy_sprinkle"
 #macro SND_FALL                                   "snd_fall"
+#macro SND_FLAIL                                  "snd_flail"
 #macro SND_FROG1                                  "snd_frog1"
 #macro SND_FROG2                                  "snd_frog2"
 #macro SND_FROG3                                  "snd_frog3"
@@ -75,6 +76,7 @@
 #macro SND_MAP                                    "snd_map"
 #macro SND_MEDUSA                                 "snd_medusa"
 #macro SND_MOLDORM_SKITTER                        "snd_moldorm_skitter"
+#macro SND_MOLDORM_SKITTER_FAST                   "snd_moldorm_skitter_fast"
 #macro SND_PAUSE_CLOSE                            "snd_pause_close"
 #macro SND_PAUSE_OPEN                             "snd_pause_open"
 #macro SND_PICKUP                                 "snd_pickup"
@@ -113,6 +115,7 @@
 #macro SND_SLOT_WIN2                              "snd_slot_win2"
 #macro SND_SLOT_WIN3                              "snd_slot_win3"
 #macro SND_SLOT_WIN4                              "snd_slot_win4"
+#macro SND_SPLASH                                 "snd_splash"
 #macro SND_STAIRS_DOWN                            "snd_stairs_down"
 #macro SND_STAIRS_FLOOR_DOWN                      "snd_stairs_floor_down"
 #macro SND_STAIRS_UP                              "snd_stairs_up"
@@ -128,6 +131,7 @@
 #macro SND_TEXT                                   "snd_text"
 #macro SND_TEXT_DONE                              "snd_text_done"
 #macro SND_THROW                                  "snd_throw"
+#macro SND_WALL_HIT                               "snd_wall_hit"
 #macro SND_WARP                                   "snd_warp"
 #macro SND_WATER_WALK                             "snd_water_walk"
 #macro SND_WATER_ZORA                             "snd_water_zora"
@@ -197,6 +201,8 @@ global.sound_players[SOUND_PLAYER.ASSET] = {
   is_playing: audio_is_playing,
   pause: audio_pause_sound,
   resume: audio_resume_sound,
+  finish: sound_asset_finish,
+  set_pan: sound_asset_set_pan,
   set_gain: audio_sound_gain,
   get_gain: audio_sound_get_gain,
   get_length: sound_asset_get_length,
@@ -210,6 +216,8 @@ global.sound_players[SOUND_PLAYER.SPC] = {
   is_playing: sound_spc_is_playing,
   pause: sound_spc_pause,
   resume: sound_spc_resume,
+  finish: sound_spc_finish,
+  set_pan: sound_spc_set_pan,
   set_gain: sound_spc_set_gain,
   get_gain: sound_spc_get_gain,
   get_length: sound_spc_get_length,
@@ -223,6 +231,8 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
   is_playing: sound_spc_song_is_playing,
   pause: sound_spc_song_pause,
   resume: sound_spc_song_resume,
+  finish: sound_spc_song_stop,
+  set_pan: sound_spc_song_set_pan,
   set_gain: sound_spc_song_set_gain,
   get_gain: sound_spc_get_gain,
   get_length: sound_spc_song_get_length,
@@ -230,12 +240,15 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
 };
 
 // Between these positions on the screen, sounds come from the center. Left and right of them, they are moved
-// by SOUND_PAN. All are the values of A Link to the Past
+// by SOUND_PAN. All are the values of A Link to the Past, which counts from the left edge of a sprite that is
+// 16 pixels wide
 #macro SOUND_CENTER_X1 80
 #macro SOUND_CENTER_X2 160
 #macro SOUND_PAN 0.865
+#macro SOUND_SPRITE_W_2 8
 
-// How much sound the SPC player prepares in advance, in buffers of 16 ms
+// How much sound the SPC player prepares in advance, in buffers of 16 ms. Only for mobile devices and browsers.
+// Elsewhere it plays on a thread of its own, so nothing has to be prepared
 #macro SOUND_SPC_BUFFERS 4
 
 // The gain that everything has in common, so that all of it together does not clip. It is in GAME_FILE_SOUNDS

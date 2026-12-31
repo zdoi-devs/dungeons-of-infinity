@@ -31,7 +31,7 @@ if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STA
         obj_boss_moldorm.energy = 0;
         obj_boss_moldorm.state = ENEMY_STATE.KILLED;
         sound_play(SND_BOSS_DESTROY);
-        sound_stop(SND_MOLDORM_SKITTER);
+        sound_finish(obj_boss_moldorm.sound);
         with (obj_cape) {
           instance_destroy(id);
         }

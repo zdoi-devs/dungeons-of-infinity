@@ -13,6 +13,7 @@ public class SPCNative {
     public static native double startAt(double kind, double a, double b);
     public static native double startTick();
     public static native double render(ByteBuffer out, double frames);
+    public static native double output(double command, double a, double b);
     public static native double sfxPlay(ByteBuffer file, double size, double channel, double gain);
     public static native double sfxStop(double effect);
     public static native double sfxPlaying(double effect);

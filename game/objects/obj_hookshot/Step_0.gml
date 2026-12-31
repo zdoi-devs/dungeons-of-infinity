@@ -1,6 +1,10 @@
 /// @description obj_hookshot Step Event
 
+sound_paused = obj_pause_sound(sound_inst, sound_paused);
+
 PAUSE_OBJ;
+
+sound_update_pan(sound_inst);
 
 x += vx;
 obj_set_y(y_base + vy);

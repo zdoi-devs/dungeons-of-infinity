@@ -31,4 +31,15 @@ if (spin_extend) {
 spin = spin_dist != 0;
 spin_angle = (spin_angle + spin_speed) mod 360;
 
+// Like in A Link to the Past, it is silent once the chain is halfway back in
+if (spin && !(spin_contract && spin_dist <= spin_dist_end / 2)) {
+  if (spin_sound_delay <= 0) {
+    sound_play(SND_FLAIL);
+    spin_sound_delay = spin_sound_delay_len;
+  }
+  spin_sound_delay--;
+} else {
+  spin_sound_delay = 0;
+}
+
 layer = (spin ? global.layer_id_objs_highest : idle_layer);

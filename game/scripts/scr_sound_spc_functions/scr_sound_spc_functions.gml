@@ -24,6 +24,7 @@ function sound_spc_load() {
     if (array_length(_parts) == array_length(_entry.Parts)) {
       global.spc_sounds[$ _names[i]] = {
         length: _entry.Length,
+        repeat_after: _entry[$ "Repeat"] ?? _entry.Length,
         endless: _entry[$ "Endless"] ?? false,
         parts: _parts
       };
@@ -86,10 +87,13 @@ function sound_spc_load_parts(_entries, _files) {
 /// @return {Struct} The playing sound, or noone
 function sound_spc_play(_sound, _loop, _gain, _priority, _options) {
   var _entry = global.spc_sounds[$ _sound];
-  var _repeat_after = (_loop && !_entry.endless) ? _entry.length : 0;
+  var _repeat_after = (_loop && !_entry.endless) ? _entry.repeat_after : 0;
 
   var _playing = {
     effects: [],
+    endless: _entry.endless,
+    pan: _options.pan ?? _options.screen_pan,
+    pan_fixed: !is_undefined(_options.pan),
     gain_from: _gain,
     gain_to: _gain,
     gain_start: current_time,
@@ -109,7 +113,7 @@ function sound_spc_play(_sound, _loop, _gain, _priority, _options) {
       _part.delay, _length, _repeat_after, _echo
     );
     if (_id != 0)
-      array_push(_playing.effects, { id: _id, gain: _part.gain });
+      array_push(_playing.effects, { id: _id, gain: _part.gain, centered: _part.centered });
   }
 
   return array_length(_playing.effects) > 0 ? _playing : noone;
@@ -174,6 +178,35 @@ function sound_spc_pause(_playing) {
 function sound_spc_resume(_playing) {
   for (var i = 0; i < array_length(_playing.effects); i++)
     spc_sfx_resume(_playing.effects[i].id);
+}
+
+/// @function sound_spc_finish(_playing)
+/// @desc Lets a looped sound play to its end instead of starting over. Those that loop by themselves have no
+/// end, so they stop.
+/// @param {Struct} _playing What sound_spc_play() returned
+function sound_spc_finish(_playing) {
+  if (_playing.endless) {
+    sound_spc_stop(_playing);
+    exit;
+  }
+
+  for (var i = 0; i < array_length(_playing.effects); i++)
+    spc_sfx_set_repeat(_playing.effects[i].id, 0);
+}
+
+/// @function sound_spc_set_pan(_playing, _pan)
+/// @desc Moves a sound to the left or right, unless sound_play() was told where it has to be.
+/// @param {Struct} _playing What sound_spc_play() returned
+/// @param {Real} _pan From -1 (left) to 1 (right)
+function sound_spc_set_pan(_playing, _pan) {
+  if (_playing.pan_fixed || _playing.pan == _pan)
+    exit;
+
+  _playing.pan = _pan;
+  for (var i = 0; i < array_length(_playing.effects); i++) {
+    if (!_playing.effects[i].centered)
+      spc_sfx_set_pan(_playing.effects[i].id, _pan);
+  }
 }
 
 /// @function sound_spc_set_gain(_playing, _gain, _time)

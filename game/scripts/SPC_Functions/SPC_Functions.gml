@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 mysterypaint
 //
-// SPC player for GameMaker. The extension emulates the SNES sound hardware and
-// writes samples into buffers; GameMaker's own audio engine plays them through
-// an audio queue. obj_spc_player keeps the queue topped up, and is created for
-// you the first time something is played.
+// SPC player for GameMaker. The extension emulates the SNES sound hardware.
+//
+// On Windows, macOS and Linux it plays the sound itself, on a thread of its own, so
+// that it goes on while the game is busy, for example when it loads a room. Elsewhere,
+// or if that doesn't work, it writes samples into buffers, which GameMaker's own audio
+// engine plays through an audio queue. obj_spc_player keeps the queue topped up, and is
+// created for you the first time something is played.
 
-// Sound is prepared this far ahead: 6 buffers x 512 samples / 32000 Hz = 96 ms.
+// In the queue, sound is prepared this far ahead: 6 buffers x 512 samples / 32000 Hz = 96 ms.
 // More buffers survive longer frame hitches; fewer make echo, mute, normalize
 // and gain changes respond faster, and sound effects start sooner. (Volume, pause
 // and stop are immediate.) spc_set_buffers() changes this while the game runs.
@@ -28,6 +31,17 @@
 #macro SPC_SFX_ECHO_ON 2          // the same
 #macro SPC_SFX_ECHO_OFF 3         // the same
 
+// Commands for __spc_native_output()
+#macro __SPC_OUTPUT_OPEN 0
+#macro __SPC_OUTPUT_CLOSE 1
+#macro __SPC_OUTPUT_RUNNING 2
+#macro __SPC_OUTPUT_HOLD 3
+#macro __SPC_OUTPUT_RELEASE 4
+#macro __SPC_OUTPUT_PAUSE 5
+#macro __SPC_OUTPUT_VOLUME 6
+#macro __SPC_OUTPUT_POSITION 7
+#macro __SPC_OUTPUT_SONG_OVER 8
+
 global.__spc = {
     volume: 100,
     echo: 100,
@@ -39,6 +53,11 @@ global.__spc = {
     paused: false,
     preparing: false,       // the song can't be heard yet
     song_end: -1,           // once the last of the song has been queued: in how many buffers it is over
+    output: false,          // whether the extension plays the sound itself
+    output_tried: false,    // it is known whether it can
+    output_retry: 0,        // steps until trying again, if the sound device is gone
+    meters: -1,             // a buffer for __spc_monitor(), if it does
+    meters_time: 0,
     queue: -1,
     start_tick: 0,          // where the song started
     voice: -1,
@@ -75,16 +94,22 @@ function spc_play(_source, _position = 0, _gain = 1, _loop = true)
     if (_is_file && !file_exists(_source)) return false;
     var _data = _is_file ? buffer_load(_source) : _source;
     if (!buffer_exists(_data)) return false;
+    var _file = __spc_file_argument(_data);
 
-    var _ok = __spc_native_load(__spc_file_argument(_data), buffer_get_size(_data), _loop);
+    __spc_open_output();
+    __spc_native_output(__SPC_OUTPUT_HOLD, 0, 0); // it has to start in the right place
+    var _ok = __spc_native_load(_file, buffer_get_size(_data), _loop);
+    if (_ok)
+    {
+        global.__spc.song_gain = clamp(_gain, 0, 16);
+        __spc_apply_gain();
+        if (is_struct(_position)) __spc_native_start_at(_position.kind, _position.channel, _position.note);
+        else if (_position == SPC_LOOP_POINT) __spc_native_start_at(1, 0, 0);
+        else if (_position > 0) __spc_native_start_at(0, _position, 0);
+    }
+    __spc_native_output(__SPC_OUTPUT_RELEASE, 0, 0);
     if (_is_file) buffer_delete(_data);
     if (!_ok) return false;
-
-    global.__spc.song_gain = clamp(_gain, 0, 16);
-    __spc_apply_gain();
-    if (is_struct(_position)) __spc_native_start_at(_position.kind, _position.channel, _position.note);
-    else if (_position == SPC_LOOP_POINT) __spc_native_start_at(1, 0, 0);
-    else if (_position > 0) __spc_native_start_at(0, _position, 0);
 
     __spc_create_player();
     with (global.__spc)
@@ -128,6 +153,11 @@ function spc_stop()
         if (!playing) return;
         var _was_paused = paused;
         __spc_end_song();
+        if (output)
+        {
+            if (_was_paused) __spc_native_output(__SPC_OUTPUT_PAUSE, false, 0);
+            return;
+        }
         if (!__spc_native_sfx_playing(-1)) __spc_close_queue();
         else if (_was_paused && queue != -1) audio_resume_sound(voice);
     }
@@ -140,6 +170,7 @@ function spc_pause()
     {
         if (!playing || paused) return;
         paused = true;
+        if (output) __spc_native_output(__SPC_OUTPUT_PAUSE, true, 0);
         if (queue != -1) audio_pause_sound(voice);
     }
 }
@@ -151,6 +182,7 @@ function spc_resume()
     {
         if (!playing || !paused) return;
         paused = false;
+        if (output) __spc_native_output(__SPC_OUTPUT_PAUSE, false, 0);
         if (queue != -1) audio_resume_sound(voice);
     }
 }
@@ -159,6 +191,7 @@ function spc_resume()
 /// @returns {Bool}
 function spc_is_playing()
 {
+    __spc_check_song_end();
     return global.__spc.playing;
 }
 
@@ -194,11 +227,11 @@ function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch
     var _data = _is_file ? buffer_load(_source) : _source;
     if (!buffer_exists(_data)) return 0;
 
-    var _effect = __spc_native_sfx_play(__spc_file_argument(_data), buffer_get_size(_data), floor(_channel), clamp(_gain, 0, 16));
-    if (_is_file) buffer_delete(_data);
-    if (_effect == 0) return 0;
+    var _file = __spc_file_argument(_data);
 
-    // Before any of it is prepared, so that it applies from the first sample.
+    __spc_open_output();
+    __spc_native_output(__SPC_OUTPUT_HOLD, 0, 0); // the settings have to apply from the first sample
+    var _effect = __spc_native_sfx_play(_file, buffer_get_size(_data), floor(_channel), clamp(_gain, 0, 16));
     if (_pitch != 1) spc_sfx_set_pitch(_effect, _pitch);
     if (_pan != 0) spc_sfx_set_pan(_effect, _pan);
     if (_speed != 1) spc_sfx_set_speed(_effect, _speed);
@@ -206,10 +239,14 @@ function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch
     if (_length > 0) __spc_native_sfx_set(_effect, 6, _length);
     if (_repeat_after > 0) __spc_native_sfx_set(_effect, 7, _repeat_after);
     if (_echo != SPC_SFX_ECHO_AS_MADE) spc_sfx_set_echo(_effect, _echo);
+    __spc_native_output(__SPC_OUTPUT_RELEASE, 0, 0);
+    if (_is_file) buffer_delete(_data);
+    if (_effect == 0) return 0;
 
     __spc_create_player();
     with (global.__spc)
     {
+        if (output) return _effect;
         if (queue != -1) __spc_fill_queue();
         else if (!paused) __spc_open_queue();
     }
@@ -251,6 +288,12 @@ function spc_sfx_set_pan(_effect, _pan) { return __spc_native_sfx_set(_effect, 2
 /// @returns {Bool}
 function spc_sfx_set_echo(_effect, _echo) { return __spc_native_sfx_set(_effect, 9, _echo) != 0; }
 
+/// @desc Changes after how much time an effect starts over. To let a repeating effect ring out instead of cutting it off, pass 0.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} seconds  0: it plays to its end and is over then
+/// @returns {Bool}
+function spc_sfx_set_repeat(_effect, _seconds) { return __spc_native_sfx_set(_effect, 7, _seconds) != 0; }
+
 /// @desc Makes one effect louder or quieter.
 /// @param {Real} effect  What spc_sfx_play() returned
 /// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude
@@ -281,7 +324,7 @@ function spc_sfx_is_playing(_effect = undefined)
     return _effect > 0 && __spc_native_sfx_playing(_effect) != 0;
 }
 
-/// @desc Sets how many buffers of 16 ms are prepared in advance. Fewer make sound effects start sooner; more survive longer freezes of the game. Applies the next time playing starts after everything was silent or stopped.
+/// @desc Sets how many buffers of 16 ms are prepared in advance where GameMaker plays the sound. Where the extension does, it changes nothing. Fewer make sound effects start sooner; more survive longer freezes of the game. Applies the next time playing starts after everything was silent or stopped.
 /// @param {Real} count  2 to SPC_BUFFER_COUNT_MAX. SPC_BUFFER_COUNT at first
 function spc_set_buffers(_count)
 {
@@ -312,6 +355,7 @@ function spc_set_volume(_percent, _fade_ms = 20)
     with (global.__spc)
     {
         volume = clamp(_percent, 0, 100);
+        __spc_native_output(__SPC_OUTPUT_VOLUME, volume / 100, _fade_ms / 1000);
         if (queue != -1) audio_sound_gain(voice, volume / 100, _fade_ms);
     }
 }
@@ -507,7 +551,7 @@ function spc_get_channel_state(_channel)
 
 /// @desc The waveform a channel is playing right now.
 /// @param {Real} channel  0 to 7
-/// @returns {Array<Real>} SPC_SCOPE_POINTS values from -1 to 1, covering 16 ms
+/// @returns {Array<Real>} SPC_SCOPE_POINTS values from -1 to 1, covering the last 10 to 16 ms
 function spc_get_channel_scope(_channel)
 {
     return __spc_scope(clamp(floor(_channel), 0, 7));
@@ -521,7 +565,7 @@ function spc_get_echo_state()
 }
 
 /// @desc The waveform of the echo right now.
-/// @returns {Array<Real>} SPC_SCOPE_POINTS values from -1 to 1, covering 16 ms
+/// @returns {Array<Real>} SPC_SCOPE_POINTS values from -1 to 1, covering the last 10 to 16 ms
 function spc_get_echo_scope()
 {
     return __spc_scope(8);
@@ -587,6 +631,7 @@ function spc_get_normalize_gain()
 /// @returns {Real}
 function spc_get_position(_in_seconds = false)
 {
+    with (global.__spc) if (output && playing && !preparing) frames_heard = __spc_native_output(__SPC_OUTPUT_POSITION, 0, 0);
     var _start = global.__spc.start_tick / SPC_TICKS_PER_SECOND;
     var _seconds = max(global.__spc.frames_heard / SPC_SAMPLE_RATE, _start);
     return _in_seconds ? _seconds : _seconds * SPC_TICKS_PER_SECOND;
@@ -645,6 +690,53 @@ function __spc_create_player()
     if (instance_number(obj_spc_player) == 0) instance_create_depth(0, 0, 0, obj_spc_player);
 }
 
+/// @ignore Has the extension play the sound itself, if it can.
+function __spc_open_output()
+{
+    with (global.__spc)
+    {
+        if (output_tried) return;
+        output_tried = true;
+        output = __spc_native_output(__SPC_OUTPUT_OPEN, 0, 0) != 0;
+        __spc_native_output(__SPC_OUTPUT_VOLUME, volume / 100, 0);
+    }
+}
+
+/// @ignore Ends the extension's own sound output. The next sound opens it again.
+function __spc_close_output()
+{
+    with (global.__spc)
+    {
+        if (output) __spc_native_output(__SPC_OUTPUT_CLOSE, 0, 0);
+        output = false;
+        output_tried = false;
+    }
+}
+
+/// @ignore Without a queue, nothing else tells that a song is over.
+function __spc_check_song_end()
+{
+    with (global.__spc)
+        if (output && playing && !preparing && __spc_native_output(__SPC_OUTPUT_SONG_OVER, 0, 0)) __spc_end_song();
+}
+
+/// @ignore Step event, where the extension plays the sound itself.
+function __spc_step_output()
+{
+    with (global.__spc)
+    {
+        if (playing && preparing) __spc_start_when_ready();
+        __spc_check_song_end();
+
+        // The device may have been unplugged. Look for another one every second or so.
+        if (__spc_native_output(__SPC_OUTPUT_RUNNING, 0, 0)) { output_retry = 60; return; }
+        if (--output_retry > 0) return;
+        output_retry = 60;
+        __spc_native_output(__SPC_OUTPUT_CLOSE, 0, 0);
+        __spc_native_output(__SPC_OUTPUT_OPEN, 0, 0);
+    }
+}
+
 /// @ignore The song is over; effects may go on.
 function __spc_end_song()
 {
@@ -669,6 +761,7 @@ function __spc_start_when_ready()
         start_tick = max(_tick, 0);
         frames_heard = start_tick * SPC_SAMPLE_RATE / SPC_TICKS_PER_SECOND;
         preparing = false;
+        if (output) return;
         if (queue == -1) { __spc_open_queue(); return; }
         // An effect is playing. The song comes after what is queued already.
         frames_heard -= in_flight * SPC_BUFFER_FRAMES;
@@ -704,8 +797,30 @@ function __spc_monitor(_index)
 {
     with (global.__spc)
     {
+        if (output)
+        {
+            __spc_update_meters();
+            return buffer_peek(meters, _index * 4, buffer_f32);
+        }
         if (queue == -1) return 0;
         return buffer_peek(sets[set][head], SPC_AUDIO_BYTES + _index * 4, buffer_f32);
+    }
+}
+
+/// @ignore Fetches the meters from the extension, unless that was only just done.
+function __spc_update_meters()
+{
+    with (global.__spc)
+    {
+        if (meters == -1)
+        {
+            meters = buffer_create(SPC_MONITOR_BYTES, buffer_fixed, 1);
+            buffer_set_used_size(meters, SPC_MONITOR_BYTES);
+        }
+        else if (get_timer() - meters_time < 4000) return;
+        meters_time = get_timer();
+        if (__spc_has_sound()) __spc_native_monitor(buffer_get_address(meters), 0);
+        else buffer_fill(meters, 0, buffer_u8, 0, SPC_MONITOR_BYTES);
     }
 }
 
@@ -856,6 +971,7 @@ function __spc_step()
 {
     with (global.__spc)
     {
+        if (output) { __spc_step_output(); return; }
         if (paused) return;
         if (playing && preparing) __spc_start_when_ready();
         if (queue == -1)

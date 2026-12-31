@@ -14,6 +14,7 @@ public class SPC_Android {
     public double __spc_native_start_at(double kind, double a, double b) { return SPCNative.startAt(kind, a, b); }
     public double __spc_native_start_tick() { return SPCNative.startTick(); }
     public double __spc_native_render(ByteBuffer out, double frames) { return SPCNative.render(out, frames); }
+    public double __spc_native_output(double command, double a, double b) { return SPCNative.output(command, a, b); }
     public double __spc_native_sfx_play(ByteBuffer file, double size, double channel, double gain) { return SPCNative.sfxPlay(file, size, channel, gain); }
     public double __spc_native_sfx_stop(double effect) { return SPCNative.sfxStop(effect); }
     public double __spc_native_sfx_playing(double effect) { return SPCNative.sfxPlaying(effect); }

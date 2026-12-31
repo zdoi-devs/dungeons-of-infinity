@@ -29,6 +29,8 @@ if (!thrown && obj_link.image_index >= 1) {
 }
 
 if (thrown) {
+  sound_update_pan(sound_inst);
+
   vx += ax;
   vy += ay;
 
