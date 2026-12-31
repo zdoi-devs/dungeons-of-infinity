@@ -411,7 +411,8 @@ function link_update_state(_new_state, _var1 = undefined) {
       break;
 
     case LINK_STATE.PUT_DOWN:
-      sound_play(SND_THROW);
+      if (item_holding.object_index != obj_bomb)
+        sound_play(SND_THROW);
       break;
 
     case LINK_STATE.THROWING:
