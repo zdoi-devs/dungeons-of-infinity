@@ -1,16 +1,33 @@
 /// @description obj_main Step Event - Keyboard shortcuts
 
-if (keyboard_check_pressed(vk_f1))
-  test(0);
-if (keyboard_check_pressed(vk_f2))
-  test(1);
-if (keyboard_check_pressed(vk_f3))
-  test(2);
-if (keyboard_check_pressed(vk_f4))
-  test(3);
+// Don't open a second message box while one is open
+if (!global.msg_box_flag) {
+  if (keyboard_check_pressed(vk_escape)) {
+    msg_box_quit = msg_box_create("Close the editor? Changes since the last save will be lost.", true);
+  } else {
+    // The key codes of F1 to F4 follow each other
+    for (var _test_index = 0; _test_index < array_length(test_actions); _test_index++) {
+      if (!keyboard_check_pressed(vk_f1 + _test_index))
+        continue;
 
-if (keyboard_check(vk_escape))
-  game_end();
+      var _test_action = test_actions[_test_index];
+      if (is_callable(_test_action))
+        _test_action();
+      else
+        msg_box_create("F" + string(_test_index + 1) + " is free for quick tests. Set it in the Create event of obj_main. (Enter)", false);
+      break;
+    }
+  }
+}
+
+switch (msg_box_check(msg_box_quit)) {
+  case MSG_BOX.NO:
+    instance_destroy(msg_box_quit);
+    break;
+  case MSG_BOX.YES:
+    game_end();
+    break;
+}
 
 if (keyboard_check(vk_control) && keyboard_check_pressed(ord("S")))
   dungeons_save();
