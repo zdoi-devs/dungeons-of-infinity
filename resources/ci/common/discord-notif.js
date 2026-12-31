@@ -85,14 +85,18 @@ async function check_colors(env) {
 /// @return {object} Differing data
 async function get_branch_data(source, target=null) {
   // Buckets for Source and Target
-  let sourceData = { label: [] }
-  let targetData = { label: [] }
+  let sourceData = { label: [], sha: { label: "", url: "" } }
+  let targetData = { label: [], sha: { label: "", url: "" } }
 
   // Get Source username, reponame, refname, url
   sourceData.username = source.repo.owner.login
   sourceData.reponame = source.repo.name
   sourceData.refname  = source.ref
   sourceData.url      = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
+  sourceData.sha = {
+    label: source.sha.substring(0, 7),
+    url: `http://github.com/${sourceData.username}/${sourceData.reponame}/commit/${source.sha}`
+  }
 
   // If we have a Target
   if (target) {
@@ -119,6 +123,10 @@ async function get_branch_data(source, target=null) {
       targetData.label.push(targetData.refname)
     }
     targetData.url = `http://github.com/${targetData.username}/${targetData.reponame}/tree/${targetData.refname}`
+    targetData.sha = {
+      label: target.sha.substring(0, 7),
+      url: `http://github.com/${targetData.username}/${targetData.reponame}/commit/${target.sha}`
+    }
   }
 
   let retData = { source: sourceData }
@@ -398,7 +406,15 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Target",
-          value: `[\`${refData.target.label.join(':')}\`](<${refData.target.url}>)`
+          value: `[\`${refData.target.label.join(':')}\`](<${refData.target.url}>)`,
+          inline: true
+        }
+      )
+      // Document Target SHA
+      fields.push(
+        {
+          name: "Target SHA",
+          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`
         }
       )
 
@@ -427,18 +443,37 @@ async function prepare_discord_notif() {
         fields.push(
           {
             name: "Source",
-            value: `[\`${refData.source.label.join(':')}\`](<${refData.source.url}>)`
+            value: `[\`${refData.source.label.join(':')}\`](<${refData.source.url}>)`,
+            inline: true
           }
         )
       }
+      // Document Source SHA
+      fields.push(
+        {
+          name: "Source SHA",
+          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`
+        }
+      )
 
       // Document Pull Request ID
       fields.push(
         {
           name: "ID",
-          value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`
+          value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`,
+          inline: true
         }
       )
+      // Document Pull Request SHA
+      if (event_manifest?.sha) {
+        let shaShort = event_manifest.sha.substring(0, 7)
+        fields.push(
+          {
+            name: "PR SHA",
+            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${event_manifest.sha}>)`
+          }
+        )
+      }
   
       // More-specific action for this Pull Request
       if (event_manifest?.action) {
@@ -451,7 +486,7 @@ async function prepare_discord_notif() {
             break
         }
       }
-  
+ 
       env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
     }
   }
