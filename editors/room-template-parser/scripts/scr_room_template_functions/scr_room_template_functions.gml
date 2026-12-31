@@ -35,25 +35,26 @@ function room_templates_parse(_template_class, _buffer) {
     var _properties_main = _room_template_main[$ "properties"];
 
     // Depending on the class and room name, put template in different places in array
+    var _final_template_array;
     switch (_template_class) {
       case ROOM_TEMPLATE_CLASS.MAIN_UPPER:
       case ROOM_TEMPLATE_CLASS.MAIN_LOWER:
       case ROOM_TEMPLATE_CLASS.STAIRS:
       case ROOM_TEMPLATE_CLASS.JAILS:
       case ROOM_TEMPLATE_CLASS.SECTIONS:
-        var _final_template_array = global.templates_room[_template_class][_room_template_main.SizeIndex];
+        _final_template_array = global.templates_room[_template_class][_room_template_main.SizeIndex];
         break;
 
       case ROOM_TEMPLATE_CLASS.OBSTACLES:
         switch (_room_template_main[$ "type"]) {
           case "Blocks":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.BLOCKS];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.BLOCKS];
             break;
           case "MovingFloors":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.MOVING_FLOORS];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.MOVING_FLOORS];
             break;
           case "SpikeBlocks":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.SPIKE_BLOCKS];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OBSTACLES.SPIKE_BLOCKS];
             break;
         }
         break;
@@ -61,28 +62,28 @@ function room_templates_parse(_template_class, _buffer) {
       case ROOM_TEMPLATE_CLASS.SPECIAL:
         switch (_room_template_main[$ "type"]) {
           case "Fairy":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.FAIRY];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.FAIRY];
             break;
           case "Shop":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.SHOP];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.SHOP];
             break;
           case "GemPond":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.GEM_POND];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.GEM_POND];
             break;
           case "Treasure":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.TREASURE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.TREASURE];
             break;
           case "TreasureLarge":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.TREASURE_LARGE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.TREASURE_LARGE];
             break;
           case "Rupee":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.RUPEE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.RUPEE];
             break;
           case "Gem":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.GEM];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.GEM];
             break;
           case "Kinstone":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.KINSTONE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_SPECIAL.KINSTONE];
             break;
         }
         break;
@@ -90,16 +91,16 @@ function room_templates_parse(_template_class, _buffer) {
       case ROOM_TEMPLATE_CLASS.OTHER:
         switch (_room_template_main[$ "type"]) {
           case "Boss":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.BOSS];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.BOSS];
             break;
           case "Start":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.START];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.START];
             break;
           case "Unique":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.UNIQUE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.UNIQUE];
             break;
           case "Save":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.SAVE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_OTHER.SAVE];
             break;
         }
         break;
@@ -107,16 +108,16 @@ function room_templates_parse(_template_class, _buffer) {
       case ROOM_TEMPLATE_CLASS.VILLAGE:
         switch (_room_template_main[$ "type"]) {
           case "House":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.HOUSE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.HOUSE];
             break;
           case "Main":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.MAIN];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.MAIN];
             break;
           case "Maze":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.MAZE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.MAZE];
             break;
           case "Exit":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.EXIT];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_VILLAGE.EXIT];
             break;
         }
         break;
@@ -124,10 +125,10 @@ function room_templates_parse(_template_class, _buffer) {
       case ROOM_TEMPLATE_CLASS.MINES:
         switch (_room_template_main[$ "type"]) {
           case "House":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_MINES.HOUSE];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_MINES.HOUSE];
             break;
           case "Main":
-            var _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_MINES.MAIN];
+            _final_template_array = global.templates_room[_template_class][ROOM_TEMPLATE_CLASS_MINES.MAIN];
             break;
         }
         break;
@@ -379,10 +380,11 @@ function room_templates_parse_join_halves(_room_templates_temp_count, _room_temp
       continue;
 
     // Check if split connections fit
+    var _fit = false;
     for (var _main_room_split_connection_index = 0; _main_room_split_connection_index < 2; _main_room_split_connection_index++) {
       var _main_room_connection = _room_template_main[$ "SplitConnections"][_main_room_split_connection_index];
 
-      var _fit = false;
+      _fit = false;
 
       for (var _2nd_room_split_connection_index = 0; _2nd_room_split_connection_index < 2; _2nd_room_split_connection_index++) {
         var _2nd_room_connection = _room_template_2nd[$ "SplitConnections"][_2nd_room_split_connection_index];
@@ -420,11 +422,10 @@ function room_templates_parse_join_halves(_room_templates_temp_count, _room_temp
       // Create new struct to hold a copy of the 2nd Room. Then we transform the copy.
       var _room_template_2nd_copy = struct_copy(_room_template_2nd);
 
+      var _2nd_room_flip_type = OBJ_TRANSFORMATION.FLIP_V;
       if (_add_flip_h_room) {
         _2nd_room_flip_type = OBJ_TRANSFORMATION.FLIP_HV;
         _add_flip_h_room = false;
-      } else {
-        var _2nd_room_flip_type = OBJ_TRANSFORMATION.FLIP_V;
       }
 
       room_templates_parse_split_room_add_objs(_new_template, _room_template_2nd_copy, _main_obj_type_array, _2nd_room_flip_type, _template_class);
@@ -623,8 +624,9 @@ function room_templates_parse_split_room_combine_walls(_new_template, _wall_type
 
   var _wall_array = _new_template[$ _wall_type];
 
+  var _wall_combined;
   do {
-    var _wall_combined = false;
+    _wall_combined = false;
 
     var _walls = array_length(_wall_array);
 
@@ -687,8 +689,9 @@ function room_templates_parse_split_room_merge_doors(_new_template) {
 
   var _door_array = _new_template[$ "Doors"];
 
+  var _door_removed;
   do {
-    var _door_removed = false;
+    _door_removed = false;
 
     var _doors = array_length(_door_array);
 
@@ -878,7 +881,6 @@ function room_templates_parse_generate_door_codes(_template, _template_class) {
     case ROOM_TEMPLATE_CLASS.SPECIAL:
     case ROOM_TEMPLATE_CLASS.SECTIONS:
       exit;
-      break;
   }
 
   // Create masks for all zones in each section for each tranform type. If door falls in zone, add a bit, similar to door codes above

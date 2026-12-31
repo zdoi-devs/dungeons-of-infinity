@@ -1,5 +1,5 @@
 {
-  "$GMSprite":"",
+  "$GMSprite":"v2",
   "%Name":"spr_buttons_room_section_switch_block_color0",
   "bboxMode":1,
   "bbox_bottom":17,
@@ -12,8 +12,8 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"","%Name":"0ca546a6-2327-45f7-8a3a-d79af09e375a","name":"0ca546a6-2327-45f7-8a3a-d79af09e375a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"80908dd8-e3b5-4deb-8801-e3d6ee0721ec","name":"80908dd8-e3b5-4deb-8801-e3d6ee0721ec","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"0ca546a6-2327-45f7-8a3a-d79af09e375a","name":"0ca546a6-2327-45f7-8a3a-d79af09e375a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"80908dd8-e3b5-4deb-8801-e3d6ee0721ec","name":"80908dd8-e3b5-4deb-8801-e3d6ee0721ec","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":2,
   "gridY":2,

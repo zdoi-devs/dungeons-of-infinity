@@ -68,54 +68,57 @@ function dungeon_grid_draw_special_object(_room_index, _room_grid_w, _room_grid_
       }
     }
 
+    var _spr_index;
     switch (_special_obj) {
       case SPECIAL_OBJECT.KEY:
-        var _spr_index = spr_key;
+        _spr_index = spr_key;
         break;
 
       case SPECIAL_OBJECT.SPECIAL_ROOM:
-        var _spr_index = spr_special_room;
+        _spr_index = spr_special_room;
         break;
 
       case SPECIAL_OBJECT.CRYSTAL:
-        var _spr_index = spr_crystal;
+        _spr_index = spr_crystal;
         break;
 
       case SPECIAL_OBJECT.DOOR_SWITCH:
-        var _spr_index = spr_door_switch;
+        _spr_index = spr_door_switch;
         break;
 
       case SPECIAL_OBJECT.WARP:
-        var _spr_index = spr_warp;
+        _spr_index = spr_warp;
         break;
 
       case SPECIAL_OBJECT.BOSS:
-        var _spr_index = spr_boss;
+        _spr_index = spr_boss;
         break;
 
       case SPECIAL_OBJECT.HOUSE:
-        var _spr_index = spr_house;
+        _spr_index = spr_house;
         break;
 
       case SPECIAL_OBJECT.JAIL:
-        var _spr_index = spr_jail;
+        _spr_index = spr_jail;
         break;
 
       case SPECIAL_OBJECT.JAIL_KEY:
-        var _spr_index = spr_jail_key;
+        _spr_index = spr_jail_key;
         break;
 
       case SPECIAL_OBJECT.ENEMY_TRAP:
-        var _spr_index = spr_enemy_trap;
+        _spr_index = spr_enemy_trap;
         break;
     }
 
+    var _obj_x;
+    var _obj_y;
     if (_section_id == 0) {
-      var _obj_x = _room_x + (32 * _room_grid_w);
-      var _obj_y = _room_y + (32 * _room_grid_h);
+      _obj_x = _room_x + (32 * _room_grid_w);
+      _obj_y = _room_y + (32 * _room_grid_h);
     } else {
-      var _obj_x = _room_x + global.section_obj_coordinates[_rsi][_special_obj_section].x;
-      var _obj_y = _room_y + global.section_obj_coordinates[_rsi][_special_obj_section].y;
+      _obj_x = _room_x + global.section_obj_coordinates[_rsi][_special_obj_section].x;
+      _obj_y = _room_y + global.section_obj_coordinates[_rsi][_special_obj_section].y;
     }
 
     var _draw_size = (_section_id == 0 ? 2 : 1);

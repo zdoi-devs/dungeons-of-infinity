@@ -16,8 +16,8 @@ function button_create(_x, _y, _checkbox, _content = undefined, _font_or_height 
     if (sprite_exists(_content)) {
       // sprite
       _obj_inst.button_sprite = _content;
-      var _button_w = sprite_get_width(_obj_inst.button_sprite) + 6;
-      var _button_h = sprite_get_height(_obj_inst.button_sprite) + 4;
+      _button_w = sprite_get_width(_obj_inst.button_sprite) + 6;
+      _button_h = sprite_get_height(_obj_inst.button_sprite) + 4;
     }
   }
 
@@ -27,11 +27,11 @@ function button_create(_x, _y, _checkbox, _content = undefined, _font_or_height 
       _obj_inst.text = _content;
       _obj_inst.font = _font_or_height;
       draw_set_font(_obj_inst.font);
-      var _button_w = string_width(_obj_inst.text) + 4;
-      var _button_h = string_height(_obj_inst.text) + 3;
+      _button_w = string_width(_obj_inst.text) + 4;
+      _button_h = string_height(_obj_inst.text) + 3;
     } else {
-      var _button_w = _content;
-      var _button_h = _font_or_height;
+      _button_w = _content;
+      _button_h = _font_or_height;
     }
   }
 

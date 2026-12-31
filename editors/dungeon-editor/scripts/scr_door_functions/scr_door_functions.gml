@@ -250,25 +250,17 @@ function door_get_connected_pos(_ar_grid_x, _ar_grid_y, _ar_size, _cr_grid_x, _c
 
       return door_get_connected_pos_1x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_grid_y, _ar_grid_x, _cr_grid_x);
 
-      break;
-
     case "1x2":
 
       return door_get_connected_pos_1x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_grid_y, _ar_grid_x, _cr_grid_x);
-
-      break;
 
     case "2x1":
 
       return door_get_connected_pos_2x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_grid_y, _ar_grid_x, _cr_grid_x);
 
-      break;
-
     case "2x2":
 
       return door_get_connected_pos_2x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_grid_y, _ar_grid_x, _cr_grid_x);
-
-      break;
   }
 }
 
@@ -326,7 +318,6 @@ function door_get_connected_pos_1x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "1x2":
 
@@ -364,7 +355,6 @@ function door_get_connected_pos_1x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x1":
 
@@ -402,7 +392,6 @@ function door_get_connected_pos_1x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x2":
 
@@ -434,7 +423,6 @@ function door_get_connected_pos_1x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
   }
 }
 
@@ -486,7 +474,6 @@ function door_get_connected_pos_1x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "1x2":
 
@@ -548,7 +535,6 @@ function door_get_connected_pos_1x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x1":
 
@@ -580,7 +566,6 @@ function door_get_connected_pos_1x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x2":
 
@@ -636,7 +621,6 @@ function door_get_connected_pos_1x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
   }
 }
 
@@ -688,7 +672,6 @@ function door_get_connected_pos_2x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "1x2":
 
@@ -720,7 +703,6 @@ function door_get_connected_pos_2x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x1":
 
@@ -776,7 +758,6 @@ function door_get_connected_pos_2x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x2":
 
@@ -832,7 +813,6 @@ function door_get_connected_pos_2x1(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
   }
 }
 
@@ -878,7 +858,6 @@ function door_get_connected_pos_2x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "1x2":
 
@@ -934,7 +913,6 @@ function door_get_connected_pos_2x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x1":
 
@@ -990,7 +968,6 @@ function door_get_connected_pos_2x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
 
     case "2x2":
 
@@ -1070,6 +1047,5 @@ function door_get_connected_pos_2x2(_a, _ar_door_pos, _cr_size, _ar_grid_y, _cr_
         default:
           return -1;
       }
-      break;
   }
 }

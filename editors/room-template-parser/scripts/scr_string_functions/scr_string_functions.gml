@@ -109,10 +109,11 @@ function split_sentence_to_array(_sentence, _font, _max_pixel_len) {
 
   draw_set_font(_font);
 
+  var _word_start;
   do {
     var _line_done = false;
     var _line = "";
-    var _word_start = _line_start;
+    _word_start = _line_start;
 
     do {
       var _next_space = string_pos_ext(" ", _sentence, _word_start);

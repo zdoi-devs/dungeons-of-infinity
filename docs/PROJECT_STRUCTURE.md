@@ -49,7 +49,7 @@ Enemies are grouped by how they behave, with the same folders for objects and sp
 |---------|-------|--------------|
 | Input | `Input/` in `game/` | Keyboard, mouse and gamepad controls |
 | GML+ and Xzip | `XGASOFT/` in `game/` | Extra functions, and compressed archives |
-| SNAP | `Third Party/` in `editors/` | JSON, and copies of structs |
+| SNAP | `Third Party/` in `editors/room-template-parser/` | Copies of structs |
 | Retro Palette Swapper | `Third Party/` in `editors/dungeon-editor/` | Palette swaps |
 
 Do not change how a library works. Fix problems in our own code, or report them to the author. Settings for Input are the exception: they are in `Input/00 Configuration`, and are meant to be edited.

@@ -29,50 +29,50 @@ function transform_obj_array(_obj_array, _transform_type, _obj_type, _room_w, _r
 
     switch (_transform_type) {
       case OBJ_TRANSFORMATION.FLIP_H:
-        var _new_x = _room_w - _old_x - _old_w;
+        _new_x = _room_w - _old_x - _old_w;
 
         break;
 
       case OBJ_TRANSFORMATION.FLIP_V:
-        var _new_y = _room_h - _old_y - _old_h;
+        _new_y = _room_h - _old_y - _old_h;
 
         break;
 
       case OBJ_TRANSFORMATION.FLIP_HV:
-        var _new_x = _room_w - _old_x - _old_w;
-        var _new_y = _room_h - _old_y - _old_h;
+        _new_x = _room_w - _old_x - _old_w;
+        _new_y = _room_h - _old_y - _old_h;
 
         break;
 
       case OBJ_TRANSFORMATION.ROTATE_CW:
-        var _new_w = _old_h;
-        var _new_h = _old_w;
-        var _new_y = _old_x;
-        var _new_x = _room_h - _old_y - _old_h;
+        _new_w = _old_h;
+        _new_h = _old_w;
+        _new_y = _old_x;
+        _new_x = _room_h - _old_y - _old_h;
 
         break;
 
       case OBJ_TRANSFORMATION.ROTATE_CCW:
-        var _new_w = _old_h;
-        var _new_h = _old_w;
-        var _new_x = _old_y;
-        var _new_y = _room_w - _old_x - _old_w;
+        _new_w = _old_h;
+        _new_h = _old_w;
+        _new_x = _old_y;
+        _new_y = _room_w - _old_x - _old_w;
 
         break;
 
       case OBJ_TRANSFORMATION.FLIP_H_ROTATE_CW:
-        var _new_w = _old_h;
-        var _new_h = _old_w;
-        var _new_x = _room_h - _old_y - _old_h;
-        var _new_y = _room_w - _old_x - _old_w;
+        _new_w = _old_h;
+        _new_h = _old_w;
+        _new_x = _room_h - _old_y - _old_h;
+        _new_y = _room_w - _old_x - _old_w;
 
         break;
 
       case OBJ_TRANSFORMATION.FLIP_H_ROTATE_CCW:
-        var _new_w = _old_h;
-        var _new_h = _old_w;
-        var _new_x = _old_y;
-        var _new_y = _old_x;
+        _new_w = _old_h;
+        _new_h = _old_w;
+        _new_x = _old_y;
+        _new_y = _old_x;
 
         break;
     }
@@ -93,7 +93,7 @@ function transform_obj_array(_obj_array, _transform_type, _obj_type, _room_w, _r
       set_property_value(_new_array[_obj_index][$ "properties"], "SB", _new_shift_code);
     }
 
-    var _sb_shift_code = get_property_value(_properties, "SBShift");
+    _sb_shift_code = get_property_value(_properties, "SBShift");
     if (_sb_shift_code != -1) {
       var _new_shift_code = get_transformed_sb_shift_code(_sb_shift_code, _transform_type);
       set_property_value(_new_array[_obj_index][$ "properties"], "SBShift", _new_shift_code);

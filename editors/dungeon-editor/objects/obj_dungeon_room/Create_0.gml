@@ -5,6 +5,7 @@ global.door_instances = array_create(0);
 for (var _door_position = 1; _door_position <= 24; _door_position++) {
   var _pos_x = global.door_coordinates[0][_door_position].x - 16;
   var _pos_y = global.door_coordinates[0][_door_position].y - 16;
+  var _door_spr;
   switch (_door_position) {
     case 1:
     case 11:
@@ -12,7 +13,7 @@ for (var _door_position = 1; _door_position <= 24; _door_position++) {
     case 13:
     case 23:
     case 24:
-      var _door_spr = spr_door_top;
+      _door_spr = spr_door_top;
       break;
     case 2:
     case 3:
@@ -20,7 +21,7 @@ for (var _door_position = 1; _door_position <= 24; _door_position++) {
     case 14:
     case 15:
     case 16:
-      var _door_spr = spr_door_right;
+      _door_spr = spr_door_right;
       break;
     case 5:
     case 6:
@@ -28,7 +29,7 @@ for (var _door_position = 1; _door_position <= 24; _door_position++) {
     case 17:
     case 18:
     case 19:
-      var _door_spr = spr_door_bottom;
+      _door_spr = spr_door_bottom;
       break;
     case 8:
     case 9:
@@ -36,7 +37,7 @@ for (var _door_position = 1; _door_position <= 24; _door_position++) {
     case 20:
     case 21:
     case 22:
-      var _door_spr = spr_door_left;
+      _door_spr = spr_door_left;
       break;
   }
   var _door_inst = instance_create_layer(x + _pos_x, y + _pos_y, "UI", obj_room_door);

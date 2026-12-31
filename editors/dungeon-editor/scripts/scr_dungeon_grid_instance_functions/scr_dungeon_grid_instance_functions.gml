@@ -139,8 +139,8 @@ function dungeon_grid_step_delete_room() {
 
     // All ConnectedRoomIndex of doors need to have their ConnectedRoomIndex subtracted by 1 if it's larger than the deleted room
     for (var _room_index = 0; _room_index < _rooms; _room_index++) {
-      var _door_array = _room_array[_room_index].Doors;
-      var _doors = array_length(_door_array);
+      _door_array = _room_array[_room_index].Doors;
+      _doors = array_length(_door_array);
       for (var _door_index = 0; _door_index < _doors; _door_index++) {
         if (_door_array[_door_index].ConnectedRoomIndex > global.active_room)
           _door_array[_door_index].ConnectedRoomIndex--;
@@ -200,6 +200,9 @@ function dungeon_grid_step_click_room() {
       var _room_array = global.data_dungeons[global.dungeon_class][global.dungeon_index].Rooms;
       var _rooms = array_length(_room_array);
 
+      var _bx = room_buttons[_button_index].GridX;
+      var _by = room_buttons[_button_index].GridY;
+
       // Check if clicking on an existing room
       var _add_room = true;
       if (room_buttons[_button_index].room_index != -1) {
@@ -208,9 +211,6 @@ function dungeon_grid_step_click_room() {
         global.active_room = room_buttons[_button_index].room_index;
       } else {
         // No room exists in that button, so check to see if it's possible to create one
-
-        var _bx = room_buttons[_button_index].GridX;
-        var _by = room_buttons[_button_index].GridY;
 
         // Check if new room would go out of bounds
         if (_bx + room_set_grid_w > DUNGEON_GRID_MAX || _by + room_set_grid_h > DUNGEON_GRID_MAX) {
@@ -423,14 +423,15 @@ function dungeon_grid_step_shift(_reset_view) {
 /// @desc Zooms the grid with the mouse wheel.
 /// @self Id.Instance
 function dungeon_grid_step_zoom() {
+  var _cam_new_w = cam_current_w;
   if (mouse_wheel_up()) {
-    var _cam_new_w = cam_current_w * 0.8;
+    _cam_new_w = cam_current_w * 0.8;
     if (_cam_new_w < original_cam_w / 8)
       _cam_new_w = original_cam_w / 8;
     update_zoom = true;
   }
   if (mouse_wheel_down()) {
-    var _cam_new_w = cam_current_w * 1.2;
+    _cam_new_w = cam_current_w * 1.2;
     if (_cam_new_w > original_cam_w)
       _cam_new_w = original_cam_w;
 
@@ -514,8 +515,9 @@ function dungeon_grid_draw_labels() {
   if (_rooms > 0) {
     var _warp_dest = global.data_dungeons[global.dungeon_class][global.dungeon_index].Rooms[global.active_room].Warp_DestGridPosition;
 
+    var _dest_str;
     if (_warp_dest == -1) {
-      var _dest_str = warp_set ? "Select" : "none";
+      _dest_str = warp_set ? "Select" : "none";
     } else {
       var _x = _warp_dest mod 8;
       var _y = _warp_dest div 8;
@@ -685,9 +687,11 @@ function dungeon_grid_create_section_buttons() {
   var _btn_x = btn_pos_x[BUTTON_POS.SECTIONS];
   var _btn_y = btn_pos_y[BUTTON_POS.SECTIONS];
   btn_section = array_create(31);
+  var _pos_x = _btn_x;
+  var _pos_y = _btn_y;
   for (var i = 0; i < 30; i++) {
-    var _pos_x = _btn_x + ((i mod 8) * 36);
-    var _pos_y = _btn_y + ((i div 8) * 34);
+    _pos_x = _btn_x + ((i mod 8) * 36);
+    _pos_y = _btn_y + ((i div 8) * 34);
     var _section_index = i + 1;
     btn_section[_section_index] = button_create(_pos_x, _pos_y, false, spr_buttons_room_sections_off);
     btn_section[_section_index].button_sprite_index = _section_index;

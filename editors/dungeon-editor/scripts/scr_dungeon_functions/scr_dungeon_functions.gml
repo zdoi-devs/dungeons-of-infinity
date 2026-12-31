@@ -40,7 +40,7 @@ function dungeons_save() {
   }
 
   var _file = file_text_open_write(TEMPLATESFILE);
-  file_text_write_string(_file, convert_to_json(global.data_dungeons));
+  file_text_write_string(_file, json_stringify(global.data_dungeons));
   file_text_close(_file);
 }
 

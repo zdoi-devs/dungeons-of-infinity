@@ -1,5 +1,5 @@
 {
-  "$GMSprite":"",
+  "$GMSprite":"v2",
   "%Name":"spr_grid_room_1x2_mask",
   "bboxMode":1,
   "bbox_bottom":127,
@@ -12,7 +12,7 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"","%Name":"efb61c43-840f-45da-9b4b-4255380b7e60","name":"efb61c43-840f-45da-9b4b-4255380b7e60","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"efb61c43-840f-45da-9b4b-4255380b7e60","name":"efb61c43-840f-45da-9b4b-4255380b7e60","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,

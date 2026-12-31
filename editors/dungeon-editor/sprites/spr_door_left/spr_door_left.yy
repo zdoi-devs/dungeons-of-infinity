@@ -1,5 +1,5 @@
 {
-  "$GMSprite":"",
+  "$GMSprite":"v2",
   "%Name":"spr_door_left",
   "bboxMode":0,
   "bbox_bottom":31,
@@ -12,11 +12,11 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"","%Name":"ca42834b-e48f-4dfa-a54d-0f311c0d9239","name":"ca42834b-e48f-4dfa-a54d-0f311c0d9239","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"83ee6be7-3f22-48ea-b06a-489b70340dc9","name":"83ee6be7-3f22-48ea-b06a-489b70340dc9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"ea37dda4-f92d-4912-8a8a-2639949499ef","name":"ea37dda4-f92d-4912-8a8a-2639949499ef","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"2aa562aa-c2c8-4028-ac4c-5742feaea123","name":"2aa562aa-c2c8-4028-ac4c-5742feaea123","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"2d8e799f-2f0e-4e4c-a9c2-da93c6275c72","name":"2d8e799f-2f0e-4e4c-a9c2-da93c6275c72","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ca42834b-e48f-4dfa-a54d-0f311c0d9239","name":"ca42834b-e48f-4dfa-a54d-0f311c0d9239","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"83ee6be7-3f22-48ea-b06a-489b70340dc9","name":"83ee6be7-3f22-48ea-b06a-489b70340dc9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ea37dda4-f92d-4912-8a8a-2639949499ef","name":"ea37dda4-f92d-4912-8a8a-2639949499ef","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2aa562aa-c2c8-4028-ac4c-5742feaea123","name":"2aa562aa-c2c8-4028-ac4c-5742feaea123","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2d8e799f-2f0e-4e4c-a9c2-da93c6275c72","name":"2d8e799f-2f0e-4e4c-a9c2-da93c6275c72","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,

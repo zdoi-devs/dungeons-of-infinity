@@ -2,7 +2,7 @@
   "$GMProject":"v1",
   "%Name":"Room Templates",
   "AudioGroups":[
-    {"$GMAudioGroup":"","%Name":"audiogroup_default","name":"audiogroup_default","resourceType":"GMAudioGroup","resourceVersion":"2.0","targets":-1,},
+    {"$GMAudioGroup":"v1","%Name":"audiogroup_default","exportDir":"","name":"audiogroup_default","resourceType":"GMAudioGroup","resourceVersion":"2.0","targets":-1,},
   ],
   "configs":{
     "children":[],
@@ -29,7 +29,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2024.13.1.193",
+    "IDEVersion":"2026.1.1.34",
   },
   "name":"Room Templates",
   "resources":[
@@ -41,7 +41,6 @@
     {"id":{"name":"scr_door_functions","path":"scripts/scr_door_functions/scr_door_functions.yy",},},
     {"id":{"name":"scr_ds_grid_and_list_functions","path":"scripts/scr_ds_grid_and_list_functions/scr_ds_grid_and_list_functions.yy",},},
     {"id":{"name":"scr_json_functions","path":"scripts/scr_json_functions/scr_json_functions.yy",},},
-    {"id":{"name":"scr_json_snap","path":"scripts/scr_json_snap/scr_json_snap.yy",},},
     {"id":{"name":"scr_number_functions","path":"scripts/scr_number_functions/scr_number_functions.yy",},},
     {"id":{"name":"scr_room_template_data","path":"scripts/scr_room_template_data/scr_room_template_data.yy",},},
     {"id":{"name":"scr_room_template_functions","path":"scripts/scr_room_template_functions/scr_room_template_functions.yy",},},

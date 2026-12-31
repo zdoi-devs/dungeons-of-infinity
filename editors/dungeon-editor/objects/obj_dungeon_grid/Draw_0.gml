@@ -34,10 +34,9 @@ for (var _room_index = 0; _room_index < _rooms; _room_index++) {
     if (_section_id > 0) {
       var _section_type = global.data_dungeons[global.dungeon_class][global.dungeon_index][$ "Rooms"][_room_index][$ "Section_WallType"];
 
-      if (_section_type == SECTION_WALL_TYPE.RAIL)
-        var _section_color = c_grey;
-      else
-        var _section_color = switch_block_colors[global.data_dungeons[global.dungeon_class][global.dungeon_index][$ "Rooms"][_room_index][$ "Section_Color"]];
+      var _section_color = c_grey;
+      if (_section_type != SECTION_WALL_TYPE.RAIL)
+        _section_color = switch_block_colors[global.data_dungeons[global.dungeon_class][global.dungeon_index][$ "Rooms"][_room_index][$ "Section_Color"]];
 
       var _grid_room_asset = "spr_grid_room_" + string(_room_grid_w) + "x" + string(_room_grid_h);
       draw_sprite_ext(asset_get_index(_grid_room_asset + "_sections"), _section_id, _room_x, _room_y, 1, 1, 0, _section_color, 1);

@@ -1,3 +1,5 @@
+// Feather disable GM2064
+
 /// @function shop_create_item(_slot)
 /// @desc Picks and creates the item for a slot of the shop.
 /// @self Id.Instance
