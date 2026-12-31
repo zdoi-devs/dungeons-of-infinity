@@ -418,12 +418,12 @@ async function prepare_discord_notif() {
           inline: true
         }
       )
-      // Null field
+      // Blank third column, so the next pair starts on a new row
       fields.push(
         {
           name: "\u200b",
           value: "\u200b",
-          inline: false
+          inline: true
         }
       )
 
@@ -465,40 +465,41 @@ async function prepare_discord_notif() {
           inline: true
         }
       )
-      // Null field
+      // Blank third column, so the next pair starts on a new row
       fields.push(
         {
           name: "\u200b",
           value: "\u200b",
-          inline: false
+          inline: true
         }
       )
 
       // Document Pull Request ID
       fields.push(
         {
-          name: "ID",
+          name: "PR ID",
           value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`,
           inline: true
         }
       )
       // Document Pull Request SHA
-      if (event_manifest?.sha) {
-        let shaShort = event_manifest.sha.substring(0, 7)
+      // For Pull Requests, GITHUB_SHA is the test merge of Source into Target
+      if (env.GITHUB_SHA) {
+        let shaShort = env.GITHUB_SHA.substring(0, 7)
         fields.push(
           {
             name: "PR SHA",
-            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${event_manifest.sha}>)`,
+            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${env.GITHUB_SHA}>)`,
             inline: true
           }
         )
       }
-      // Null field
+      // Blank third column, so the next pair starts on a new row
       fields.push(
         {
           name: "\u200b",
           value: "\u200b",
-          inline: false
+          inline: true
         }
       )
   
