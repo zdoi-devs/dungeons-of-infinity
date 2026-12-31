@@ -8,6 +8,7 @@
 #macro SND_AGHANIM_GRAVITY_BALL                   "snd_aghanim_gravity_ball"
 #macro SND_ANTIDOTE                               "snd_antidote"
 #macro SND_ARCADE_INSERT_COIN                     "snd_arcade_insert_coin"
+#macro SND_ARMOS_WAKE                             "snd_armos_wake"
 #macro SND_ARROW_HIT                              "snd_arrow_hit"
 #macro SND_ARROW_SHOOT                            "snd_arrow_shoot"
 #macro SND_BEAMOS_SHOOT                           "snd_beamos_shoot"

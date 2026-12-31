@@ -6,6 +6,7 @@
     "snd_aghanim_energy_beam": {"Length": 0.72, "Parts": [{"File": "zelda3/sfx/3-29.spc", "Gain": 2.04}]},
     "snd_aghanim_gravity_ball": {"Length": 0.2, "Parts": [{"File": "zelda3/sfx/3-39.spc", "Gain": 6.0}]},
     "snd_antidote": {"Length": 0.96, "Parts": [{"File": "zelda3/sfx/1-0d.spc", "Gain": 2.37}]},
+    "snd_armos_wake": {"Length": 1.8, "Parts": [{"File": "zelda3/sfx/2-35.spc", "Gain": 2.34, "Echo": false}]},
     "snd_arrow_hit": {"Length": 0.41, "Parts": [{"File": "zelda3/sfx/2-08.spc", "Gain": 3.6}]},
     "snd_arrow_shoot": {"Length": 0.16, "Parts": [{"File": "zelda3/sfx/2-07.spc", "Gain": 3.41}]},
     "snd_beamos_shoot": {"Length": 0.64, "Parts": [{"File": "zelda3/sfx/3-26.spc", "Gain": 2.53}]},
