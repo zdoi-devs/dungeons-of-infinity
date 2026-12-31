@@ -8,8 +8,9 @@ Thank you for helping! This page explains what we accept and how to submit it.
 - **Stable version**: The Git repository has a dedicated [`stable/1.2.1` branch](https://github.com/zdoi-devs/dungeons-of-infinity/tree/stable/1.2.1), corresponding to the version we received. This branch is organized in a community-maintained format for preservation. The original version compiles with GameMaker **IDE 2024.13.1.193 / Runtime 2024.13.1.242**.
 - **Ongoing maintenance**: The maintained version will be ported to and maintained on the latest version of GameMaker. The goal is to keep the existing source functional and maintainable. Once [GMRT](https://gamemaker.io/en/blog/gmrt-update) is released, we will work on updating the codebase to run on that framework. Until then it will compile with [GMS2](https://gamemaker.io/en/blog/lts-2026-release).
 - **Mods/New content**: There are plans to add Mod support but for now, the focus is on preservation. Any explicitly-new content should ideally be developed as a mod pack, or otherwise as a fork of this repository, rather than being mixed into the preserved source.
+- **AI tools**: AI may help with the code, but it must not take over development. Art, music, writing, maps and design are made by people, and a person makes, understands and tests every change. See [AI tools](#ai-tools) for what we accept.
 
-Finally, while we cannot stop people from using AI to continue development outside of the GitHub repository, **we are asking that we respect Justin's original vision and keep things human-made**.
+We cannot control what people do in their own forks, but **we ask everyone to respect Justin's original vision and keep the creative work human-made**.
 
 ## The rules
 
@@ -67,11 +68,19 @@ floor_level first, like the other collision checks do.
 
 ## AI tools
 
-We ask you to keep contributions human-made. If you use an AI tool anyway, for example to search the code or explain it:
+AI tools may help you with the code. They must not take over development.
+
+| Accepted | Not accepted |
+|----------|--------------|
+| Searching and explaining the code | AI-generated art, music, story, dialogue or maps |
+| Writing and rewriting documentation | New items, enemies, characters or places designed by AI |
+| Formatting, and rewriting data schemas | Visual overhauls made with AI, such as an "HD-2D" version of the game |
+| Help with the code for a fix or feature that a person designed and directs, such as local co-op | Ports made by AI, such as a handheld port based on an old version of the code |
+
+If you are not sure where your idea fits, ask us before you start. If you use an AI tool:
 
 - **The tool must not commit, push or open Pull Requests.** You do that yourself, after you have read and tested everything.
 - **You are the author.** You are responsible for every line and must be able to explain it. "The AI wrote it" is not an answer in a review.
-- Say in the Pull Request what you used it for.
-- Do not add AI-generated art, music or writing to the game.
+- **Tell us.** Say in the Pull Request what you used it for.
 
 Instructions for the tools themselves are in [AGENTS.md](AGENTS.md).
