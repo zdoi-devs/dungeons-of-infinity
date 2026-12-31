@@ -16,7 +16,7 @@ blocks the common extensions.
 
 | Tool | Version used | Used for |
 |------|--------------|----------|
-| GameMaker | IDE 2024.13.1.193 / Runtime 2024.13.1.242 (Template Editor: 2023.11.0.121 / 2023.11.0.157). See the root README | Opening `game/` and the projects under `editors/` |
+| GameMaker | IDE 2024.13.1.193 / Runtime 2024.13.1.242. See the root README | Opening `game/` and the projects under `editors/` |
 | [Tiled](https://www.mapeditor.org/) | 1.11.2 | Editing room templates in `data/room-templates/` |
 | Aseprite | n/a | Editing the `.aseprite` / `.ase` art sources in `art/` |
 | xzip (xgasoft GameMaker extension) | 1.0.2 | Zip support in the game. Already imported into `game/`, so you only need it again to update the extension |

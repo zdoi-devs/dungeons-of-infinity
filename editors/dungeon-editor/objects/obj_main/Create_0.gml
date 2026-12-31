@@ -43,3 +43,12 @@ fps_average = 0;
 
 global.msg_box_flag = false;
 
+msg_box_quit = noone;
+
+// Quick tests for the keys F1 to F4. Replace undefined with a function to use a key, see docs/LEVEL_EDITORS.md
+test_actions = [];
+test_actions[0] = undefined; // F1
+test_actions[1] = undefined; // F2
+test_actions[2] = undefined; // F3
+test_actions[3] = undefined; // F4
+
