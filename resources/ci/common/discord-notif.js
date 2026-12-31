@@ -582,7 +582,6 @@ async function prepare_discord_notif() {
     embed_title += emoji + " "
   }
   embed_title += "[" + env.REPO_NAME + ":" + env.BRANCH + "] "
-  embed_title += env.NUM_EVENTS + " " + env.EVENT_ACTION + " " + env.EVENT_TYPE
   embed_title += `${env.NUM_EVENTS} ${env.EVENT_ACTION} ${env.EVENT_TYPE}`
 
   if (Number(env.NUM_EVENTS) !== 1) {
