@@ -12,7 +12,7 @@ function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
   sound_forget_finished();
 
   var _player = sound_get_player(_sound);
-  var _id = _player.play(_sound, _loop, _gain, _priority);
+  var _id = _player.play(_sound, _loop, _gain, _priority, sound_get_pan());
   if (_id == noone)
     return noone;
 
@@ -26,8 +26,29 @@ function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
 /// @param {String} _sound Name of the sound
 /// @return {Struct} One of global.sound_players
 function sound_get_player(_sound) {
-  var _is_spc = variable_struct_exists(global.spc_sounds, _sound);
-  return global.sound_players[_is_spc ? SOUND_PLAYER.SPC : SOUND_PLAYER.ASSET];
+  var _player = SOUND_PLAYER.ASSET;
+  if (variable_struct_exists(global.spc_sounds, _sound))
+    _player = SOUND_PLAYER.SPC;
+  else if (variable_struct_exists(global.spc_songs, _sound))
+    _player = SOUND_PLAYER.SPC_SONG;
+  return global.sound_players[_player];
+}
+
+/// @function sound_get_pan()
+/// @desc Returns how far a sound of the calling instance is to the left or right. Like in A Link to the Past,
+/// that depends on which part of the screen the instance is in. Menus have no place in the room, so while
+/// the game is paused or without Link, everything is in the center.
+/// @self Id.Instance
+/// @return {Real} From -1 (left) to 1 (right)
+function sound_get_pan() {
+  // global.paused does not exist before the first game starts, so check for Link first
+  if (!instance_exists(obj_link) || !instance_exists(obj_camera) || global.paused)
+    return 0;
+
+  var _screen_x = x - obj_camera.X;
+  if (_screen_x < SOUND_CENTER_X1)
+    return -SOUND_PAN;
+  return _screen_x >= SOUND_CENTER_X2 ? SOUND_PAN : 0;
 }
 
 /// @function sound_restart(_sound)

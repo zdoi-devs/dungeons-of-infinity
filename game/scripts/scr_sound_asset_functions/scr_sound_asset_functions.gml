@@ -1,11 +1,12 @@
-/// @function sound_asset_play(_sound, _loop, _gain, _priority)
+/// @function sound_asset_play(_sound, _loop, _gain, _priority, _pan)
 /// @desc Plays a sound asset. Only the sound system should call this; use sound_play() instead.
 /// @param {String} _sound Name of the sound, which is also the name of its asset
 /// @param {Bool} _loop True to loop it
 /// @param {Real} _gain Volume from 0 to 1
 /// @param {Real} _priority Priority of the sound
+/// @param {Real} _pan Not used: sound assets are played as they are
 /// @return {Id.Sound} The playing sound, or noone
-function sound_asset_play(_sound, _loop, _gain, _priority) {
+function sound_asset_play(_sound, _loop, _gain, _priority, _pan) {
   var _asset = asset_get_index(_sound);
   if (!audio_exists(_asset)) {
     show_debug_message("Sound without an asset: " + _sound);

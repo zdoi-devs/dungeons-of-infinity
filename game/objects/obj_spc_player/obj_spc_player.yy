@@ -11,7 +11,7 @@
   "overriddenProperties":[],
   "parent":{
     "name":"SPC Player",
-    "path":"folders/SPC Player.yy",
+    "path":"folders/Extensions/SPC Player.yy",
   },
   "parentObjectId":null,
   "persistent":true,

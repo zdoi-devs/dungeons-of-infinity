@@ -6,7 +6,7 @@
   "name":"SPC_Functions",
   "parent":{
     "name":"SPC Player",
-    "path":"folders/SPC Player.yy",
+    "path":"folders/Extensions/SPC Player.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

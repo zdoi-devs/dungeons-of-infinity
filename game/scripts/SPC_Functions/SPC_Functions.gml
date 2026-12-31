@@ -531,7 +531,7 @@ function spc_get_gain()
     return global.__spc.gain;
 }
 
-/// @desc Changes the gain that was given to spc_play(), while the song plays. Sound effects keep their loudness, except for their echo, which is part of the song's. For fades, call it every step.
+/// @desc Changes the gain that was given to spc_play(), while the song plays. Sound effects and their echo keep their loudness, until the song is nearly silent. For fades, call it every step.
 /// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude. The next spc_play() sets it anew
 function spc_set_song_gain(_gain)
 {

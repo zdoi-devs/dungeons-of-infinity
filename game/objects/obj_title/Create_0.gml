@@ -22,8 +22,7 @@ var _show_bg_frame = _main_music_frame + 40;
 var _sword_frame = _show_bg_frame + 68;
 
 alarm[0] = _start_frame; // Intro music
-alarm[1] = _intro_music_frame; // Intro music
-alarm[2] = _main_music_frame; // Main music
+alarm[1] = _intro_music_frame; // Music
 alarm[3] = _show_bg_frame; // sword
 alarm[4] = _sword_frame; // sword
 

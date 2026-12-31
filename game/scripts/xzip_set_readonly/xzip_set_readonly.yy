@@ -6,7 +6,7 @@
   "name":"xzip_set_readonly",
   "parent":{
     "name":"Properties",
-    "path":"folders/XGASOFT/Xzip/Scripts/Properties.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Scripts/Properties.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

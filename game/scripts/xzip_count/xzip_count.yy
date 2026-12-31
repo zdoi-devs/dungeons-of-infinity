@@ -6,7 +6,7 @@
   "name":"xzip_count",
   "parent":{
     "name":"Contents",
-    "path":"folders/XGASOFT/Xzip/Scripts/Contents.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Scripts/Contents.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

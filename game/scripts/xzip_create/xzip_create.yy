@@ -6,7 +6,7 @@
   "name":"xzip_create",
   "parent":{
     "name":"Scripts",
-    "path":"folders/XGASOFT/Xzip/Scripts.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Scripts.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

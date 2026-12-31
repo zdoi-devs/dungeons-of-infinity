@@ -1,7 +1,9 @@
 /// @function sound_spc_load()
-/// @desc Loads the table of the sounds that are played from SPC files, and those files. Sounds whose files
-/// are missing are left out. If those have a sound asset, it is played instead.
+/// @desc Loads the table of the sounds and songs that are played from SPC files, and those files. Those whose
+/// files are missing are left out. If they have a sound asset, it is played instead.
 function sound_spc_load() {
+  sound_spc_song_start_updates();
+
   if (variable_struct_names_count(global.spc_sounds) > 0)
     exit; // They stay loaded when the game restarts
 
@@ -23,10 +25,29 @@ function sound_spc_load() {
       global.spc_sounds[$ _names[i]] = {
         length: _entry.Length,
         endless: _entry[$ "Endless"] ?? false,
+        centered: _entry[$ "Centered"] ?? false,
         parts: _parts
       };
     }
   }
+
+  sound_spc_load_songs(_table.Songs, _files);
+}
+
+/// @function sound_spc_load_file(_file, _files)
+/// @desc Loads an SPC file, unless it is loaded already.
+/// @param {String} _file Name of the file, as it is in the table
+/// @param {Struct} _files Buffers of the loaded files by name. A new one is added
+/// @return {Id.Buffer} The file, or -1 if it is missing
+function sound_spc_load_file(_file, _files) {
+  if (!variable_struct_exists(_files, _file)) {
+    if (!file_exists(GAME_DIR_SPC + _file)) {
+      show_debug_message("Missing SPC file: " + _file);
+      return -1;
+    }
+    _files[$ _file] = buffer_load(GAME_DIR_SPC + _file);
+  }
+  return _files[$ _file];
 }
 
 /// @function sound_spc_load_parts(_entries, _files)
@@ -38,16 +59,12 @@ function sound_spc_load_parts(_entries, _files) {
   var _parts = [];
   for (var i = 0; i < array_length(_entries); i++) {
     var _entry = _entries[i];
-    if (!variable_struct_exists(_files, _entry.File)) {
-      if (!file_exists(GAME_DIR_SPC + _entry.File)) {
-        show_debug_message("Missing SPC file: " + _entry.File);
-        continue;
-      }
-      _files[$ _entry.File] = buffer_load(GAME_DIR_SPC + _entry.File);
-    }
+    var _data = sound_spc_load_file(_entry.File, _files);
+    if (_data == -1)
+      continue;
 
     array_push(_parts, {
-      data: _files[$ _entry.File],
+      data: _data,
       gain: _entry.Gain,
       pitch: _entry[$ "Pitch"] ?? 1,
       speed: _entry[$ "Speed"] ?? 1,
@@ -58,16 +75,20 @@ function sound_spc_load_parts(_entries, _files) {
   return _parts;
 }
 
-/// @function sound_spc_play(_sound, _loop, _gain, _priority)
+/// @function sound_spc_play(_sound, _loop, _gain, _priority, _pan)
 /// @desc Plays a sound from SPC files. Only the sound system should call this; use sound_play() instead.
 /// @param {String} _sound Name of the sound in the table
 /// @param {Bool} _loop True to loop it
 /// @param {Real} _gain Volume from 0 to 1
 /// @param {Real} _priority Not used: if too many play at once, the oldest one ends
+/// @param {Real} _pan From -1 (left) to 1 (right). Sounds that are centered in the table ignore it
 /// @return {Struct} The playing sound, or noone
-function sound_spc_play(_sound, _loop, _gain, _priority) {
+function sound_spc_play(_sound, _loop, _gain, _priority, _pan) {
   var _entry = global.spc_sounds[$ _sound];
   var _repeat_after = (_loop && !_entry.endless) ? _entry.length : 0;
+
+  if (_entry.centered)
+    _pan = 0;
 
   var _playing = {
     effects: [],
@@ -84,7 +105,7 @@ function sound_spc_play(_sound, _loop, _gain, _priority) {
       _length = _part.length > 0 ? _part.length : _entry.length;
 
     var _id = spc_sfx_play(
-      _part.data, SPC_SFX_FREE_CHANNEL, sound_spc_part_gain(_part.gain, _gain), _part.pitch, 0, _part.speed,
+      _part.data, SPC_SFX_FREE_CHANNEL, sound_spc_part_gain(_part.gain, _gain), _part.pitch, _pan, _part.speed,
       _part.delay, _length, _repeat_after, true
     );
     if (_id != 0)
@@ -183,7 +204,7 @@ function sound_spc_get_length(_sound) {
 
 /// @function sound_spc_set_volumes(_music, _sfx)
 /// @desc Applies the volume settings to the sounds that are playing. Later ones read them when they start.
-/// @param {Real} _music Not used: there are only sound effects in the table
+/// @param {Real} _music Not used: songs have a player of their own
 /// @param {Real} _sfx Not used: sound_spc_part_gain() reads the same setting
 function sound_spc_set_volumes(_music, _sfx) {
   for (var i = 0; i < array_length(global.sounds_started); i++) {

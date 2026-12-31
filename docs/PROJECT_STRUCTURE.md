@@ -143,7 +143,7 @@ sound_set_gain(rain, 0, 1000);
 sound_stop(rain);                       // Or sound_stop(SND_RAIN) for all that play it
 ```
 
-`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3), and `scr_sound_spc_functions` the one for SPC files (Super Nintendo music files). `sound_play()` uses the SPC player for every sound in `datafiles/data/sounds.json`, and the asset player for the others. A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
+`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3), `scr_sound_spc_functions` the one for sound effects from SPC files (Super Nintendo music files), and `scr_sound_spc_song_functions` the one for songs from them. `sound_play()` uses the SPC players for every sound in `datafiles/data/sounds.json`, and the asset player for the others. A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
 
 To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. For an SPC file, add it to `datafiles/spc/` (lowercase and without spaces, as GameMaker renames it that way on some systems) and to the Included Files in GameMaker, and describe the sound in `sounds.json` instead of importing one:
 
@@ -161,6 +161,17 @@ To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Fo
 - `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to all sounds.
 - `Pitch` and `Speed`: 1 if left out. 0.5 is an octave lower, or half as fast.
 - `Length` of a part: seconds after which only this part ends, counted from the start of the sound.
+- `Centered`: `true` to always play it in the center. Other sounds come from the left, center or right, depending on where on the screen the instance is that plays them.
+
+Songs have entries of their own under `Songs`. Only one SPC song can play at a time, and a new one replaces it:
+
+- `Gain`: as above.
+- `Start`: seconds of the SPC file to skip.
+- `Length`: seconds until the song is over if it is not looped. SPC files contain their intro and loop by themselves, so a song needs only one entry.
+- `FadeOut`: how many seconds before that it starts to fade.
+- `Background`: an SPC sound effect that repeats while the song plays. `Channel` is one that the song does not use.
+
+Sound effects use the echo of the song that is playing, as on the Super Nintendo.
 
 Songs that change with the level are started with `music_play()`.
 

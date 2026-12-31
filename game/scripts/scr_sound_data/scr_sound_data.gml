@@ -153,50 +153,40 @@
 #macro SND_ZERBERK_ROBOT_PHRASE_SHOOT_INTRUDER    "snd_zerberk_robot_phrase_shoot_intruder"
 
 // Music
+#macro MUS_BOSS                                   "mus_boss"
 #macro MUS_BOSS_DEFEATED                          "mus_boss_defeated"
+#macro MUS_BOSS_FINAL                             "mus_boss_final"
 #macro MUS_BOSS_FINAL_HALLWAY                     "mus_boss_final_hallway"
-#macro MUS_BOSS_FINAL_INTRO                       "mus_boss_final_intro"
-#macro MUS_BOSS_FINAL_MAIN                        "mus_boss_final_main"
-#macro MUS_BOSS_INTRO                             "mus_boss_intro"
-#macro MUS_BOSS_MAIN                              "mus_boss_main"
-#macro MUS_CASTLE_INTRO                           "mus_castle_intro"
-#macro MUS_CASTLE_MAIN                            "mus_castle_main"
-#macro MUS_CAVE_INTRO                             "mus_cave_intro"
-#macro MUS_CAVE_MAIN                              "mus_cave_main"
+#macro MUS_CASTLE                                 "mus_castle"
+#macro MUS_CAVE                                   "mus_cave"
 #macro MUS_CLAW_MACHINE                           "mus_claw_machine"
 #macro MUS_CRYSTALS                               "mus_crystals"
-#macro MUS_DUNGEON1_INTRO                         "mus_dungeon1_intro"
-#macro MUS_DUNGEON1_MAIN                          "mus_dungeon1_main"
-#macro MUS_DUNGEON2_INTRO                         "mus_dungeon2_intro"
-#macro MUS_DUNGEON2_MAIN                          "mus_dungeon2_main"
-#macro MUS_DUNGEON3_INTRO                         "mus_dungeon3_intro"
-#macro MUS_DUNGEON3_MAIN                          "mus_dungeon3_main"
+#macro MUS_DUNGEON1                               "mus_dungeon1"
+#macro MUS_DUNGEON2                               "mus_dungeon2"
+#macro MUS_DUNGEON3                               "mus_dungeon3"
 #macro MUS_ENDING                                 "mus_ending"
-#macro MUS_FAIRY_INTRO                            "mus_fairy_intro"
+#macro MUS_FAIRY                                  "mus_fairy"
 #macro MUS_FAIRY_MAIN                             "mus_fairy_main"
 #macro MUS_GEM_POND                               "mus_gem_pond"
 #macro MUS_MINES                                  "mus_mines"
 #macro MUS_STAR                                   "mus_star"
-#macro MUS_START_INTRO                            "mus_start_intro"
-#macro MUS_START_MAIN                             "mus_start_main"
-#macro MUS_TITLE_INTRO                            "mus_title_intro"
+#macro MUS_START                                  "mus_start"
+#macro MUS_TITLE                                  "mus_title"
 #macro MUS_TITLE_MAIN                             "mus_title_main"
-#macro MUS_TMNT_INTRO                             "mus_tmnt_intro"
-#macro MUS_TMNT_MAIN                              "mus_tmnt_main"
+#macro MUS_TMNT                                   "mus_tmnt"
+#macro MUS_VILLAGE                                "mus_village"
 #macro MUS_VILLAGE_ARCADE                         "mus_village_arcade"
-#macro MUS_VILLAGE_INTRO                          "mus_village_intro"
 #macro MUS_VILLAGE_LETTER                         "mus_village_letter"
-#macro MUS_VILLAGE_MAIN                           "mus_village_main"
 #macro MUS_VILLAGE_PUB                            "mus_village_pub"
 #macro MUS_VILLAGE_STORE                          "mus_village_store"
-#macro MUS_WISH_ROOM_INTRO                        "mus_wish_room_intro"
-#macro MUS_WISH_ROOM_MAIN                         "mus_wish_room_main"
+#macro MUS_WISH_ROOM                              "mus_wish_room"
 #macro MUS_ZELDA_THEME                            "mus_zelda_theme"
 
 // Ways to play a sound. To add one, add a member here and its functions to global.sound_players.
 enum SOUND_PLAYER {
   ASSET, // Sound assets: WAV, OGG and MP3
-  SPC // Super Nintendo music files, listed in GAME_FILE_SOUNDS
+  SPC, // Sound effects from Super Nintendo music files, listed in GAME_FILE_SOUNDS
+  SPC_SONG // Songs from such files, listed there too. Only one can play at a time
 }
 
 // What each player can do. All but play, stop_all, get_length and set_volumes take the ID that play returned.
@@ -226,12 +216,36 @@ global.sound_players[SOUND_PLAYER.SPC] = {
   set_volumes: sound_spc_set_volumes
 };
 
+global.sound_players[SOUND_PLAYER.SPC_SONG] = {
+  play: sound_spc_song_play,
+  stop: sound_spc_song_stop,
+  stop_all: sound_spc_song_stop_all,
+  is_playing: sound_spc_song_is_playing,
+  pause: sound_spc_song_pause,
+  resume: sound_spc_song_resume,
+  set_gain: sound_spc_song_set_gain,
+  get_gain: sound_spc_get_gain,
+  get_length: sound_spc_song_get_length,
+  set_volumes: sound_spc_song_set_volumes
+};
+
+// Between these positions on the screen, sounds come from the center. Left and right of them, they are moved
+// by SOUND_PAN. All are the values of A Link to the Past
+#macro SOUND_CENTER_X1 80
+#macro SOUND_CENTER_X2 160
+#macro SOUND_PAN 0.865
+
 // How much sound the SPC player prepares in advance, in buffers of 16 ms
 #macro SOUND_SPC_BUFFERS 4
 
-// Sounds that are played from SPC files, by name, and the gain they all have in common. See sound_spc_load()
+// Sounds and songs that are played from SPC files, by name, and the gain they all have in common. See sound_spc_load()
 global.spc_sounds = {};
+global.spc_songs = {};
 global.spc_sound_gain = 1;
+
+// The song that is playing, as sound_spc_song_play() returned it, and the time source that updates it
+global.spc_song = noone;
+global.spc_song_time_source = undefined;
 
 // Sounds that were started, as sound_play() returned them. Some may be over by now.
 global.sounds_started = [];
