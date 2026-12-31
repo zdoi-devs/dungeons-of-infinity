@@ -23,6 +23,7 @@ Sprites/             Same layout as Objects, plus Collision Masks and Tile Sets
 Sounds/              Music and Sound Effects
 Rooms/  Fonts/  Paths/  Sequences/  Shaders/  Tile Sets/  Notes/
 Input/  XGASOFT/     Third-party libraries. See below.
+SPC Player/          Plays SNES music and sound effects. See below.
 ```
 
 `Data`, `Global` and `Instance` are divided into the same areas: Audio, Bosses, Data Structures, Dungeon, Enemies, Items, Level, Math, Minigames, NPCs, Player, Rendering, Session, System and UI. An area is left out where it would be empty.
@@ -48,6 +49,7 @@ Enemies are grouped by how they behave, with the same folders for objects and sp
 | Library | Where | What it does |
 |---------|-------|--------------|
 | Input | `Input/` in `game/` | Keyboard, mouse and gamepad controls |
+| SPC Player | `SPC Player/` in `game/` | Emulates the sound chip of the SNES to play `.spc` files. It comes from [GMEXT-SPC](https://github.com/mysterypaintwo/GMEXT-SPC), so change it there and copy it over |
 | GML+ and Xzip | `XGASOFT/` in `game/` | Extra functions, and compressed archives |
 | SNAP | `Third Party/` in `editors/room-template-parser/` | Copies of structs |
 | Retro Palette Swapper | `Third Party/` in `editors/dungeon-editor/` | Palette swaps |
@@ -129,6 +131,21 @@ Change the vertical position with `obj_set_y()`, so that all three stay correct.
 ### Dialogue
 
 A conversation is a small program stored in a grid named `db_script`. Each row is one step, such as `DB_SCRIPT_CODE.DIALOGUE`, `IF_GOTO` or `END`. `obj_dialogue_box` runs it. For a single message, use `msg_box()`.
+
+### Sound
+
+All sound goes through the functions in `scr_sound_functions`. Do not call `audio_play_sound()` and the like directly:
+
+```gml
+sound_play(SND_SECRET);
+rain = sound_play(SND_RAIN, true, 0.3); // Looped, at 30% volume
+sound_set_gain(rain, 0, 1000);
+sound_stop(rain);                       // Or sound_stop(SND_RAIN) for all that play it
+```
+
+`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3). A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
+
+To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Songs that change with the level are started with `music_play()`.
 
 ### Text
 

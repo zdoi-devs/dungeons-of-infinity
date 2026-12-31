@@ -43,7 +43,7 @@ if (shoot_ready && obj_link.state == LINK_STATE.SWORD && !stop_watch && state !=
   _inst.vx = lengthdir_x(2, _angle);
   _inst.vy = lengthdir_y(2, _angle);
   if (obj_camera.in_view(_shot_x, _shot_y))
-    audio_play_sound_stopall(snd_medusa);
+    sound_restart(SND_MEDUSA);
 
   shoot_ready = false;
 }

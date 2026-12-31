@@ -51,7 +51,7 @@ if (move_camera2 && !instance_exists(obj_dialogue_box)) {
 if (spawn_items) {
   item_inst1 = item_spawn(probs_random_item_class(ITEM_FROM.WISH_POND), x - 40, y + 140, ITEM_FROM.WISH_POND, ITEM_SPAWN_TYPE.APPEAR, LOWER);
   item_inst2 = item_spawn(probs_random_item_class(ITEM_FROM.WISH_POND), x + 40, y + 140, ITEM_FROM.WISH_POND, ITEM_SPAWN_TYPE.APPEAR, LOWER);
-  audio_play_sound(snd_warp, 1, false);
+  sound_play(SND_WARP);
 
   alarm[3] = 180;
 

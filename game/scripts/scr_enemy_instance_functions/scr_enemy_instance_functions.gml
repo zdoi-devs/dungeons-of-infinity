@@ -87,7 +87,7 @@ function enemy_check_hit() {
     case ENEMY_HIT_EFFECT.STONE:
       enemy_update_state(ENEMY_STATE.STONE);
       instance_create_layer(obj_center_x(), obj_center_y(), "ObjsHigher_" + get_floor_level_string(floor_level), obj_poof);
-      audio_play_sound(snd_cane_magic, 1, false);
+      sound_play(SND_CANE_MAGIC);
       break;
 
     case ENEMY_HIT_EFFECT.TRANSFORM:
@@ -163,7 +163,7 @@ function enemy_hit_knock_back(_stun, _damage) {
         break;
     }
 
-    audio_play_sound_stopall(snd_pot_shatter);
+    sound_restart(SND_POT_SHATTER);
 
     enemy_destroy();
     if (item_holding != -1)
@@ -189,8 +189,8 @@ function enemy_hit_knock_back(_stun, _damage) {
 
   hit_stun = _stun;
 
-  if (hit_play_sound && !audio_is_playing(hit_sound))
-    audio_play_sound(hit_sound, 1, false);
+  if (hit_play_sound && !sound_is_playing(hit_sound))
+    sound_play(hit_sound);
 
   enemy_update_state(ENEMY_STATE.KNOCK_BACK);
 }
@@ -491,8 +491,8 @@ function enemy_update_state(_new_state, _variable = 0) {
       enemy_transform_update();
       _poof_inst = instance_create_layer(obj_center_x(), obj_center_y(), effect_layer(floor_level), instance_exists(obj_poof) ? obj_poof_no_sound : obj_poof);
       _poof_inst.depth = depth - 5;
-      audio_play_sound_stopall(snd_cane_magic);
-      audio_play_sound_stopall(snd_chicken_hit);
+      sound_restart(SND_CANE_MAGIC);
+      sound_restart(SND_CHICKEN_HIT);
       break;
 
     case ENEMY_STATE.ON_FIRE:
@@ -505,7 +505,7 @@ function enemy_update_state(_new_state, _variable = 0) {
       on_fire_inst = instance_create_layer(x, y - 2, effect_layer(floor_level), obj_fire_effect, { floor_level: floor_level });
       on_fire_inst.sprite_index = spr_fire_effect_long;
       on_fire_inst.depth = depth - 5;
-      audio_play_sound_stopall(snd_enemy_kill);
+      sound_restart(SND_ENEMY_KILL);
       break;
 
     case ENEMY_STATE.TRANSFORMED:
@@ -1089,7 +1089,7 @@ function enemy_state_run() {
       travel_speed = run_speed;
       soldier_advanced_update_running_dir();
       if (play_run_sound)
-        audio_play_sound_stopall(snd_enemy_chase);
+        sound_restart(SND_ENEMY_CHASE);
       play_run_sound = false;
       alarm[2] = -1;
       alarm[3] = -1;
@@ -1168,8 +1168,8 @@ function enemy_state_jump() {
       wall_collide_bounce_new_v_factor = 0.25;
       mask_index = spr_enemy_chicken; // MI was empty while Link was holding, so have to reset it;
       obj_set_image_speed(1);
-      audio_play_sound(snd_chicken, 1, false);
-      audio_play_sound(snd_chicken_fly, 1, false);
+      sound_play(SND_CHICKEN);
+      sound_play(SND_CHICKEN_FLY);
       break;
 
     case obj_enemy_kyameron_emitter:
@@ -1462,7 +1462,7 @@ function enemy_state_transformed(_variable) {
 
   var _poof_inst = instance_create_layer(obj_center_x(), obj_center_y(), effect_layer(_floor_level), obj_poof);
   _poof_inst.depth = depth - 5;
-  audio_play_sound_stopall(snd_cane_magic);
+  sound_restart(SND_CANE_MAGIC);
 }
 
 /// @function enemy_update_v(_speed)
@@ -1746,7 +1746,7 @@ function enemy_step_knock_back() {
 
   // Play kill sound a few frames in
   if (knock_back_time == knock_back_time_len - 5 && energy <= ENEMY_ENERGY_CONSIDERED_DEAD && !knock_back_ignore_destroy) {
-    audio_play_sound_stopall(destroy_sound);
+    sound_restart(destroy_sound);
   }
 
   if (knock_back_time == 10) {

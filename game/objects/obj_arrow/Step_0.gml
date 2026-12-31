@@ -19,7 +19,7 @@ if (wall_collided) {
   vy = 0;
   image_index = 2;
   obj_set_image_speed(1);
-  audio_play_sound_stopall(snd_arrow_hit);
+  sound_restart(SND_ARROW_HIT);
 
   wall_collided = false;
 }

@@ -5,6 +5,6 @@ zora_splash();
 sprite_index = spr_zora;
 emerged = true;
 obj_camera.alarm[0] = 1;
-audio_stop_sound(snd_quake);
+sound_stop(SND_QUAKE);
 
 alarm[3] = 80;

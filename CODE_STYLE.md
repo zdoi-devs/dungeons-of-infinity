@@ -12,7 +12,7 @@ All code in `game/` and `editors/` follows this guide. New code must look like t
 - [Folders](#folders)
 - [Editor settings](#editor-settings)
 
-Third-party code follows only the [formatting](#formatting) rules. That covers the `Input` and `XGASOFT` folders in `game/`, the `Third Party` folders in `editors/`, and assets that start with `__` or `input_`. It keeps its own names, comments and license notes. See [third-party libraries](docs/PROJECT_STRUCTURE.md#third-party-libraries) before you change it.
+Third-party code follows only the [formatting](#formatting) rules. That covers the `Input` and `XGASOFT` folders in `game/`, the `Third Party` folders in `editors/`, and assets that start with `__` or `input_`. `SPC Player` in `game/` is an unchanged copy of another project and keeps that one's formatting too. All of it keeps its own names, comments and license notes. See [third-party libraries](docs/PROJECT_STRUCTURE.md#third-party-libraries) before you change it.
 
 ## Example
 

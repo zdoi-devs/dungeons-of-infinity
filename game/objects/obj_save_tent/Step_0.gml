@@ -9,7 +9,7 @@ if (db_started) {
           _fire_inst.sprite_index = spr_fire_effect_continuous;
           _fire_inst.animation_end_destroy = false;
           _fire_inst.can_pause = false;
-          audio_play_sound(snd_lamp, 1, false);
+          sound_play(SND_LAMP);
           fire_lit = true;
         }
       }

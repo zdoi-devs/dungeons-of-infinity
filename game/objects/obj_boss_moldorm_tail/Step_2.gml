@@ -30,8 +30,8 @@ if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STA
       if (obj_boss_moldorm.energy <= ENEMY_ENERGY_CONSIDERED_DEAD) {
         obj_boss_moldorm.energy = 0;
         obj_boss_moldorm.state = ENEMY_STATE.KILLED;
-        audio_play_sound(snd_boss_destroy, 1, false);
-        audio_stop_sound(snd_moldorm_skitter);
+        sound_play(SND_BOSS_DESTROY);
+        sound_stop(SND_MOLDORM_SKITTER);
         with (obj_cape) {
           instance_destroy(id);
         }
@@ -39,7 +39,7 @@ if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STA
         obj_boss_moldorm.alarm[5] = 120;
       } else {
         obj_boss_moldorm.state = ENEMY_STATE.HIT;
-        audio_play_sound(snd_boss_hit, 1, false);
+        sound_play(SND_BOSS_HIT);
         obj_boss_moldorm.alarm[2] = 30;
       }
     }

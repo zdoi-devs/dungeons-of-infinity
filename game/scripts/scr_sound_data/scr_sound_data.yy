@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_sound_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_sound_data",
+  "parent":{
+    "name":"Audio",
+    "path":"folders/Scripts/Data/Audio.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

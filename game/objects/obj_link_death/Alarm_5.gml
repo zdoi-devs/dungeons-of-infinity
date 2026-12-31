@@ -2,4 +2,4 @@
 
 pendant_ani = true;
 alarm[10] = 1;
-audio_play_sound(snd_revival_pendant, 1, false);
+sound_play(SND_REVIVAL_PENDANT);

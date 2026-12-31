@@ -5,14 +5,14 @@
 function arcade_slot_key_check_start() {
   if (input_check_pressed("item")) {
     bet = (bet + 1) mod 5;
-    audio_play_sound(snd_poker_blip, 1, false);
+    sound_play(SND_POKER_BLIP);
   }
 
   if (input_check_pressed("sword")) {
     if (global.inventory.ItemData[ITEM_CLASS.RUPEE].Amount >= bet + 1) {
       state = ARCADE_STATE.GAME_START_INIT;
     } else {
-      audio_play_sound_stopall(snd_error);
+      sound_restart(SND_ERROR);
     }
   }
 }
@@ -51,20 +51,20 @@ function claw_machine_move() {
     claw_dir_x = 1;
   } else {
     claw_dir_x = 0;
-    audio_stop_sound(snd_claw_machine_motor);
+    sound_stop(SND_CLAW_MACHINE_MOTOR);
   }
 
   claw_x += (claw_speed_x * claw_dir_x);
 
-  if (claw_dir_x != 0 && !audio_is_playing(snd_claw_machine_motor)) {
-    audio_play_sound(snd_claw_machine_motor, 1, true);
+  if (claw_dir_x != 0 && !sound_is_playing(SND_CLAW_MACHINE_MOTOR)) {
+    sound_play(SND_CLAW_MACHINE_MOTOR, true);
   }
 
   if (claw_x > 6 && input_check_pressed("sword")) {
     state = CLAW_MACHINE_STATE.DROP;
     claw_img = 1;
-    audio_stop_sound(snd_claw_machine_motor);
-    audio_play_sound(snd_claw_machine_drop, 1, false);
+    sound_stop(SND_CLAW_MACHINE_MOTOR);
+    sound_play(SND_CLAW_MACHINE_DROP);
   }
 }
 
@@ -72,7 +72,7 @@ function claw_machine_move() {
 /// @desc Gives the caught prize to Link and closes the claw machine.
 /// @self Id.Instance
 function claw_machine_give_prize() {
-  audio_stop_sound(mus_claw_machine);
+  sound_stop(MUS_CLAW_MACHINE);
   music_fade(1, 12);
 
   if (win) {

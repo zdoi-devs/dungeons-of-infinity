@@ -87,7 +87,7 @@ fan = INVENTORY_FAN_STATUS.NONE;
 fan_x_offset = INVENTORY_SLOT_W + 12;
 fan_position = 0; // 0 is closed, 1 is fully fanned out
 
-audio_play_sound(snd_pickup, 1, false);
+sound_play(SND_PICKUP);
 
 #region Info dialogue
 

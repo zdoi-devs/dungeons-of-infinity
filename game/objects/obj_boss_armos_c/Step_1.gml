@@ -36,7 +36,7 @@ switch (state) {
 
       obj_camera.alarm[0] = 4; // Shake timer
       obj_camera.shake_amount = 0.8;
-      audio_play_sound(snd_door_close, 1, false);
+      sound_play(SND_DOOR_CLOSE);
 
       if (armos_left == 1) {
         state = ENEMY_STATE.SHOOTING;
@@ -101,8 +101,8 @@ switch (state) {
       alarm[6] = -1;
       last_armos_jump = false;
       last_armos_stomp = false;
-      if (audio_is_playing(snd_fall))
-        audio_stop_sound(snd_fall);
+      if (sound_is_playing(SND_FALL))
+        sound_stop(SND_FALL);
     }
 
     z += vz;
@@ -127,7 +127,7 @@ switch (state) {
         vz = 0;
         obj_camera.alarm[0] = 6; // Shake timer
         obj_camera.shake_amount = 1.2;
-        audio_play_sound(snd_door_close, 1, false);
+        sound_play(SND_DOOR_CLOSE);
         alarm[6] = 15;
         last_armos_stomp = false;
         last_armos_inst.hit_allowed = true;

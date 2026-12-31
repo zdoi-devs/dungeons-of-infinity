@@ -26,7 +26,7 @@ function music_play(_song_index, _delay = 1) {
 /// @function music_stop()
 /// @desc Stops the current song.
 function music_stop() {
-  audio_stop_sound(obj_music.song_playing_inst);
+  sound_stop(obj_music.song_playing_inst);
   obj_music.song_playing_inst = noone;
   obj_music.fade = false;
   obj_music.state = MUSIC_STATE.STOPPED;
@@ -55,7 +55,7 @@ function music_fade(_fade_to_gain = 0, _frames = SONG_FADE_LEN_CAMERA_TRANSITION
 /// @param {Real} [_time] Time to reach it, in milliseconds
 function _music_set_gain(_new_gain, _time = 0) {
   obj_music.song_playing_gain = clamp(_new_gain, 0, 1);
-  audio_sound_gain(obj_music.song_playing_inst, obj_music.song_playing_gain, _time);
+  sound_set_gain(obj_music.song_playing_inst, obj_music.song_playing_gain, _time);
 }
 
 /// @function music_mute(_status)

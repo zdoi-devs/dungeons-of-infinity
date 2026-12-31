@@ -19,4 +19,4 @@ last_image_speed = 1;
 
 explosion_light_inst = instance_create_layer(x, y, layer, obj_explosion_light, { floor_level: floor_level });
 
-audio_play_sound(snd_bomb_blow, 1, false);
+sound_play(SND_BOMB_BLOW);

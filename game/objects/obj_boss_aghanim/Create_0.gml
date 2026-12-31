@@ -118,7 +118,7 @@ final_explosions_init = false;
 final_explosions = 16;
 boss_destroyed = false;
 
-hit_sound = snd_boss_hit;
+hit_sound = SND_BOSS_HIT;
 
 intro = true;
 

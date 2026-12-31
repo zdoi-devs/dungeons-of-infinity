@@ -8,6 +8,6 @@ if (note_frame >= note_frame_count || Index == -1) {
   play_note = false;
 } else {
   if (note_frame == 2)
-    audio_play_sound(Notes[Index], 1, false);
+    sound_play(Notes[Index]);
   alarm[0] = note_frame_delay;
 }

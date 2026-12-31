@@ -9,6 +9,6 @@ event_inherited();
 
 if (wall_collided || destroyed) {
   instance_create_layer(x, y, effect_layer(floor_level), obj_pot_explosion);
-  audio_play_sound_stopall(snd_pot_shatter);
+  sound_restart(SND_POT_SHATTER);
   instance_destroy(id);
 }

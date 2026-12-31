@@ -4,7 +4,7 @@ generate_curse();
 
 music_mute(true);
 
-audio_play_sound(snd_cursed, 1, false);
+sound_play(SND_CURSED);
 
 with (obj_link) {
   link_update_state(LINK_STATE.IDLE);

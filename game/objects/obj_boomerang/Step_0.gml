@@ -3,12 +3,12 @@
 // Feather disable GM2064
 if (global.paused) {
   if (!sound_paused && sound_inst != noone) {
-    audio_pause_sound(sound_inst);
+    sound_pause(sound_inst);
     sound_paused = true;
   }
 } else {
   if (sound_paused) {
-    audio_resume_sound(sound_inst);
+    sound_resume(sound_inst);
     sound_paused = false;
   }
 }
@@ -24,7 +24,7 @@ if (!thrown && obj_link.image_index >= 1) {
   x = obj_link.x;
   obj_set_y(obj_link.y - 6);
   obj_set_image_speed(1);
-  sound_inst = audio_play_sound(snd_boomerang, 1, true);
+  sound_inst = sound_play(SND_BOOMERANG, true);
   thrown = true;
 }
 

@@ -1,7 +1,153 @@
+/// @function sound_play(_sound, [_loop], [_gain], [_priority])
+/// @desc Plays a sound or a song. All sound of the game starts here, whatever format it has.
+/// @param {String} _sound Name of the sound, such as SND_TEXT. Nothing plays if it is noone
+/// @param {Bool} [_loop] True to loop it
+/// @param {Real} [_gain] Volume from 0 to 1
+/// @param {Real} [_priority] Priority of the sound. The least important ones end if too many play at once
+/// @return {Struct} The playing sound for the other sound functions, or noone
+function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
+  if (!is_string(_sound))
+    return noone;
+
+  sound_forget_finished();
+
+  var _player = SOUND_PLAYER.ASSET;
+  var _id = global.sound_players[_player].play(_sound, _loop, _gain, _priority);
+  if (_id == noone)
+    return noone;
+
+  var _started = { sound: _sound, player: global.sound_players[_player], id: _id };
+  array_push(global.sounds_started, _started);
+  return _started;
+}
+
+/// @function sound_restart(_sound)
+/// @desc Plays a sound and ends it first if it is already playing, so it never overlaps itself.
+/// @param {String} _sound Name of the sound
+function sound_restart(_sound) {
+  sound_stop(_sound);
+  sound_play(_sound);
+}
+
+/// @function sound_find(_sound)
+/// @desc Returns the playing sounds that a parameter of the other sound functions stands for.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+/// @return {Array<Struct>} The sounds. Empty for noone
+function sound_find(_sound) {
+  if (is_struct(_sound))
+    return [_sound];
+
+  var _found = [];
+  if (is_string(_sound)) {
+    for (var i = 0; i < array_length(global.sounds_started); i++) {
+      if (global.sounds_started[i].sound == _sound)
+        array_push(_found, global.sounds_started[i]);
+    }
+  }
+  return _found;
+}
+
+/// @function sound_forget_finished()
+/// @desc Removes the sounds that are over from the list of started sounds.
+function sound_forget_finished() {
+  // From the end, so that deleting does not skip any
+  for (var i = array_length(global.sounds_started) - 1; i >= 0; i--) {
+    if (!sound_is_playing(global.sounds_started[i]))
+      array_delete(global.sounds_started, i, 1);
+  }
+}
+
+/// @function sound_is_playing(_sound)
+/// @desc Checks whether a sound is playing. Paused sounds count too.
+/// @param {String|Struct} _sound Name of a sound, or what sound_play() returned
+/// @return {Bool} False for noone
+function sound_is_playing(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++) {
+    if (_found[i].player.is_playing(_found[i].id))
+      return true;
+  }
+  return false;
+}
+
+/// @function sound_stop(_sound)
+/// @desc Stops a sound.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+function sound_stop(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.stop(_found[i].id);
+}
+
+/// @function sound_stop_all()
+/// @desc Stops all sound effects and music.
+function sound_stop_all() {
+  for (var i = 0; i < array_length(global.sound_players); i++)
+    global.sound_players[i].stop_all();
+  global.sounds_started = [];
+}
+
+/// @function sound_pause(_sound)
+/// @desc Pauses a sound.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+function sound_pause(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.pause(_found[i].id);
+}
+
+/// @function sound_resume(_sound)
+/// @desc Continues a paused sound.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+function sound_resume(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.resume(_found[i].id);
+}
+
+/// @function sound_set_gain(_sound, _gain, [_time])
+/// @desc Changes the volume of a playing sound. The next time it is played, it has its usual volume again.
+/// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
+/// @param {Real} _gain Volume from 0 to 1
+/// @param {Real} [_time] Time to reach it, in milliseconds
+function sound_set_gain(_sound, _gain, _time = 0) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++)
+    _found[i].player.set_gain(_found[i].id, _gain, _time);
+}
+
+/// @function sound_get_gain(_sound)
+/// @desc Returns the current volume of a playing sound, also while it is changing.
+/// @param {String|Struct} _sound Name of a sound, or what sound_play() returned
+/// @return {Real} Volume from 0 to 1. 0 if it is not playing
+function sound_get_gain(_sound) {
+  var _found = sound_find(_sound);
+  for (var i = 0; i < array_length(_found); i++) {
+    if (_found[i].player.is_playing(_found[i].id))
+      return _found[i].player.get_gain(_found[i].id);
+  }
+  return 0;
+}
+
+/// @function sound_get_length(_sound)
+/// @desc Returns how long a sound is.
+/// @param {String} _sound Name of the sound
+/// @return {Real} Length in seconds, or -1 if it is not known
+function sound_get_length(_sound) {
+  return global.sound_players[SOUND_PLAYER.ASSET].get_length(_sound);
+}
+
+/// @function sound_update_volumes()
+/// @desc Applies the volume settings of the music and sound effects. A volume of 0 is muted.
+function sound_update_volumes() {
+  for (var i = 0; i < array_length(global.sound_players); i++)
+    global.sound_players[i].set_volumes(global.music_vol, global.sfx_vol);
+}
+
 /// @function obj_pause_sound(_sound_id, _sound_pause_flag)
 /// @desc Pauses a looping sound with the game and resumes it afterwards. Store the result and pass it in
 /// again next frame.
-/// @param {Id.Sound} _sound_id Sound to work on
+/// @param {Struct} _sound_id Sound to work on, as sound_play() returned it
 /// @param {Bool} _sound_pause_flag True if the sound is paused
 /// @return {Bool} New value of the flag
 function obj_pause_sound(_sound_id, _sound_pause_flag) {
@@ -10,12 +156,12 @@ function obj_pause_sound(_sound_id, _sound_pause_flag) {
 
   if (global.paused) {
     if (!_sound_pause_flag) {
-      audio_pause_sound(_sound_id);
+      sound_pause(_sound_id);
       _sound_pause_flag = true;
     }
   } else {
     if (_sound_pause_flag) {
-      audio_resume_sound(_sound_id);
+      sound_resume(_sound_id);
       _sound_pause_flag = false;
     }
   }
@@ -23,21 +169,10 @@ function obj_pause_sound(_sound_id, _sound_pause_flag) {
   return _sound_pause_flag;
 }
 
-/// @function audio_play_sound_stopall(_sound_id, [_priority], [_loop])
-/// @desc Restarts a sound, so it never overlaps itself.
-/// @param {Id.Sound} _sound_id Sound to work on
-/// @param {Real} [_priority] Priority of the sound
-/// @param {Bool} [_loop] True to loop it
-function audio_play_sound_stopall(_sound_id, _priority = 1, _loop = false) {
-  if (audio_is_playing(_sound_id))
-    audio_stop_sound(_sound_id);
-  audio_play_sound(_sound_id, _priority, _loop);
-}
-
 /// @function poof_sound()
 /// @desc Plays the sound of something vanishing in a puff of smoke.
 function poof_sound() {
-  audio_play_sound_stopall(snd_arrow_hit);
-  audio_play_sound_stopall(snd_powder);
-  audio_play_sound_stopall(snd_cane);
+  sound_restart(SND_ARROW_HIT);
+  sound_restart(SND_POWDER);
+  sound_restart(SND_CANE);
 }

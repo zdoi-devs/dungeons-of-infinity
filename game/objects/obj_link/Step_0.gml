@@ -56,8 +56,8 @@ switch (state) {
 
     link_check_room_transition();
 
-    if (in_water && !audio_is_playing(snd_water_walk))
-      audio_play_sound(snd_water_walk, 1, false);
+    if (in_water && !sound_is_playing(SND_WATER_WALK))
+      sound_play(SND_WATER_WALK);
 
     break;
 
@@ -65,8 +65,8 @@ switch (state) {
     if (link_check_doors() == 1)
       exit; // Descending if returns 1, so exit;
     link_check_room_transition();
-    if (in_water && !audio_is_playing(snd_water_walk))
-      audio_play_sound(snd_water_walk, 1, false);
+    if (in_water && !sound_is_playing(SND_WATER_WALK))
+      sound_play(SND_WATER_WALK);
     break;
 
   case LINK_STATE.AUTO_MOVE:

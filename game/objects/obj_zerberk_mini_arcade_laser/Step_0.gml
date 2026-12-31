@@ -8,7 +8,7 @@ if (_alien_inst != noone) {
   instance_create_depth(_alien_inst.x, _alien_inst.y, depth - 5, obj_zerberk_mini_arcade_explosion);
   instance_destroy(_alien_inst);
   instance_destroy(id);
-  audio_play_sound(choose(snd_zerberk_mini_arcade_hit1, snd_zerberk_mini_arcade_hit2, snd_zerberk_mini_arcade_hit3), 1, false);
+  sound_play(choose(SND_ZERBERK_MINI_ARCADE_HIT1, SND_ZERBERK_MINI_ARCADE_HIT2, SND_ZERBERK_MINI_ARCADE_HIT3));
 }
 
 if (y < 0)

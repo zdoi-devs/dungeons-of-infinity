@@ -8,4 +8,4 @@ center_x = x;
 center_y = y;
 alarm[0] = 1;
 
-audio_play_sound(snd_quake, 1, false);
+sound_play(SND_QUAKE);

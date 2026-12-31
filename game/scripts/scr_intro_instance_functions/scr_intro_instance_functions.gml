@@ -8,6 +8,6 @@ function intro_show_link() {
   }
   obj_hud.show_level_name = true;
   music_play(global.music_level_song_index[DUNGEON_LEVEL.START], 10);
-  audio_sound_gain(global.rain_sound, 0.7, 200);
+  sound_set_gain(global.rain_sound, 0.7, 200);
   state = INTRO_STATE.FADE;
 }

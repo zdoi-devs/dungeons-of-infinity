@@ -3,5 +3,5 @@
 state = ENEMY_STATE.WAKE;
 with (obj_boss_armos)
   enemy_update_state(ENEMY_STATE.WAKE);
-sound = audio_play_sound(snd_push, 1, true);
+sound = sound_play(SND_PUSH, true);
 alarm[2] = 90;

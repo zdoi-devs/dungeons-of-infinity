@@ -7,7 +7,7 @@ if (global.alt_tab)
 
 if (allow_start || DEBUG || global.can_skip_title) {
   if (!instance_exists(obj_credits) && !keyboard_check(vk_alt) && input_check_pressed("menu_input")) {
-    audio_stop_all();
+    sound_stop_all();
     room_goto_next();
     exit;
   }

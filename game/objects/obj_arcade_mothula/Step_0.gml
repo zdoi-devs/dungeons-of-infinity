@@ -21,7 +21,7 @@ switch (state) {
     break;
 
   case ARCADE_STATE.GAME_START_INIT:
-    audio_stop_sound(win_sound);
+    sound_stop(win_sound);
 
     rupees_add(-(bet + 1), false);
 
@@ -69,7 +69,7 @@ switch (state) {
 
     game_state = SLOT_STATE.SPIN;
 
-    audio_play_sound(snd_slot_spin, 1, true);
+    sound_play(SND_SLOT_SPIN, true);
 
     break;
 
@@ -100,7 +100,7 @@ switch (state) {
             var _line_pos = reel_spin_index_seek[i] * 16;
 
             if (reel_pos[i] <= _line_pos || reel_pos[i] - reel_spin_speed[i] < 0) {
-              audio_play_sound(stop_sounds[i], 1, false);
+              sound_play(stop_sounds[i]);
 
               reel_pos[i] = _line_pos;
               reel_spin[i] = false;
@@ -117,11 +117,11 @@ switch (state) {
           game_state = SLOT_STATE.WIN;
           state = ARCADE_STATE.GAME_OVER;
 
-          audio_stop_sound(snd_slot_spin);
+          sound_stop(SND_SLOT_SPIN);
 
           win_sound = win_sounds[reel_spin_result];
           if (reel_spin_result != MOTHULA_SLOT_SYMBOL.NONE)
-            audio_play_sound(win_sound, 1, false);
+            sound_play(win_sound);
 
           win_amount = win_mul[reel_spin_result] * (bet + 1);
           rupees_add(win_amount, false);
@@ -139,6 +139,6 @@ switch (state) {
     break;
 
   case ARCADE_STATE.UNLOAD:
-    audio_stop_sound(win_sound);
+    sound_stop(win_sound);
     break;
 }

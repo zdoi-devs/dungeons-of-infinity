@@ -3,10 +3,10 @@
 switch (state) {
   case PICKUP_OBJ_STATE.DESTROYED:
 
-    if (!audio_is_playing(global.crash_sound_id) || allow_another_crash_sound) {
+    if (!sound_is_playing(global.crash_sound_id) || allow_another_crash_sound) {
       // This is so you don't hear more than 1 sound at a time, apparant when breaking multiple pots with sword. So add a small delay until next sound
       allow_another_crash_sound = false;
-      global.crash_sound_id = audio_play_sound(snd_pot_shatter, 1, false);
+      global.crash_sound_id = sound_play(SND_POT_SHATTER);
       alarm[0] = 3;
     }
 

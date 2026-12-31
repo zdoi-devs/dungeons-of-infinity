@@ -15,9 +15,9 @@ function aghanim_drop_bomb(_x, _y) {
 
   var _poof_inst = instance_create_layer(_x, _y - 32, effect_layer(UPPER), obj_poof_no_sound);
 
-  audio_play_sound(snd_sword_beam, 1, false);
+  sound_play(SND_SWORD_BEAM);
 
-  audio_play_sound(snd_fall, 1, false);
+  sound_play(SND_FALL);
 }
 
 /// @function aghanim_take_items()

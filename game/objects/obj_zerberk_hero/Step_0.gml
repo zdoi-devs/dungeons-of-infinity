@@ -46,7 +46,7 @@ if (_key_down) {
 if (input_check_pressed("sword")) {
   sprite_index = spr_zerberk_hero_shooting;
 
-  audio_play_sound(snd_zerberk_hero_laser, 0.5, false);
+  sound_play(SND_ZERBERK_HERO_LASER, false, 1, 0.5);
 
   shooting = true;
   alarm[0] = 16;

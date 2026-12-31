@@ -60,7 +60,7 @@ function chicken_pick_new_dir() {
 function chicken_set_scared() {
   scared = true;
   obj_set_image_speed(1);
-  audio_play_sound(snd_chicken, 1, false);
+  sound_play(SND_CHICKEN);
 }
 
 /// @function chicken_get_dir()

@@ -2,8 +2,7 @@
 
 application_surface_draw_enable(true);
 
-audio_group_set_gain(audiogroup_Music, global.music_vol, 0);
-audio_group_set_gain(audiogroup_SFX, global.sfx_vol, 0);
+sound_update_volumes();
 
 fx_contrast = fx_create("_filter_contrast");
 _contrast = 1.5;

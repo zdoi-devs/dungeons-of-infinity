@@ -41,7 +41,7 @@ menu_create(GAME_MENU_PAGE.MAIN, "", [
 
 /// @function _back_to_main(_sound)
 /// @desc Returns to the main page of the pause menu.
-/// @param {Asset.GMSound} _sound Sound to play
+/// @param {String} _sound Sound to play
 var _back_to_main = function(_sound) {
   game_menu_open(GAME_MENU_PAGE.MAIN, _sound);
 };
@@ -85,14 +85,14 @@ cheat_warning_return_page = GAME_MENU_PAGE.CHEATS;
 /// @desc Opens the "Enable Cheats?" page and remembers the page it came from.
 menu_open_cheat_warning = function() {
   cheat_warning_return_page = menu_active_index;
-  game_menu_open(GAME_MENU_PAGE.CHEAT_WARNING, snd_boss_hit);
+  game_menu_open(GAME_MENU_PAGE.CHEAT_WARNING, SND_BOSS_HIT);
 };
 
 /// @function menu_close_cheat_warning(_confirm)
 /// @desc Returns to the cheat page.
 /// @param {Bool} _confirm True to save the cheats
 menu_close_cheat_warning = function(_confirm) {
-  game_menu_open(cheat_warning_return_page, _confirm ? noone : snd_throw);
+  game_menu_open(cheat_warning_return_page, _confirm ? noone : SND_THROW);
   selector_pos = 1; // Back on the Save row
   if (_confirm)
     menu_save();
@@ -115,9 +115,9 @@ menu_active_index = GAME_MENU_PAGE.MAIN;
 
 global.paused = true;
 
-if (audio_is_playing(obj_link.low_health_sound))
-  audio_pause_sound(obj_link.low_health_sound);
+if (sound_is_playing(obj_link.low_health_sound))
+  sound_pause(obj_link.low_health_sound);
 
-audio_play_sound(snd_pickup, 1, false);
+sound_play(SND_PICKUP);
 
 music_fade(0.25, 6);

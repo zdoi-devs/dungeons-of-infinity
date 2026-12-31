@@ -10,8 +10,8 @@ room_x = global.level.Rooms[room_index].x;
 room_y = global.level.Rooms[room_index].y;
 
 destroy_obj = obj_boss_armos_explosion;
-hit_sound = snd_boss_hit;
-destroy_sound = snd_boss_destroy;
+hit_sound = SND_BOSS_HIT;
+destroy_sound = SND_BOSS_DESTROY;
 
 circle_angle_start = 0;
 circle_angle = 0;

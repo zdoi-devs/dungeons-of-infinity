@@ -12,9 +12,9 @@ switch (state) {
       if (_rupees.Amount > 0) {
         credits++;
         _rupees.Amount--;
-        audio_play_sound(snd_arcade_insert_coin, 1, false);
+        sound_play(SND_ARCADE_INSERT_COIN);
       } else {
-        audio_play_sound_stopall(snd_error);
+        sound_restart(SND_ERROR);
       }
     }
 

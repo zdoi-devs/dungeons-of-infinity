@@ -6,11 +6,11 @@ if (destroy)
 if (open) {
   alpha += alpha_speed;
   fx_set_parameter(fx_bw, "g_Intensity", alpha);
-  audio_sound_gain(obj_title.music, 0, music_fade_time);
+  sound_set_gain(obj_title.music, 0, music_fade_time);
   if (alpha >= 1) {
     alpha = 1;
     open = false;
-    audio_stop_sound(obj_title.music);
+    sound_stop(obj_title.music);
     alarm[0] = 35;
   }
 
@@ -28,9 +28,9 @@ if (!keyboard_check(vk_alt) && input_check_pressed("menu_input")) {
 if (close) {
   alpha -= alpha_speed;
   fx_set_parameter(fx_bw, "g_Intensity", alpha);
-  audio_sound_gain(music, 0, music_fade_time);
+  sound_set_gain(music, 0, music_fade_time);
   if (alpha <= 0) {
-    audio_stop_sound(music);
+    sound_stop(music);
     alarm[1] = 25;
     close = false;
     destroy = true;

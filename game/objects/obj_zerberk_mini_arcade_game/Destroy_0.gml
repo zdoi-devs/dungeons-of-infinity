@@ -9,4 +9,4 @@ with (obj_zerberk_mini_arcade_laser)
   instance_destroy(id);
 with (obj_zerberk_mini_arcade_explosion)
   instance_destroy(id);
-audio_stop_sound(snd_zerberk_mini_arcade_death);
+sound_stop(SND_ZERBERK_MINI_ARCADE_DEATH);

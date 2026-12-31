@@ -17,7 +17,7 @@ if (db_started) {
   if (!instance_exists(global.db_inst)) {
     with (obj_link)
       link_update_state(LINK_STATE.IDLE);
-    audio_play_sound(snd_fairy_sprinkle, 1, true);
+    sound_play(SND_FAIRY_SPRINKLE, true);
     alarm[0] = 1;
     add_start = true;
     sparkle_delay = 2;
@@ -56,9 +56,9 @@ if (!end_reached && add) {
 }
 
 if (wait_for_sound_end) {
-  if (audio_sound_get_gain(snd_fairy_sprinkle) <= 0) {
-    audio_stop_sound(snd_fairy_sprinkle);
-    audio_sound_gain(snd_fairy_sprinkle, 1, 0);
+  if (sound_get_gain(SND_FAIRY_SPRINKLE) <= 0) {
+    sound_stop(SND_FAIRY_SPRINKLE);
+    sound_set_gain(SND_FAIRY_SPRINKLE, 1, 0);
     with (obj_link)
       link_update_state(LINK_STATE.STANDING);
     // If the fairy exists in the map items list, then delete it

@@ -623,7 +623,7 @@ function chess_step_human() {
       chess_move_piece(piece_selected, [selection_x, _board_grid_y]);
       stockfish_str = "";
     } else {
-      audio_play_sound(snd_chess_notify, 1, false);
+      sound_play(SND_CHESS_NOTIFY);
     }
 
     array_can_move = [];

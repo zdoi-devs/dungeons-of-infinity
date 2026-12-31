@@ -71,7 +71,7 @@ function switch_activate(_action, _inst) {
         break; // For safe measure. If this function is called to reveal a treasure, the inst should always be given
 
       _inst.visible = true;
-      audio_play_sound(snd_chest_appear, 1, false);
+      sound_play(SND_CHEST_APPEAR);
 
       switch (global.level.Rooms[_inst.room_index].switch_inst.hidden_obj_type) {
         case SWITCH_HIDDEN_OBJ_TYPE.TREASURE:

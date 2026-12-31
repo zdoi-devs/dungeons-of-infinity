@@ -287,7 +287,7 @@ function inventory_use_item(_slot, _from_inventory) {
   }
 
   if (_error)
-    audio_play_sound_stopall(snd_error);
+    sound_restart(SND_ERROR);
 
   return !_error;
 }
@@ -308,14 +308,14 @@ function inventory_use_ring(_item_index) {
       if (health_add(RING_HEALTH_AMOUNT) == 0)
         _error = true;
       else
-        audio_play_sound(snd_health_refill, 1, false);
+        sound_play(SND_HEALTH_REFILL);
       break;
 
     case RING.RUPEES:
       if (!item_consume(ITEM_CLASS.RUPEE, 0, RING_RUPEE_AMOUNT))
         _error = true;
       else
-        audio_play_sound(snd_rupee_get, 1, false);
+        sound_play(SND_RUPEE_GET);
       break;
 
     case RING.BOMBS:
@@ -334,9 +334,9 @@ function inventory_use_ring(_item_index) {
     return true;
   }
 
-  audio_play_sound(snd_cane_magic, 1, false);
-  audio_play_sound(snd_text_done, 1, false);
-  audio_play_sound(snd_throw, 1, false);
+  sound_play(SND_CANE_MAGIC);
+  sound_play(SND_TEXT_DONE);
+  sound_play(SND_THROW);
   return false;
 }
 
@@ -543,7 +543,7 @@ function inventory_open_item_menu() {
 
   menu_enable = true;
 
-  audio_play_sound(snd_text_done, 1, false);
+  sound_play(SND_TEXT_DONE);
 }
 
 /// @function inventory_move_item_menu(_dir)
@@ -562,10 +562,10 @@ function inventory_move_item_menu(_dir) {
 function inventory_step_item_menu() {
   if (input_check_pressed("left")) {
     inventory_move_item_menu(-1);
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
   } else if (input_check_pressed("right")) {
     inventory_move_item_menu(1);
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
   } else if (input_check_pressed("sword")) {
     inventory_run_item_action(menu_selection_index);
   } else if (input_check_pressed("action")) {
@@ -591,7 +591,7 @@ function inventory_run_item_action(_action) {
   switch (_action) {
     case INVENTORY_ACTION.EQUIP:
       if (!inventory_try_equip(_bag_index, _slot_index))
-        audio_play_sound_stopall(snd_error);
+        sound_restart(SND_ERROR);
       break;
 
     case INVENTORY_ACTION.DROP:
@@ -600,7 +600,7 @@ function inventory_run_item_action(_action) {
       _dropped_item_inst.get_show_dialogue = false; // Link already knows the item when he picks it up again
       inventory_delete_slot(INVENTORY_SELECTED_SLOT);
       inventory_update();
-      audio_play_sound(snd_text_done, 1, false);
+      sound_play(SND_TEXT_DONE);
       break;
 
     case INVENTORY_ACTION.INFO:
@@ -624,12 +624,12 @@ function inventory_use_selected_item() {
   var _item_class = _slot.ItemClass; // Using the last one empties the slot, so remember what it was
 
   if (!item_can_use(_item_class, _slot.ItemIndex)) {
-    audio_play_sound_stopall(snd_error);
+    sound_restart(SND_ERROR);
     return;
   }
 
   var _is_used = inventory_use_item(INVENTORY_SELECTED_SLOT, true);
-  audio_play_sound(snd_text_done, 1, false);
+  sound_play(SND_TEXT_DONE);
   if (!_is_used)
     return;
 

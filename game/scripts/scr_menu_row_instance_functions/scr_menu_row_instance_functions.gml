@@ -117,10 +117,10 @@ function menu_link_main(_label, _menu_index, _fields = {}) {
 /// @self Id.Instance
 /// @param {String} _label Text shown on the menu row
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
-/// @param {Asset.GMSound} [_sound] Sound to play
+/// @param {String} [_sound] Sound to play
 /// @param {Struct} [_fields] Extra fields copied onto the row
 /// @return {Struct} The row
-function menu_link_side(_label, _menu_index, _sound = snd_text_done, _fields = {}) {
+function menu_link_side(_label, _menu_index, _sound = SND_TEXT_DONE, _fields = {}) {
   _fields.target = _menu_index;
   _fields.sound = _sound;
   return menu_item(_label, function(_row) {
@@ -213,7 +213,7 @@ function menu_row_select(_row) {
 function menu_row_change(_row, _dir) {
   if (!_row.slider) {
     _row.set(!_row.get(_row), _row);
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
     return;
   }
 
@@ -224,7 +224,7 @@ function menu_row_change(_row, _dir) {
 
   _row.set(_new, _row);
   if (_row.blip && current_time - menu_last_blip > 150) {
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
     menu_last_blip = current_time;
   }
 }

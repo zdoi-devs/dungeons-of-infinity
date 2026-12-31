@@ -37,10 +37,10 @@ if (hit_started && hit_link_weapon_effect > 0 && !obj_boss_lanmola_c.hit[section
 
     if (instance_exists(obj_boss_lanmola_c.dirt_splash_inst[section_index]))
       instance_destroy(obj_boss_lanmola_c.dirt_splash_inst[section_index]);
-    audio_play_sound_stopall(snd_boss_destroy);
+    sound_restart(SND_BOSS_DESTROY);
   } else {
     obj_boss_lanmola_c.alarm[section_index + 3] = 40;
-    audio_play_sound_stopall(snd_boss_hit);
+    sound_restart(SND_BOSS_HIT);
   }
 }
 

@@ -1,8 +1,8 @@
 /// @description obj_door Step Event
 
 if (open) {
-  if (Status == DOOR_STATUS.CLOSED && !audio_is_playing(snd_door_open))
-    audio_play_sound(snd_door_open, 1, false);
+  if (Status == DOOR_STATUS.CLOSED && !sound_is_playing(SND_DOOR_OPEN))
+    sound_play(SND_DOOR_OPEN);
 
   if (Status != DOOR_STATUS.CLOSED_HALF)
     update_status = true;
@@ -21,8 +21,8 @@ if (open) {
 }
 
 if (close) {
-  if ((Status == DOOR_STATUS.OPEN || Status == DOOR_STATUS.ENTRANCE) && !audio_is_playing(snd_door_close))
-    audio_play_sound(snd_door_close, 1, false);
+  if ((Status == DOOR_STATUS.OPEN || Status == DOOR_STATUS.ENTRANCE) && !sound_is_playing(SND_DOOR_CLOSE))
+    sound_play(SND_DOOR_CLOSE);
 
   if (Status != DOOR_STATUS.CLOSED_HALF)
     update_status = true;

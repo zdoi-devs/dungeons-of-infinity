@@ -4,4 +4,4 @@ event_inherited();
 
 instance_create_layer(x, y, layer, obj_explosion_light);
 
-audio_play_sound(snd_bomb_blow, 1, false);
+sound_play(SND_BOMB_BLOW);

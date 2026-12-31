@@ -16,6 +16,6 @@ floor_level = get_floor_level_id(x, y_base);
 animation_end_destroy = false;
 
 if (obj_camera.in_view(x, y_base)) {
-  if (!audio_is_playing(snd_fall))
-    audio_play_sound(snd_fall, 1, false);
+  if (!sound_is_playing(SND_FALL))
+    sound_play(SND_FALL);
 }

@@ -51,7 +51,7 @@ hit_pos_x = 0;
 hit_pos_y = 0;
 hit_stun = false;
 hit_hit_box = false;
-hit_sound = snd_enemy_hit;
+hit_sound = SND_ENEMY_HIT;
 hit_play_sound = true;
 hit_started = false;
 
@@ -104,7 +104,7 @@ shock_done = false;
 pre_destroyed = false;
 destroyed = false;
 destroy_obj = obj_enemy_destroy;
-destroy_sound = snd_enemy_kill;
+destroy_sound = SND_ENEMY_KILL;
 destroy_ignore = false;
 
 ignore_walls = false;

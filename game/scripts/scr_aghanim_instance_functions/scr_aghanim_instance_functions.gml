@@ -145,7 +145,7 @@ function aghanim_step_intro() {
           take_items_bag_pos_y = y + 12;
           take_items_bag_v = 0;
           take_items_bag_a = 0;
-          audio_play_sound(snd_aghanim_charge, 1, false);
+          sound_play(SND_AGHANIM_CHARGE);
           alarm[8] = 100;
           take_items_show_shield = true;
           lighting_update_light_pos(room_index, light_index, x, y + 4);
@@ -207,7 +207,7 @@ function aghanim_step_script() {
         charge_inst_l.destroy_animation = false;
         charge_inst_r.destroy_animation = false;
 
-        audio_play_sound(snd_aghanim_charge_fast, 1, false);
+        sound_play(SND_AGHANIM_CHARGE_FAST);
 
         break;
 
@@ -319,7 +319,7 @@ function aghanim_script_shoot(_s) {
       shot_inst.vy = lengthdir_y(shoot_speed, _angle);
       shot_inst.alarm[0] = shot_inst.trail_delay;
 
-      audio_play_sound(snd_aghanim_energy_beam, 1, false);
+      sound_play(SND_AGHANIM_ENERGY_BEAM);
 
       break;
 
@@ -331,7 +331,7 @@ function aghanim_script_shoot(_s) {
       shot_inst.vx = lengthdir_x(shoot_speed, _angle);
       shot_inst.vy = lengthdir_y(shoot_speed, _angle);
 
-      audio_play_sound(snd_sword_beam, 1, false);
+      sound_play(SND_SWORD_BEAM);
 
       break;
   }

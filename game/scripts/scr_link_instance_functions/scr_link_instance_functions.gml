@@ -315,7 +315,7 @@ function link_update_state(_new_state, _var1 = undefined) {
       _spawn_floor_level_str = get_floor_level_string(floor_level);
       _sword_inst = instance_create_layer(x, y, "Objs_" + _spawn_floor_level_str, obj_sword);
       _sword_inst.floor_level = floor_level;
-      audio_play_sound(global.sword_sound[global.inventory.ItemData[ITEM_CLASS.SWORD].Index], 1, false);
+      sound_play(global.sword_sound[global.inventory.ItemData[ITEM_CLASS.SWORD].Index]);
 
       if (sword_level(SWORDS.MASTER)) {
         if (LINK_HEALTH == global.inventory.ItemData[ITEM_CLASS.HEART_PIECE].Amount) {
@@ -356,7 +356,7 @@ function link_update_state(_new_state, _var1 = undefined) {
 
     case LINK_STATE.ROD:
       rod_shoot();
-      audio_play_sound(snd_rod, 1, false);
+      sound_play(SND_ROD);
 
       break;
 
@@ -384,8 +384,8 @@ function link_update_state(_new_state, _var1 = undefined) {
           _powder_inst.sprite_index = spr_powder_down;
           break;
       }
-      audio_play_sound(snd_powder, 1, false);
-      audio_play_sound(snd_fairy_sprinkle, 1, false);
+      sound_play(SND_POWDER);
+      sound_play(SND_FAIRY_SPRINKLE);
       break;
 
     case LINK_STATE.STAR:
@@ -411,7 +411,7 @@ function link_update_state(_new_state, _var1 = undefined) {
       break;
 
     case LINK_STATE.PUT_DOWN:
-      audio_play_sound(snd_throw, 1, false);
+      sound_play(SND_THROW);
       break;
 
     case LINK_STATE.THROWING:
@@ -433,14 +433,14 @@ function link_update_state(_new_state, _var1 = undefined) {
       descending_phase = 1;
       x = floor(x);
       y = floor(y);
-      var _snd = audio_play_sound(snd_stairs_floor_down, 1, false);
-      audio_sound_gain(_snd, 0, 2000);
+      var _snd = sound_play(SND_STAIRS_FLOOR_DOWN);
+      sound_set_gain(_snd, 0, 2000);
       var _next_level_song_index = global.music_level_song_index[global.level.Index + 1];
       if (obj_music.song_playing_index != _next_level_song_index)
         music_fade(0, SONG_FADE_LEN_NEXT_LEVEL, SONG_INDEX.NONE);
 
-      if (audio_is_playing(global.rain_sound))
-        audio_sound_gain(global.rain_sound, 0, 1000);
+      if (sound_is_playing(global.rain_sound))
+        sound_set_gain(global.rain_sound, 0, 1000);
 
       with (obj_cape)
         instance_destroy(id);
@@ -450,8 +450,8 @@ function link_update_state(_new_state, _var1 = undefined) {
     case LINK_STATE.SHOCKED:
       alarm[2] = 30;
       invincible = false;
-      audio_play_sound(snd_hurt, 1, false);
-      audio_play_sound(snd_shock, 1, false);
+      sound_play(SND_HURT);
+      sound_play(SND_SHOCK);
       break;
 
     case LINK_STATE.FALLING_OVER_EDGE:
@@ -460,7 +460,7 @@ function link_update_state(_new_state, _var1 = undefined) {
 
     case LINK_STATE.FALLING:
       alarm[2] = -1;
-      audio_play_sound(snd_link_fall, 1, false);
+      sound_play(SND_LINK_FALL);
       break;
   }
 }
@@ -634,7 +634,7 @@ function link_step_locked_states(_exit) {
 
     case LINK_STATE.HOLDING_ITEM:
       if (item_holding.object_index == obj_item_crystal && !hold_boss_crystal) {
-        audio_stop_sound(mus_boss_defeated);
+        sound_stop(MUS_BOSS_DEFEATED);
         instance_destroy(item_holding);
         item_holding = noone;
         obj_hud.BossesDefeated++;
@@ -771,7 +771,7 @@ function link_step_sword_charge() {
         if (sword_charge > 1)
           sword_charge = 1;
         if (sword_charge >= SWORD_CHARGE_READY && sword_charge_play_sound) {
-          audio_play_sound(snd_sword_charge, 1, false);
+          sound_play(SND_SWORD_CHARGE);
           sword_charge_play_sound = false;
         }
       }
@@ -1048,8 +1048,8 @@ function link_step_moon_pearl() {
             if (!toggle) {
               toggle = true;
               if (!_played_sound) {
-                audio_play_sound(snd_door_close, 1, false);
-                audio_play_sound(snd_cape_off, 1, false, 1);
+                sound_play(SND_DOOR_CLOSE);
+                sound_play(SND_CAPE_OFF);
                 _played_sound = true;
               }
             }

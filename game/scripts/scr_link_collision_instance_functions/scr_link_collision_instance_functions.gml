@@ -343,7 +343,7 @@ function link_check_doors() {
 
       if (house_door_inst.image_index != 2) {
         house_door_inst.image_index = 2;
-        audio_play_sound(snd_door_open, 1, false);
+        sound_play(SND_DOOR_OPEN);
       }
 
       sword_reset_charge();
@@ -374,7 +374,7 @@ function link_check_doors() {
         if (!global.inventory.ItemData[ITEM_CLASS.MASTER_KEY].Owns[0])
           item_consume(ITEM_CLASS.KEY, 0, -1);
         _key_block_inst.alarm[0] = 6; // Destroy timer, so it doesn't destroy instantly
-        audio_play_sound(snd_door_unlock, 1, false);
+        sound_play(SND_DOOR_UNLOCK);
         _key_block_inst.unlocked = true;
       }
     }
@@ -413,7 +413,7 @@ function link_unlock_door(_door_inst, _key_item_class = ITEM_CLASS.KEY) {
 
   item_consume(_key_item_class, 0, -1);
 
-  audio_play_sound(snd_door_unlock, 1, false);
+  sound_play(SND_DOOR_UNLOCK);
 }
 
 /// @function link_check_stairs()
@@ -458,9 +458,9 @@ function link_check_stairs() {
         floor_level = 0;
       floor_level_str = get_floor_level_string(floor_level);
 
-      audio_stop_sound(snd_stairs_down);
-      audio_stop_sound(snd_stairs_floor_down);
-      audio_stop_sound(snd_stairs_up);
+      sound_stop(SND_STAIRS_DOWN);
+      sound_stop(SND_STAIRS_FLOOR_DOWN);
+      sound_stop(SND_STAIRS_UP);
 
       if (global.stair_pause)
         global.paused = false;
@@ -479,11 +479,11 @@ function link_check_stairs() {
       if ((_on_stairs == DIR_TOP && facing == DIR_UP) || (_on_stairs == DIR_BOTTOM && facing == DIR_DOWN)) {
         // Going Up
         stairs_floor_level_dir = UPPER;
-        audio_play_sound(snd_stairs_up, 1, false);
+        sound_play(SND_STAIRS_UP);
       } else if ((_on_stairs == DIR_TOP && facing == DIR_DOWN) || (_on_stairs == DIR_BOTTOM && facing == DIR_UP)) {
         // Going Down
         stairs_floor_level_dir = LOWER;
-        audio_play_sound(snd_stairs_down, 1, false);
+        sound_play(SND_STAIRS_DOWN);
       }
 
       if (global.stair_pause)

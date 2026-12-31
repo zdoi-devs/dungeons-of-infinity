@@ -64,5 +64,5 @@ win_mul = [0, 1, 2, 5, 10, 25, 100];
 win_amount = 0;
 win_sound = noone;
 
-stop_sounds = [snd_slot_stop1, snd_slot_stop2, snd_slot_stop3];
-win_sounds = [noone, snd_slot_win1, snd_slot_win1, snd_slot_win1, snd_slot_win2, snd_slot_win3, snd_slot_win4];
+stop_sounds = [SND_SLOT_STOP1, SND_SLOT_STOP2, SND_SLOT_STOP3];
+win_sounds = [noone, SND_SLOT_WIN1, SND_SLOT_WIN1, SND_SLOT_WIN1, SND_SLOT_WIN2, SND_SLOT_WIN3, SND_SLOT_WIN4];

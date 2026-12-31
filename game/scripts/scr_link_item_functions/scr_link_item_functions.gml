@@ -25,5 +25,5 @@ function link_hold_up_item(_inst, _from = ITEM_FROM.TREASURE, _play_fanfare = tr
   }
 
   if (_play_fanfare)
-    audio_play_sound(snd_item_get_fanfare, 1, false);
+    sound_play(SND_ITEM_GET_FANFARE);
 }

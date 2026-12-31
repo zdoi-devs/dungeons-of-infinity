@@ -11,7 +11,7 @@ if (spawned) {
   fly_time_y += 0.15;
 
   if (y > obj_zerberk_mini_arcade_game.game_h - 13 || place_meeting(x + vx, y + vy, obj_zerberk_mini_arcade_ship)) {
-    audio_play_sound(snd_zerberk_mini_arcade_death, 1, false);
+    sound_play(SND_ZERBERK_MINI_ARCADE_DEATH);
 
     instance_create_depth(obj_zerberk_mini_arcade_ship.x, obj_zerberk_mini_arcade_ship.y, obj_zerberk_mini_arcade_ship.depth - 5, obj_zerberk_mini_arcade_explosion);
 

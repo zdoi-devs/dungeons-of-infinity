@@ -71,7 +71,7 @@ function item_consume(_item_class, _item_index = 0, _amount = 1) {
 
     case ITEM_CLASS.FAIRY:
       health_add(8);
-      audio_play_sound_stopall(snd_fairy_get);
+      sound_restart(SND_FAIRY_GET);
       break;
 
     case ITEM_CLASS.ARROWS:
@@ -133,7 +133,7 @@ function item_consume(_item_class, _item_index = 0, _amount = 1) {
           health_add(MILK_HEARTS);
           break;
         case POTION.ANTIDOTE:
-          msg_box(text_get("curse.antidote"),, snd_antidote, curse_done);
+          msg_box(text_get("curse.antidote"),, SND_ANTIDOTE, curse_done);
           break;
       }
       break;
@@ -184,7 +184,7 @@ function item_over_hole() {
 /// @self Id.Instance
 function item_fall_in_hole() {
   instance_create_layer(obj_center_x(), obj_center_y(), "ObjsHigher_Upper", obj_sparkle);
-  audio_play_sound_stopall(snd_fall);
+  sound_restart(SND_FALL);
   instance_destroy(id);
 }
 
@@ -246,7 +246,7 @@ function item_check_water() {
   } else if (!in_water && _in_water) {
     in_water = true;
     if (obj_camera.in_view(x, y_base) && !instance_exists(obj_inventory)) {
-      audio_play_sound_stopall(snd_water_walk);
+      sound_restart(SND_WATER_WALK);
     }
   }
 }

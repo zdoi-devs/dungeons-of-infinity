@@ -166,7 +166,7 @@ function debug_check_keys() {
 
     if (mouse_check_button(mb_left)) {
       var _inst = instance_create_layer(mouse_x, mouse_y, "Objs_Upper", obj_item_stopwatch);
-      ////	//audio_play_sound(snd_heart_container, 1, false);
+      ////	//sound_play(SND_HEART_CONTAINER);
     }
 
     if (keyboard_check_pressed(vk_f2)) {

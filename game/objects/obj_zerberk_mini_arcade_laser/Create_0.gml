@@ -2,4 +2,4 @@
 
 vy = -6;
 
-audio_play_sound(snd_zerberk_mini_arcade_laser, 1, false);
+sound_play(SND_ZERBERK_MINI_ARCADE_LASER);

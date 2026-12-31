@@ -16,7 +16,7 @@ alarm[1] = irandom_range(60, 100); // lighting
 alarm[3] = 1; // Rain splashes
 alarm[5] = irandom_range(1, 40);
 
-global.rain_sound = audio_play_sound(snd_rain, 1, true, 0.3);
+global.rain_sound = sound_play(SND_RAIN, true, 0.3);
 
 setup = true;
 

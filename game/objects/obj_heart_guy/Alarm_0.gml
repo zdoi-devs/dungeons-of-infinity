@@ -13,5 +13,5 @@ switch (Type) {
 }
 
 item_spawn(ITEM_CLASS.RUPEE, x, y - 2 - z, ITEM_FROM.TREASURE, ITEM_SPAWN_TYPE.FLOAT, floor_level);
-audio_play_sound(snd_item_get_fanfare, 1, false);
+sound_play(SND_ITEM_GET_FANFARE);
 instance_destroy(id);

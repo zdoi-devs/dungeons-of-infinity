@@ -4,6 +4,6 @@ floor_level = get_floor_level_id(x, y);
 
 section_index = 0;
 obj_set_image_speed(image_speed);
-sound = audio_play_sound(snd_quake, 1, false);
+sound = sound_play(SND_QUAKE);
 sound_paused = false;
 alarm[0] = 60;

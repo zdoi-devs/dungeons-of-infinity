@@ -53,7 +53,7 @@ if (awake_init) {
       collide_tile_block(global.tmid_water_lower, obj_link.x, obj_link.y - 8, 44, VILLAGE_TILES_Y + 13, 2, 2) ||
       collide_tile_block(global.tmid_water_lower, obj_link.x - 8, obj_link.y - 8, 44, VILLAGE_TILES_Y + 13, 2, 2)) {
       reveal = true;
-      audio_play_sound(snd_warp, 1, false);
+      sound_play(SND_WARP);
       global.paused = true;
       with (obj_link) {
         link_update_state(LINK_STATE.IDLE);

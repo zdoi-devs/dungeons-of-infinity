@@ -13,7 +13,7 @@ function link_bounce_back(_bounce_dir, _speed, _time, _sound = true) {
   alarm[2] = _time;
 
   if (_sound)
-    audio_play_sound_stopall(snd_bounce);
+    sound_restart(SND_BOUNCE);
 
   with (obj_wall) {
     if (is_stairs) {
@@ -110,7 +110,7 @@ function link_check_enemies() {
         switch (_inst.object_index) {
           default:
             instance_create_layer(_inst.x, _inst.y, "ObjsHigher_" + get_floor_level_string(floor_level), obj_wall_hit, { play_sound: false });
-            audio_play_sound(snd_shield, 1, false);
+            sound_play(SND_SHIELD);
             break;
           case obj_bone:
             break;
@@ -164,7 +164,7 @@ function link_hit(_dir, _speed, _time, _max_attack_points, _magic = 0) {
 
   if (_magic > 0 && global.inventory.ItemData[ITEM_CLASS.MAGIC].Amount > 0) {
     magic_use(_magic);
-    audio_play_sound(snd_magic_meter, 1, false);
+    sound_play(SND_MAGIC_METER);
   }
 
   link_throw();

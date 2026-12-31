@@ -14,7 +14,7 @@ destroy_timer = false;
 obj_set_image_speed(0);
 alarm[1] = 3;
 
-audio_play_sound_stopall(snd_arrow_shoot);
+sound_restart(SND_ARROW_SHOOT);
 
 visible = false;
 setup = true;

@@ -62,7 +62,7 @@ palette_index = 0;
 
 get_when_link_collides = true;
 get_allowed = false;
-get_sound = snd_key_get;
+get_sound = SND_KEY_GET;
 get_show_dialogue = true;
 
 inventory_spr = sprite_index;

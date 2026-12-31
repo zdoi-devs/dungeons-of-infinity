@@ -17,7 +17,7 @@ link_alpha = 0;
 
 global.paused = true;
 
-audio_play_sound(snd_map, 1, false);
+sound_play(SND_MAP);
 
 if (!surface_exists(global.map_surface))
   global.map_surface = surface_create(256, 256);

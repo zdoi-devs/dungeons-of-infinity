@@ -21,7 +21,7 @@ switch (state) {
     if (claw_y > 4) {
       state = CLAW_MACHINE_STATE.GRAB;
       alarm[0] = 45;
-      audio_play_sound(snd_claw_machine_land, 1, false);
+      sound_play(SND_CLAW_MACHINE_LAND);
     }
 
     break;
@@ -30,14 +30,14 @@ switch (state) {
     claw_x -= claw_speed_x;
     claw_y -= claw_speed_y;
     if (claw_x <= 0 && claw_y <= 0) {
-      audio_stop_sound(snd_claw_machine_raise);
+      sound_stop(SND_CLAW_MACHINE_RAISE);
       state = CLAW_MACHINE_STATE.DROP_PRIZE;
 
       if (win) {
-        audio_play_sound(snd_claw_machine_got_item, 1, false);
+        sound_play(SND_CLAW_MACHINE_GOT_ITEM);
         alarm[2] = 60;
       } else {
-        audio_play_sound(snd_claw_machine_lose, 1, false);
+        sound_play(SND_CLAW_MACHINE_LOSE);
         alarm[3] = 100;
       }
     }
@@ -79,7 +79,7 @@ if (db_started) {
         link_update_state(LINK_STATE.IDLE);
       global.paused = true;
 
-      audio_play_sound(mus_claw_machine, 1, true);
+      sound_play(MUS_CLAW_MACHINE, true);
 
       state = CLAW_MACHINE_STATE.MOVE_CLAW;
 

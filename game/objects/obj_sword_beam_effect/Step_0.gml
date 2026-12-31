@@ -2,11 +2,11 @@
 
 if (global.paused) {
   obj_inc_alarms();
-  audio_pause_sound(beam_sound);
+  sound_pause(beam_sound);
   exit;
 } else {
   if (beam_sound != noone) {
-    audio_resume_sound(beam_sound);
+    sound_resume(beam_sound);
   }
 }
 

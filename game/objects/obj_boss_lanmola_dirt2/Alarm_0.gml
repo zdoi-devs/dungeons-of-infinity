@@ -10,8 +10,8 @@ ds_list_add(obj_boss_lanmola_c.section_inst_list[section_index], _inst);
 
 obj_boss_lanmola_c.dirt_splash_inst[section_index] = instance_create_layer(x, y, "ObjsFloor_Upper", obj_boss_lanmola_dirt_splash);
 
-audio_play_sound_stopall(snd_sand1);
-audio_play_sound_stopall(snd_sand2);
+sound_restart(SND_SAND1);
+sound_restart(SND_SAND2);
 
 var _s = 2.25;
 var _rock = instance_create_layer(x, y, "ObjsFloor_Upper", obj_boss_lanmola_rock);

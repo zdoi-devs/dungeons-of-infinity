@@ -60,8 +60,8 @@ switch (state) {
       }
     }
 
-    if (!audio_is_playing(sound) || sound == noone)
-      sound = audio_play_sound(snd_moldorm_skitter, 1, true); // When link dies, it kills all the sounds, so if he is revived, we have to replay this sound
+    if (!sound_is_playing(sound) || sound == noone)
+      sound = sound_play(SND_MOLDORM_SKITTER, true); // When link dies, it kills all the sounds, so if he is revived, we have to replay this sound
 
     strike_allowed = true;
     with (obj_boss_moldorm_tail) {
