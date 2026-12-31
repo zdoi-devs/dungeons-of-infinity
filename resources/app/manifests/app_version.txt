@@ -1,1 +1,1 @@
-game\scripts\__Header\__Header.gml: #macro VERSION
+game\scripts\define_global_macros\define_global_macros.gml: #macro VERSION
