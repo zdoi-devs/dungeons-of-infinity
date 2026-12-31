@@ -7,6 +7,10 @@ let CI_SETTINGS = null
 // Bucket for commits across all functions
 let commits = []
 
+// Discord fits three inline fields on a row
+// This invisible third field keeps each row to a name and its SHA
+const ROW_SPACER = { name: "\u200b", value: "\u200b", inline: true }
+
 /// @function check_colors(env)
 /// @desc Check canned colors to see if we have a special one to set
 /// @param {object} env Current environment variables
@@ -414,8 +418,10 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Target SHA",
-          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`
-        }
+          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
+          inline: true
+        },
+        ROW_SPACER
       )
 
       // Updated Time, if no timestamp yet
@@ -452,26 +458,31 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Source SHA",
-          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`
-        }
+          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
+          inline: true
+        },
+        ROW_SPACER
       )
 
       // Document Pull Request ID
       fields.push(
         {
-          name: "ID",
+          name: "PR ID",
           value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`,
           inline: true
         }
       )
       // Document Pull Request SHA
-      if (event_manifest?.sha) {
-        let shaShort = event_manifest.sha.substring(0, 7)
+      // For Pull Requests, GITHUB_SHA is the test merge of Source into Target
+      if (env.GITHUB_SHA) {
+        let shaShort = env.GITHUB_SHA.substring(0, 7)
         fields.push(
           {
             name: "PR SHA",
-            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${event_manifest.sha}>)`
-          }
+            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${env.GITHUB_SHA}>)`,
+            inline: true
+          },
+          ROW_SPACER
         )
       }
   
