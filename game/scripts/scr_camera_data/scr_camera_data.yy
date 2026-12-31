@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_camera_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_camera_data",
+  "parent":{
+    "name":"Rendering",
+    "path":"folders/Scripts/Data/Rendering.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

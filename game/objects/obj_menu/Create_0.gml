@@ -1,0 +1,122 @@
+/// @description obj_menu Create Event - Title menu with all its pages
+
+#region Windows
+// The main (left) window lists the pages to go to. Some pages open in the options (right) window
+// instead, and the main window slides to the side to make room for it.
+
+menu_win_main_menu_index = MENU_INDEX.NAME_SELECT;
+menu_win_main_active = true;
+menu_win_main_x_default = 144;
+menu_win_main_x_end = 0;
+
+menu_win_main_shift = false;
+menu_win_main_shift_dir = -1;
+menu_win_main_shift_v = 5;
+
+menu_win_options_menu_index = MENU_INDEX.OPTIONS;
+menu_win_options_active = false;
+
+selector_index_main = 0;
+selector_index_options = 0;
+menu_hold_frames = 0;
+menu_last_blip = 0;
+selector_frame = 0;
+alarm[0] = 8;
+
+#endregion
+
+// The whole menu waits while this message box exists
+error_msg_inst = noone;
+
+// Sum of the best segments on the stats page, and whether it was calculated yet
+so_b_debounce = false;
+sum_of_best = 0;
+
+user_load_file();
+
+global.link_character_index = 0;
+menu_create_character_sprites();
+
+global.challenge_options = array_create(array_length(global.challenge_option_info), 0);
+global.challenges = array_create(array_length(global.challenge_info), false);
+
+#region Name entry
+
+letter_grid_axis_x = new letter_grid_axis(global.letter_grid_spacing_w, global.letter_grid_columns, 8);
+letter_grid_axis_y = new letter_grid_axis(global.letter_grid_spacing_h, global.letter_grid_rows, 13);
+
+name_entry_name = "";
+name_entry_rename = false;
+
+#endregion
+
+bindings_remap = false;
+bindings_get_icons(INPUT_INDEX.GAMEPAD);
+bindings_get_icons(INPUT_INDEX.KEYBOARD);
+
+#region Menu pages
+// Each page lists its rows in display order. See menu_create for the page settings and menu_item for
+// the available row types.
+
+menu_create_user_pages();
+menu_create_start_pages();
+menu_create_options_pages();
+
+// Cheats are toggles on the current user. Save writes them to the user file; Back puts them back the way
+// they were.
+
+/// @function _save_cheats()
+/// @desc Saves the cheats of the current user.
+var _save_cheats = function() {
+  user_save();
+  global.cheats_enabled = cheats_any_enabled(false);
+};
+menu_create_cheat_pages(MENU_INDEX.CHEATS, {
+  tile_w: 25, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: _save_cheats
+}, {
+  tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, on_save: _save_cheats,
+  on_back: function(_sound) {
+    win_options_swap(MENU_INDEX.CHEATS, _sound);
+  }
+}, menu_link_swap);
+
+// "Enable Cheats?" confirmation, shown in place of the cheat page being saved.
+cheat_warning_return_page = MENU_INDEX.CHEATS;
+
+/// @function menu_open_cheat_warning()
+/// @desc Opens the "Enable Cheats?" page and remembers the page it came from.
+menu_open_cheat_warning = function() {
+  cheat_warning_return_page = menu_active_index;
+  win_options_swap(MENU_INDEX.CHEAT_WARNING, snd_boss_hit);
+};
+
+/// @function menu_close_cheat_warning(_confirm)
+/// @desc Returns to the cheat page.
+/// @param {Bool} _confirm True to save the cheats
+menu_close_cheat_warning = function(_confirm) {
+  // Not win_options_swap, because that would scroll the page back to the top
+  var _page = cheat_warning_return_page;
+  menu_active_index = _page;
+  menu_win_options_menu_index = _page;
+  selector_index_options = 1; // Back on the Save row
+  menu_hold_frames = 0;
+  if (_confirm)
+    menu_save();
+  else
+    audio_play_sound(snd_throw, 1, false);
+};
+menu_create(MENU_INDEX.CHEAT_WARNING, text_get("menu.cheats.enable_question"), menu_cheat_warning_rows(), {
+  top_y: 140, message_text: CHEAT_WARNING_MSG,
+  on_back: function() {
+    menu_close_cheat_warning(false);
+  }
+});
+
+#endregion
+
+win_main_activate(menu_win_main_menu_index);
+
+depth = -100;
+
+var _menu_music = audio_play_sound(mus_fairy_main, 1, true);
+audio_sound_gain(_menu_music, 0.5, 0);

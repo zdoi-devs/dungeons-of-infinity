@@ -1,0 +1,31 @@
+/// @function gem_pick_index()
+/// @desc Picks a random gem. Valuable gems are rarer.
+/// @return {Enum.GEM} The gem
+function gem_pick_index() {
+  return choose(
+    GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ, GEM.QUARTZ,
+    GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ, GEM.TOPAZ,
+    GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE, GEM.TURQUOISE,
+    GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE, GEM.CITRINE,
+    GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST, GEM.AMETHYST,
+    GEM.JADE, GEM.JADE, GEM.JADE, GEM.JADE, GEM.JADE, GEM.JADE, GEM.JADE, GEM.JADE,
+    GEM.DIAMOND, GEM.DIAMOND, GEM.DIAMOND, GEM.DIAMOND, GEM.DIAMOND, GEM.DIAMOND, GEM.DIAMOND,
+    GEM.RUBY, GEM.RUBY, GEM.RUBY, GEM.RUBY, GEM.RUBY, GEM.RUBY,
+    GEM.SAPPHIRE, GEM.SAPPHIRE, GEM.SAPPHIRE, GEM.SAPPHIRE, GEM.SAPPHIRE,
+    GEM.OPAL, GEM.OPAL, GEM.OPAL, GEM.OPAL
+  );
+}
+
+/// @function gems_in_pond(_pond_inst)
+/// @desc Counts the gems lying in a pond.
+/// @param {Id.Instance} _pond_inst Gem pond
+/// @return {Real} Number of gems
+function gems_in_pond(_pond_inst) {
+  // Returns gem count in pond
+  var _gem_count = 0;
+  for (var i = 0; i < GEM_COUNT; i++) {
+    _gem_count += _pond_inst.gems_in_water[i];
+  }
+
+  return _gem_count;
+}

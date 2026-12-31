@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_zerberk_robot_destroy",
+  "audioGroupId":{
+    "name":"audiogroup_SFX",
+    "path":"audiogroups/audiogroup_SFX",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":0.780454,
+  "exportDir":"",
+  "name":"snd_zerberk_robot_destroy",
+  "parent":{
+    "name":"Zerberk",
+    "path":"folders/Sounds/Sound Effects/Zerberk.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_zerberk_robot_destroy.wav",
+  "volume":0.3,
+}

@@ -1,1 +1,0 @@
-GameReady = true;

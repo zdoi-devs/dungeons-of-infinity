@@ -1,0 +1,5 @@
+enum CARPET_STYLE {
+  NONE,
+  PATH,
+  FULL
+}

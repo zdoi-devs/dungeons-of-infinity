@@ -1,0 +1,205 @@
+// Feather disable GM2064
+
+/// @function link_bounce_back(_bounce_dir, _speed, _time, [_sound])
+/// @desc Bounces Link away from a wall after a dash.
+/// @self Id.Instance
+/// @param {Real} _bounce_dir Direction to bounce in
+/// @param {Real} _speed Speed in pixels per frame
+/// @param {Real} _time Number of frames
+/// @param {Bool} [_sound] True to play the bounce sound
+function link_bounce_back(_bounce_dir, _speed, _time, _sound = true) {
+  bounce_back = true;
+
+  alarm[2] = _time;
+
+  if (_sound)
+    audio_play_sound_stopall(snd_bounce);
+
+  with (obj_wall) {
+    if (is_stairs) {
+      // If link is standing on a stair wall, exit and don't bounce back
+      if (place_meeting(x, y, obj_link)) {
+        exit;
+      }
+      block_link = true;
+    }
+  }
+
+  if (in_door_passage == 0) { // Only send Link bouncing if not in a door passage, otherwise it may crash
+    vx = lengthdir_x(_speed, _bounce_dir);
+    vy = lengthdir_y(_speed, _bounce_dir);
+  }
+}
+
+/// @function link_check_enemies()
+/// @desc Checks whether Link is touching an enemy and applies its attack.
+/// @self Id.Instance
+function link_check_enemies() {
+  hit_box.x = x + vx;
+  hit_box.y = y + vy;
+
+  if (cape)
+    exit;
+
+  var _inst = noone;
+
+  with (hit_box) {
+    _inst = instance_place(x, y, obj_enemy);
+  }
+  if (_inst != noone) {
+    if (enemy_can_hurt_link(_inst)) {
+      switch (_inst.object_index) {
+        case obj_enemy_rolling_spike:
+          link_hit(point_direction(_inst.x, _inst.y, _inst.x + _inst.vx, _inst.y + _inst.vy), 1.75, 12, _inst.attack);
+          break;
+
+        case obj_enemy_bubble:
+          link_hit(point_direction(_inst.x, _inst.y, x, y), 1.25, 12, _inst.attack, MAGIC_AMOUNT_BASE_UNIT * 2);
+          break;
+
+        case obj_enemy_moving_spike_block:
+          link_hit(point_direction(_inst.x, _inst.y, x, y), 2, 12, _inst.attack);
+          break;
+
+        case obj_boss_aghanim:
+          link_hit(point_direction(_inst.x, _inst.y, x, y), 3.5, 12, _inst.attack);
+          break;
+
+        case obj_enemy_guru:
+          link_hit(point_direction(_inst.x, _inst.y, x, y), 1.5, 12, _inst.attack, MAGIC_AMOUNT_BASE_UNIT * _inst.Type * 2);
+          break;
+
+        default:
+
+          if (_inst.object_index == obj_enemy_bari && _inst.can_shock) { // Special case for Bari, shock Link if he touches them while electric
+            link_shock(_inst);
+          } else {
+            link_hit(point_direction(_inst.x, _inst.y, x, y), 1.25, 12, _inst.attack);
+          }
+          break;
+      }
+      exit;
+    }
+  }
+
+  with (hit_box) {
+    _inst = instance_place(x, y, obj_soldier_weapon);
+  }
+  var _dir;
+  if (_inst != noone) {
+    if (_inst.floor_level == floor_level && (_inst.can_hurt_link_when_soldier_hurt || enemy_can_hurt_link(_inst.soldier_inst))) {
+      switch (_inst.object_index) {
+        default:
+          _dir = point_direction(_inst.x, _inst.y, x, y);
+          break;
+        case obj_soldier_weapon_mace:
+          _dir = angle_check(_inst.spin_angle + 90);
+          break;
+      }
+      link_hit(_dir, 1.25, 12, _inst.soldier_inst.attack);
+      exit;
+    }
+  }
+
+  _inst = instance_place(x, y, obj_projectile);
+  if (_inst != noone) {
+    if (_inst.enemy && _inst.floor_level == floor_level) {
+      var _shield_hit = shield_hit(_inst, _inst.x, _inst.y);
+
+      if (_shield_hit) {
+        switch (_inst.object_index) {
+          default:
+            instance_create_layer(_inst.x, _inst.y, "ObjsHigher_" + get_floor_level_string(floor_level), obj_wall_hit, { play_sound: false });
+            audio_play_sound(snd_shield, 1, false);
+            break;
+          case obj_bone:
+            break;
+        }
+      } else {
+        link_hit(point_direction(_inst.x, _inst.y, x, y), _inst.hit_v, _inst.hit_time, _inst.damage);
+      }
+
+      with (_inst) {
+        if (link_touch_destroy) {
+          switch (object_index) {
+            default:
+              instance_destroy(id);
+              break;
+            case obj_bone:
+              destroyed = true;
+              break;
+          }
+        }
+      }
+    }
+  }
+}
+
+/// @function enemy_can_hurt_link(_inst)
+/// @desc Checks whether touching an enemy hurts Link right now.
+/// @self Id.Instance
+/// @param {Id.Instance} _inst Enemy to check
+/// @return {Bool} True if it does
+function enemy_can_hurt_link(_inst) {
+  return !global.paused && _inst.can_hurt_link && (_inst.floor_level == floor_level || _inst.floor_level == UPPER_LOWER) && _inst.state != ENEMY_STATE.KNOCK_BACK && _inst.state != ENEMY_STATE.PUSH_BACK && _inst.state != ENEMY_STATE.IDLE && _inst.state != ENEMY_STATE.WAKE && _inst.state != ENEMY_STATE.SLEEP && _inst.state != ENEMY_STATE.STUNNED && _inst.state != ENEMY_STATE.FROZEN && _inst.state != ENEMY_STATE.ON_FIRE && _inst.state != ENEMY_STATE.STONE;
+}
+
+/// @function link_hit(_dir, _speed, _time, _max_attack_points, [_magic])
+/// @desc Hurts Link and knocks him back, unless he is in a state that protects him.
+/// @self Id.Instance
+/// @param {Real} _dir Angle to knock him back at
+/// @param {Real} _speed Speed in pixels per frame
+/// @param {Real} _time Number of frames
+/// @param {Real} _max_attack_points Attack points before Link's defense is subtracted
+/// @param {Real} [_magic] Magic to take away
+function link_hit(_dir, _speed, _time, _max_attack_points, _magic = 0) {
+  if (state == LINK_STATE.HIT || state == LINK_STATE.DESCENDING || state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.FALLING_OVER_EDGE || state == LINK_STATE.FALLING || invincible || (cape && state != LINK_STATE.SHOCKED))
+    exit;
+
+  var _damage = enemy_attack(_max_attack_points);
+  health_add(-_damage);
+
+  if (LINK_HEALTH <= 0)
+    exit;
+
+  if (_magic > 0 && global.inventory.ItemData[ITEM_CLASS.MAGIC].Amount > 0) {
+    magic_use(_magic);
+    audio_play_sound(snd_magic_meter, 1, false);
+  }
+
+  link_throw();
+  link_update_state(LINK_STATE.HIT);
+
+  link_bounce_back(_dir, _speed, _time, false);
+}
+
+/// @function link_enable_flashing()
+/// @desc Makes Link invincible and flashing for a moment.
+/// @self Id.Instance
+function link_enable_flashing() {
+  invincible = true;
+  hit_flashing_status = true;
+  alarm[4] = hit_flashing_length; // Stay invincible/flashing for this long
+  alarm[5] = hit_flashing_delay; // Flashing alarm
+}
+
+/// @function link_check_spikes()
+/// @desc Checks whether Link is touching spikes.
+/// @self Id.Instance
+function link_check_spikes() {
+  if (invincible || cape)
+    exit;
+
+  var _spike_block_inst = instance_place(x + vx, y + vy, obj_spike_block);
+  if (_spike_block_inst != noone) {
+    link_hit(point_direction(_spike_block_inst.x + 8, _spike_block_inst.y + 8, x, y), carrying_speed, 12, _spike_block_inst.damage);
+    exit;
+  }
+
+  if (pendant_check(PENDANT.PROTECTION))
+    exit;
+
+  if (on_spike_tile(get_floor_level_tmid("Tiles_Floor", x, y), x, y)) {
+    link_hit(0, 0, 1, 1.5);
+  }
+}

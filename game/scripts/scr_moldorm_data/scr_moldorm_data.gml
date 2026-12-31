@@ -1,0 +1,6 @@
+enum MOLDORM_SECTION {
+  BODY_L1,
+  BODY_L2,
+  BODY_S,
+  TAIL
+}

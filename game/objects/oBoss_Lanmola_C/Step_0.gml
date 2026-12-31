@@ -1,2 +1,0 @@
-if(global.Paused) ObjPause();
-

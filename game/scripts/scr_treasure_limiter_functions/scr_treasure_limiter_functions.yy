@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_treasure_limiter_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_treasure_limiter_functions",
+  "parent":{
+    "name":"Items",
+    "path":"folders/Scripts/Global/Items.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

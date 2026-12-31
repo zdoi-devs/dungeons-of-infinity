@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_claw_machine_motor",
+  "audioGroupId":{
+    "name":"audiogroup_SFX",
+    "path":"audiogroups/audiogroup_SFX",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":28.056,
+  "exportDir":"",
+  "name":"snd_claw_machine_motor",
+  "parent":{
+    "name":"Claw",
+    "path":"folders/Sounds/Sound Effects/Claw.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_claw_machine_motor.wav",
+  "volume":0.6,
+}

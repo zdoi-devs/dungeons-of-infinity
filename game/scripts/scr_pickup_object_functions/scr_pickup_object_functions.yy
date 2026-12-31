@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_pickup_object_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_pickup_object_functions",
+  "parent":{
+    "name":"Level",
+    "path":"folders/Scripts/Global/Level.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

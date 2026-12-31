@@ -1,0 +1,114 @@
+enum MENU_INDEX {
+  NAME_SELECT,
+  NEW_GAME,
+  CONTINUE_GAME,
+  NEW_GAME_START,
+  OPTIONS,
+  NEW_USER,
+  USER,
+  USER_DELETE,
+  STATS,
+  CHEATS,
+  CHARACTER,
+  GEAR,
+  CHALLENGES,
+  CONTROLS,
+  CONTROLS_GAMEPAD,
+  CONTROLS_KEYBOARD,
+  SETTINGS,
+  CHEAT_WARNING,
+
+  FIRST_GENERATED // Pages built from data at runtime, from menu_new_page_index
+}
+
+// Pages of the in-game pause menu (obj_menu_game)
+enum GAME_MENU_PAGE {
+  MAIN,
+  OPTIONS,
+  CHEATS,
+  CHEAT_WARNING,
+  QUIT
+}
+
+#macro CHEAT_WARNING_MSG text_get("menu.cheats.warning")
+
+// Cells of the name entry grid, row by row. The last row holds the buttons, two cells each:
+// "!" and "@" are OK, "#" and "$" are Back
+global.new_user_chr_map = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", ".", ",", "!", "@", "#", "$", " ", " ", " ", " ", " ", " ", " ", " ", " "];
+global.letter_grid_spacing_w = 13;
+global.letter_grid_spacing_h = 18;
+global.letter_grid_columns = 13;
+global.letter_grid_rows = 6;
+#macro LETTER_GRID_SPEED 2 // Pixels the crosshair moves per frame
+#macro NAME_MAX_LENGTH 8
+
+global.menu_font = font_add_sprite(spr_font_green, ord(" "), true, 0);
+global.menu_font_prop = font_add_sprite(spr_font_green_unprop, ord(" "), false, 0);
+global.menu_font_innactive = font_add_sprite(spr_font_grey, ord(" "), true, 0);
+global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0);
+/*
+  A menu page lists row structs that are passed to menu_create.
+  Each row is dynamically generated; A page's size is simply how many rows it was given.
+
+  Row callbacks are rebound to obj_menu and are always called with the row struct as their first argument,
+  so any extra fields given to a row (e.g. { Key: "Inf_Health" }) can be used as that row's data.
+
+  Pages with value rows (toggles/sliders) are editable. Changes apply live so they can be previewed,
+  but the values are remembered when the page is opened through a link row. Back puts them back the way
+  they were (the Back row reads "Discard" while there are unsaved changes), and only Save keeps them.
+*/
+
+#macro MENU_TOP_Y 70 // Y of the first row of a title menu page
+#macro MENU_VISIBLE_ROWS 7 // Rows that fit in a window at 16px spacing; longer pages scroll
+#macro MENU_CHARACTER_COLUMNS 3 // Characters per row on the character page
+#macro MENU_SLIDER_W 40
+#macro MENU_SLIDER_STEP 0.01
+#macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
+#macro MENU_SLIDER_REPEAT_RATE 2 // Frames between repeats after that
+
+// Labels of the controls pages, in the same order as global.binding_verbs
+global.menu_control_labels[INPUT_INDEX.GAMEPAD] = [
+  "menu.controls.gamepad.sword",
+  "menu.controls.gamepad.action",
+  "menu.controls.gamepad.item",
+  "menu.controls.gamepad.map",
+  "menu.controls.gamepad.strafe",
+  "menu.controls.gamepad.inventory",
+  "menu.controls.gamepad.menu",
+  "menu.controls.gamepad.hud"
+];
+global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
+  "menu.controls.keyboard.up",
+  "menu.controls.keyboard.down",
+  "menu.controls.keyboard.left",
+  "menu.controls.keyboard.right",
+  "menu.controls.keyboard.sword",
+  "menu.controls.keyboard.action",
+  "menu.controls.keyboard.item",
+  "menu.controls.keyboard.map",
+  "menu.controls.keyboard.strafe",
+  "menu.controls.keyboard.inventory",
+  "menu.controls.keyboard.menu",
+  "menu.controls.keyboard.hud"
+];
+
+/// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)
+/// @desc One axis of the crosshair on the name entry page. The horizontal and vertical movement are
+/// independent, but follow the same rules (see letter_grid_step_axis).
+/// @constructor
+/// @param {Real} _spacing Pixels between two cells
+/// @param {Real} _cell_count Number of columns or rows
+/// @param {Real} _rebound_distance The crosshair slides back if the key is let go with at least this many
+/// pixels left to the next cell
+function letter_grid_axis(_spacing, _cell_count, _rebound_distance) constructor {
+  spacing = _spacing;
+  cell_count = _cell_count;
+  rebound_distance = _rebound_distance;
+
+  origin = 0; // Position of the first cell on screen
+  pos = 0;
+  target = 0; // Position of the cell it is moving to. Same as pos while resting
+  cell = 0; // Column or row at pos
+  dir = 0; // 1 is right or down, -1 is left or up
+  is_rebounding = false;
+}

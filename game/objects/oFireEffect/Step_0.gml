@@ -1,3 +1,0 @@
-if(!CanPause) exit;
-
-PauseObj

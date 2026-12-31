@@ -1,14 +1,17 @@
-# Normalize line endings for text files
-* text=auto eol=crlf
+# Use LF line endings for text files on every system (Linux, macOS and Windows)
+* text=auto eol=lf
 
 # GameMaker source: keep diffs readable
-*.au3   text          # AutoIt
-*.fsh   text          # Fragment Shader
-*.gml   text diff     # GameMaker Language
+# au3: AutoIt, fsh: Fragment Shader, gml: GameMaker Language
+# vsh: Vertex Shader, yy: GameMaker Resource Metadata
+# yyp: GameMaker Project
+*.au3   text
+*.fsh   text
+*.gml   text diff
 *.resource_order text
-*.vsh   text          # Vertex Shader
-*.yy    text          # GameMaker Resource Metadata
-*.yyp   text          # GameMaker Project
+*.vsh   text
+*.yy    text
+*.yyp   text
 
 # Generated / single-line JSON data blobs (huge, not diffable)
 game/datafiles/data/data_*  filter=lfs diff=lfs merge=lfs -text
@@ -21,26 +24,32 @@ data/sample-saves/data_*    filter=lfs diff=lfs merge=lfs -text
 *.wav  filter=lfs diff=lfs merge=lfs -text
 
 # Art sources and large images (game sprite PNGs stay in regular git)
-*.aseprite filter=lfs diff=lfs merge=lfs -text  # Aseprite
-*.ase      filter=lfs diff=lfs merge=lfs -text  # Aseprite
-*.avi      filter=lfs diff=lfs merge=lfs -text  # AVI video
-*.bmp      filter=lfs diff=lfs merge=lfs -text  # Bitmap
-*.gif      filter=lfs diff=lfs merge=lfs -text  # GIF
-*.jpg      filter=lfs diff=lfs merge=lfs -text  # JPG
-*.jpeg     filter=lfs diff=lfs merge=lfs -text  # JPG
-*.mp4      filter=lfs diff=lfs merge=lfs -text  # MP4 video
-*.psd      filter=lfs diff=lfs merge=lfs -text  # Photoshop Document
-*.webp     filter=lfs diff=lfs merge=lfs -text  # WebP image
+# aseprite, ase: Aseprite, avi: AVI video, bmp: Bitmap, mp4: MP4 video
+# psd: Photoshop Document, webp: WebP image
+*.aseprite filter=lfs diff=lfs merge=lfs -text
+*.ase      filter=lfs diff=lfs merge=lfs -text
+*.avi      filter=lfs diff=lfs merge=lfs -text
+*.bmp      filter=lfs diff=lfs merge=lfs -text
+*.gif      filter=lfs diff=lfs merge=lfs -text
+*.jpg      filter=lfs diff=lfs merge=lfs -text
+*.jpeg     filter=lfs diff=lfs merge=lfs -text
+*.mp4      filter=lfs diff=lfs merge=lfs -text
+*.psd      filter=lfs diff=lfs merge=lfs -text
+*.webp     filter=lfs diff=lfs merge=lfs -text
 
 # Documents
-*.docx  filter=lfs diff=lfs merge=lfs -text # Word Text Document
-*.mhtml filter=lfs diff=lfs merge=lfs -text # HTML
-*.pdf   filter=lfs diff=lfs merge=lfs -text # PDF
-*.xlsx  filter=lfs diff=lfs merge=lfs -text # Excel Spreadsheet
+# docx: Word Text Document, xlsx: Excel Spreadsheet
+*.docx  filter=lfs diff=lfs merge=lfs -text
+*.mhtml filter=lfs diff=lfs merge=lfs -text
+*.pdf   filter=lfs diff=lfs merge=lfs -text
+*.xlsx  filter=lfs diff=lfs merge=lfs -text
 
 # Native binaries used by GameMaker extensions
-*.bin   filter=lfs diff=lfs merge=lfs -text # Binary
-*.dll   filter=lfs diff=lfs merge=lfs -text # Windows Dynamic Link Library
-*.dylib filter=lfs diff=lfs merge=lfs -text # macOS Dynamic Link Library
-*.so    filter=lfs diff=lfs merge=lfs -text # Linux/Android Dynamic Link Library
-*.zip   filter=lfs diff=lfs merge=lfs -text # ZIP Archive
+# bin: Binary, dll: Windows Dynamic Link Library
+# dylib: macOS Dynamic Link Library, so: Linux/Andoid Dynamic Link Library
+# zip: ZIP archive
+*.bin   filter=lfs diff=lfs merge=lfs -text
+*.dll   filter=lfs diff=lfs merge=lfs -text
+*.dylib filter=lfs diff=lfs merge=lfs -text
+*.so    filter=lfs diff=lfs merge=lfs -text
+*.zip   filter=lfs diff=lfs merge=lfs -text

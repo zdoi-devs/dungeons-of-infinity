@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_link_resource_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_link_resource_functions",
+  "parent":{
+    "name":"Player",
+    "path":"folders/Scripts/Global/Player.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

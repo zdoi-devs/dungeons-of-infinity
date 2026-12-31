@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "alexdotpink.gamemaker-toolkit",
     "esbenp.prettier-vscode",
     "nifty.nifty-team-settings"
   ]

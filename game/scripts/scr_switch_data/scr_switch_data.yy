@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_switch_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_switch_data",
+  "parent":{
+    "name":"Level",
+    "path":"folders/Scripts/Data/Level.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

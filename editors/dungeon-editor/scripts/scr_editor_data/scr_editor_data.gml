@@ -1,0 +1,1 @@
+#macro DUNGEON_GRID_MAX 8

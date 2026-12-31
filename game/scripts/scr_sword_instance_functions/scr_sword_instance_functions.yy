@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_sword_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_sword_instance_functions",
+  "parent":{
+    "name":"Player",
+    "path":"folders/Scripts/Instance/Player.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

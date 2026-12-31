@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_zerberk_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_zerberk_instance_functions",
+  "parent":{
+    "name":"Minigames",
+    "path":"folders/Scripts/Instance/Minigames.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_shader_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_shader_functions",
+  "parent":{
+    "name":"Rendering",
+    "path":"folders/Scripts/Global/Rendering.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

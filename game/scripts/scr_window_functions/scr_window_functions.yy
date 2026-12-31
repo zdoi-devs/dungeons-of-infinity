@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_window_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_window_functions",
+  "parent":{
+    "name":"System",
+    "path":"folders/Scripts/Global/System.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

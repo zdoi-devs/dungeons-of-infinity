@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_direction_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_direction_instance_functions",
+  "parent":{
+    "name":"Math",
+    "path":"folders/Scripts/Instance/Math.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

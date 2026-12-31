@@ -1,1 +1,0 @@
-ObjSetImageSpeed(1);

@@ -1,4 +1,4 @@
-//Output folder: C:\Users\justi\AppData\Local\Zelda
+//Output folder: %APPDATA%\Local\Zelda
 
 
 *******Bugs*******

@@ -1,0 +1,7 @@
+#macro MAX_ROOM_LIGHTS 48
+
+enum MOSAIC_TYPE {
+  WARP,
+  SHOCK,
+  SICK
+}

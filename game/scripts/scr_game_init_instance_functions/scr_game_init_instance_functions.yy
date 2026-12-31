@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_game_init_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_game_init_instance_functions",
+  "parent":{
+    "name":"System",
+    "path":"folders/Scripts/Instance/System.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,247 @@
+/// @function menu_item(_label, [_on_select], [_fields])
+/// @desc Builds a menu row.
+/// @self Id.Instance
+/// @param {String} _label Text of the row. A "{s}" prefix adds 8 px of space above it
+/// @param {Function} [_on_select] Called as on_select(row) when the row is confirmed
+/// @param {Struct} [_fields] Extra fields for the row. on_draw(row, win_x, y) draws next to the row;
+/// title(row) returns the window title while the row is selected
+/// @return {Struct} The row
+function menu_item(_label, _on_select = undefined, _fields = undefined) {
+  var _gap = string_copy(_label, 1, 3) == "{s}";
+  var _item = {
+    label: _gap ? string_delete(_label, 1, 3) : _label,
+    gap: _gap,
+    on_select: menu_bind(_on_select),
+    on_draw: undefined,
+    title: undefined,
+    is_back: false,
+    get: undefined,
+    set: undefined,
+    slider: false,
+    min_value: 0,
+    max_value: 1,
+    blip: false
+  };
+  if (_fields != undefined) {
+    var _names = variable_struct_get_names(_fields);
+    for (var i = 0; i < array_length(_names); i++) {
+      _item[$ _names[i]] = _fields[$ _names[i]];
+    }
+    _item.on_draw = menu_bind(_item.on_draw);
+    _item.title = menu_bind(_item.title);
+    if (variable_struct_exists(_item, "on_set"))
+      _item.on_set = menu_bind(_item.on_set);
+  }
+  return _item;
+}
+
+/// @function menu_toggle(_label, _get, _set, [_fields])
+/// @desc Builds an On/Off row. Left, right or confirm flips it.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {Function} _get Called as get(row), returns the current value
+/// @param {Function} _set Called as set(value, row), stores a new value
+/// @param {Struct} [_fields] Extra fields copied onto the row
+/// @return {Struct} The row
+function menu_toggle(_label, _get, _set, _fields = undefined) {
+  var _item = menu_item(_label, undefined, _fields);
+  _item.get = menu_bind(_get);
+  _item.set = menu_bind(_set);
+  return _item;
+}
+
+/// @function menu_slider(_label, _get, _set, [_min], [_max], [_blip], [_fields])
+/// @desc Builds a percentage slider. Holding left or right repeats.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {Function} _get Called as get(row), returns the current value
+/// @param {Function} _set Called as set(value, row), stores a new value
+/// @param {Real} [_min] Lowest value
+/// @param {Real} [_max] Highest value
+/// @param {Bool} [_blip] True to play a tick while sliding
+/// @param {Struct} [_fields] Extra fields copied onto the row
+/// @return {Struct} The row
+function menu_slider(_label, _get, _set, _min = 0, _max = 1, _blip = false, _fields = undefined) {
+  var _item = menu_toggle(_label, _get, _set, _fields);
+  _item.slider = true;
+  _item.min_value = _min;
+  _item.max_value = _max;
+  _item.blip = _blip;
+  return _item;
+}
+
+/// @function menu_global_toggle(_label, _global, [_on_set])
+/// @desc Builds an On/Off row bound to a global variable.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {String} _global Name of the global variable
+/// @param {Function} [_on_set] Runs after each change
+/// @return {Struct} The row
+function menu_global_toggle(_label, _global, _on_set = undefined) {
+  return menu_toggle(_label, menu_get_global, menu_set_global, { global_name: _global, on_set: _on_set });
+}
+
+/// @function menu_global_slider(_label, _global, [_min], [_max], [_on_set], [_blip])
+/// @desc Builds a slider bound to a global variable.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {String} _global Name of the global variable
+/// @param {Real} [_min] Lowest value
+/// @param {Real} [_max] Highest value
+/// @param {Function} [_on_set] Runs after each change
+/// @param {Bool} [_blip] True to play a tick while sliding
+/// @return {Struct} The row
+function menu_global_slider(_label, _global, _min = 0, _max = 1, _on_set = undefined, _blip = false) {
+  return menu_slider(_label, menu_get_global, menu_set_global, _min, _max, _blip, { global_name: _global, on_set: _on_set });
+}
+
+/// @function menu_link_main(_label, _menu_index, [_fields])
+/// @desc Builds a row that opens another page in the main (left) window and takes a snapshot of its
+/// values.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
+/// @param {Struct} [_fields] Extra fields copied onto the row
+/// @return {Struct} The row
+function menu_link_main(_label, _menu_index, _fields = {}) {
+  _fields.target = _menu_index;
+  return menu_item(_label, function(_row) {
+    win_main_activate(_row.target);
+    menu_take_snapshot(_row.target);
+  }, _fields);
+}
+
+/// @function menu_link_side(_label, _menu_index, [_sound], [_fields])
+/// @desc Builds a row that opens another page beside the main window, in the options (right) window, and
+/// takes a snapshot of its values.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
+/// @param {Asset.GMSound} [_sound] Sound to play
+/// @param {Struct} [_fields] Extra fields copied onto the row
+/// @return {Struct} The row
+function menu_link_side(_label, _menu_index, _sound = snd_text_done, _fields = {}) {
+  _fields.target = _menu_index;
+  _fields.sound = _sound;
+  return menu_item(_label, function(_row) {
+    win_options_activate(_row.target, _row.sound);
+    menu_take_snapshot(_row.target);
+  }, _fields);
+}
+
+/// @function menu_link_swap(_label, _menu_index, [_fields])
+/// @desc Builds a row that replaces the page in the options window and takes a snapshot of the new page's
+/// values.
+/// @self Id.Instance
+/// @param {String} _label Text shown on the menu row
+/// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
+/// @param {Struct} [_fields] Extra fields copied onto the row
+/// @return {Struct} The row
+function menu_link_swap(_label, _menu_index, _fields = {}) {
+  _fields.target = _menu_index;
+  return menu_item(_label, function(_row) {
+    win_options_swap(_row.target);
+    menu_take_snapshot(_row.target);
+  }, _fields);
+}
+
+/// @function menu_back_item([_label])
+/// @desc Builds a row that leaves the page and discards unsaved changes.
+/// @self Id.Instance
+/// @param {String} [_label] Text shown on the menu row
+/// @return {Struct} The row
+function menu_back_item(_label = text_get("menu.back")) {
+  return menu_item(_label, menu_back, { is_back: true });
+}
+
+/// @function menu_save_item([_label])
+/// @desc Builds a row that saves the page (running its on_save function) and leaves it.
+/// @self Id.Instance
+/// @param {String} [_label] Text shown on the menu row
+/// @return {Struct} The row
+function menu_save_item(_label = text_get("menu.save")) {
+  return menu_item(_label, menu_save);
+}
+
+/// @function menu_row_y(_menu_index, _row)
+/// @desc Returns the y position of a row, including scrolling.
+/// @self Id.Instance
+/// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
+/// @param {Real} _row Index of the row
+/// @return {Real} Y position
+function menu_row_y(_menu_index, _row) {
+  return menu_y[_menu_index][_row] - (menu_y[_menu_index][menu_scroll[_menu_index]] - menu_y[_menu_index][0]);
+}
+
+/// @function menu_is_row_visible(_menu_index, _row)
+/// @desc Checks whether a row is scrolled into view.
+/// @self Id.Instance
+/// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
+/// @param {Real} _row Index of the row
+/// @return {Bool} True if it is visible
+function menu_is_row_visible(_menu_index, _row) {
+  var _scroll = menu_scroll[_menu_index];
+  return _row >= _scroll && _row < _scroll + menu_visible_rows[_menu_index];
+}
+
+/// @function menu_selected_row()
+/// @desc Returns the selected row of the active page.
+/// @self Id.Instance
+/// @return {Struct} The row, or undefined for pages without rows
+function menu_selected_row() {
+  if (menu_count[menu_active_index] == 0)
+    return undefined;
+  return menu[menu_active_index][menu_win_main_active ? selector_index_main : selector_index_options];
+}
+
+/// @function menu_row_select(_row)
+/// @desc Confirms a row: runs its action, or flips it if it is a toggle.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_item
+function menu_row_select(_row) {
+  if (_row.on_select != undefined)
+    _row.on_select(_row);
+  else if (menu_row_has_value(_row) && !_row.slider)
+    menu_row_change(_row, 1);
+}
+
+/// @function menu_row_change(_row, _dir)
+/// @desc Changes the value of a row: toggles flip, sliders take one step.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_item
+/// @param {Real} _dir Direction of the change (-1 or 1)
+function menu_row_change(_row, _dir) {
+  if (!_row.slider) {
+    _row.set(!_row.get(_row), _row);
+    audio_play_sound(snd_text, 1, false);
+    return;
+  }
+
+  var _old = _row.get(_row);
+  var _new = clamp(round((_old + (_dir * MENU_SLIDER_STEP)) * 100) / 100, _row.min_value, _row.max_value);
+  if (_new == _old)
+    return;
+
+  _row.set(_new, _row);
+  if (_row.blip && current_time - menu_last_blip > 150) {
+    audio_play_sound(snd_text, 1, false);
+    menu_last_blip = current_time;
+  }
+}
+
+/// @function menu_row_hold(_row)
+/// @desc Handles left or right being held on a value row. Call it every frame the row is selected.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_item
+function menu_row_hold(_row) {
+  var _dir = (input_check("menu_right") ? 1 : 0) - (input_check("menu_left") ? 1 : 0);
+  if (_dir == 0) {
+    menu_hold_frames = 0;
+    return;
+  }
+
+  var _repeat = _row.slider && menu_hold_frames > MENU_SLIDER_REPEAT_DELAY && (menu_hold_frames mod MENU_SLIDER_REPEAT_RATE == 0);
+  if (menu_hold_frames == 0 || _repeat)
+    menu_row_change(_row, _dir);
+  menu_hold_frames++;
+}

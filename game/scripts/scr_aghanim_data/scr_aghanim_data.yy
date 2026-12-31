@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_aghanim_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_aghanim_data",
+  "parent":{
+    "name":"Bosses",
+    "path":"folders/Scripts/Data/Bosses.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

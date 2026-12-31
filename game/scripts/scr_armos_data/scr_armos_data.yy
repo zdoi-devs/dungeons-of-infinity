@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_armos_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_armos_data",
+  "parent":{
+    "name":"Bosses",
+    "path":"folders/Scripts/Data/Bosses.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

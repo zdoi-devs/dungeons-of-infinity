@@ -17,7 +17,6 @@ desktop.ini
 *.exe
 **/tmp/
 editors/dungeon-editor/Dungeon Editor/
-editors/template-editor/Template Editor/
 
 # Environment Variables
 env/*

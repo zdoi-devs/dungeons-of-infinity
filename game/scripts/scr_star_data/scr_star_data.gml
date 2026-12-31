@@ -1,0 +1,1 @@
+#macro MIN_ENEMIES_FOR_STAR 9

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_switch_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_switch_functions",
+  "parent":{
+    "name":"Level",
+    "path":"folders/Scripts/Global/Level.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

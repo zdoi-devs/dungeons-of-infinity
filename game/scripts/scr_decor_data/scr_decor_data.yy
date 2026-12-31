@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_decor_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_decor_data",
+  "parent":{
+    "name":"Dungeon",
+    "path":"folders/Scripts/Data/Dungeon.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

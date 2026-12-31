@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_bomb_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_bomb_functions",
+  "parent":{
+    "name":"Items",
+    "path":"folders/Scripts/Global/Items.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

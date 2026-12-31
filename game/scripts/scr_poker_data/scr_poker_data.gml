@@ -1,0 +1,27 @@
+enum POKER_STATE {
+  IDLE,
+  DEAL1,
+  HOLD,
+  DEAL2,
+  WIN
+}
+
+enum POKER_SUIT {
+  HEART,
+  CLUB,
+  DIAMOND,
+  SPADE
+}
+
+enum POKER_HAND {
+  NOTHING,
+  PAIR,
+  TWO_PAIR,
+  THREE,
+  STRAIGHT,
+  FLUSH,
+  FULL_HOUSE,
+  FOUR,
+  STRAIGHT_FLUSH,
+  ROYAL
+}

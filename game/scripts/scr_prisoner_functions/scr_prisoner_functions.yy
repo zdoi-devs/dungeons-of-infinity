@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_prisoner_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_prisoner_functions",
+  "parent":{
+    "name":"NPCs",
+    "path":"folders/Scripts/Global/NPCs.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

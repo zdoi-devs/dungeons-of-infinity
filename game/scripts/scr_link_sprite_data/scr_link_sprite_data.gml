@@ -1,0 +1,13 @@
+enum LINK_CHARACTER {
+  LINK,
+  GIRL,
+  MONKEY,
+  FROG,
+  FOX,
+  PENGUIN,
+  RABBIT,
+  WOLF,
+  MOUSE
+}
+
+#macro LINK_CHARACTERS 9

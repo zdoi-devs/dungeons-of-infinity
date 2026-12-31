@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_zora_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_zora_instance_functions",
+  "parent":{
+    "name":"NPCs",
+    "path":"folders/Scripts/Instance/NPCs.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
