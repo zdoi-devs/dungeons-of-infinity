@@ -54,7 +54,7 @@ async function check_colors(env) {
               // Gather information about this guild member
               const member = data
               const user = member.user
-              const username = user.username
+              const username = member?.nick ?? user?.global_name ?? user?.username
               const avatarHash = member.avatar ?? user.avatar
               const avatarURL = avatarHash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.png` : null
               // Set author to username and avatar
@@ -436,7 +436,7 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "ID",
-          value: `\`${env.PULL_ID}\``
+          value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`
         }
       )
   
