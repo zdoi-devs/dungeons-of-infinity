@@ -2,7 +2,12 @@
 name: Continuous Integration
 
 # fire on
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issues:
+    types: [opened]
 
 jobs:
   # Build and send Discord Notification
