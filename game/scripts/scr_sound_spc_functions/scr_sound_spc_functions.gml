@@ -14,7 +14,7 @@ function sound_spc_load() {
   var _table = json_parse(buffer_read(_buffer, buffer_string));
   buffer_delete(_buffer);
 
-  global.spc_sound_gain = _table.Gain;
+  global.sound_gain = _table.Gain;
 
   var _files = {}; // Several sounds can use the same file
   var _names = variable_struct_get_names(_table.Sounds);
@@ -25,7 +25,6 @@ function sound_spc_load() {
       global.spc_sounds[$ _names[i]] = {
         length: _entry.Length,
         endless: _entry[$ "Endless"] ?? false,
-        centered: _entry[$ "Centered"] ?? false,
         parts: _parts
       };
     }
@@ -69,26 +68,25 @@ function sound_spc_load_parts(_entries, _files) {
       pitch: _entry[$ "Pitch"] ?? 1,
       speed: _entry[$ "Speed"] ?? 1,
       delay: _entry[$ "Delay"] ?? 0,
-      length: _entry[$ "Length"] ?? 0
+      length: _entry[$ "Length"] ?? 0,
+      centered: _entry[$ "Centered"] ?? false,
+      echo: _entry[$ "Echo"] ?? true
     });
   }
   return _parts;
 }
 
-/// @function sound_spc_play(_sound, _loop, _gain, _priority, _pan)
+/// @function sound_spc_play(_sound, _loop, _gain, _priority, _options)
 /// @desc Plays a sound from SPC files. Only the sound system should call this; use sound_play() instead.
 /// @param {String} _sound Name of the sound in the table
 /// @param {Bool} _loop True to loop it
 /// @param {Real} _gain Volume from 0 to 1
 /// @param {Real} _priority Not used: if too many play at once, the oldest one ends
-/// @param {Real} _pan From -1 (left) to 1 (right). Sounds that are centered in the table ignore it
+/// @param {Struct} _options The pan and echo that sound_play() was given, and screen_pan, from sound_get_pan()
 /// @return {Struct} The playing sound, or noone
-function sound_spc_play(_sound, _loop, _gain, _priority, _pan) {
+function sound_spc_play(_sound, _loop, _gain, _priority, _options) {
   var _entry = global.spc_sounds[$ _sound];
   var _repeat_after = (_loop && !_entry.endless) ? _entry.length : 0;
-
-  if (_entry.centered)
-    _pan = 0;
 
   var _playing = {
     effects: [],
@@ -103,10 +101,12 @@ function sound_spc_play(_sound, _loop, _gain, _priority, _pan) {
     var _length = 0;
     if (!_loop)
       _length = _part.length > 0 ? _part.length : _entry.length;
+    var _pan = _options.pan ?? (_part.centered ? 0 : _options.screen_pan);
+    var _echo = _options.echo ?? sound_spc_part_echo(_part);
 
     var _id = spc_sfx_play(
       _part.data, SPC_SFX_FREE_CHANNEL, sound_spc_part_gain(_part.gain, _gain), _part.pitch, _pan, _part.speed,
-      _part.delay, _length, _repeat_after, true
+      _part.delay, _length, _repeat_after, _echo
     );
     if (_id != 0)
       array_push(_playing.effects, { id: _id, gain: _part.gain });
@@ -115,13 +115,23 @@ function sound_spc_play(_sound, _loop, _gain, _priority, _pan) {
   return array_length(_playing.effects) > 0 ? _playing : noone;
 }
 
+/// @function sound_spc_part_echo(_part)
+/// @desc Returns whether a part of a sound uses the echo of the song. As in A Link to the Past, some never do,
+/// and some songs do not lend it to any.
+/// @param {Struct} _part Part from sound_spc_load_parts()
+/// @return {Real} One of the SPC_SFX_ECHO macros
+function sound_spc_part_echo(_part) {
+  var _song_allows = global.spc_song == noone || global.spc_song.entry.effect_echo;
+  return _part.echo && _song_allows ? SPC_SFX_ECHO_AS_SONG : SPC_SFX_ECHO_OFF;
+}
+
 /// @function sound_spc_part_gain(_part_gain, _gain)
 /// @desc Returns how loud a part of a sound has to be played, with the volume setting applied.
 /// @param {Real} _part_gain Gain of the part in the table
 /// @param {Real} _gain Volume of the sound from 0 to 1
 /// @return {Real} The gain for the SPC player
 function sound_spc_part_gain(_part_gain, _gain) {
-  return _part_gain * _gain * global.spc_sound_gain * global.sfx_vol;
+  return _part_gain * _gain * global.sound_gain * global.sfx_vol;
 }
 
 /// @function sound_spc_stop(_playing)

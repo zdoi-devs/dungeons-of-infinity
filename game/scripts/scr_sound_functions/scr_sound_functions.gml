@@ -1,18 +1,22 @@
-/// @function sound_play(_sound, [_loop], [_gain], [_priority])
+/// @function sound_play(_sound, [_loop], [_gain], [_priority], [_pan], [_echo])
 /// @desc Plays a sound or a song. All sound of the game starts here, whatever format it has.
 /// @param {String} _sound Name of the sound, such as SND_TEXT. Nothing plays if it is noone
 /// @param {Bool} [_loop] True to loop it
 /// @param {Real} [_gain] Volume from 0 to 1
 /// @param {Real} [_priority] Priority of the sound. The least important assets end if too many play at once
+/// @param {Real} [_pan] From -1 (left) to 1 (right). By default it depends on the sound and on where the calling
+/// instance is. Only for sound effects from SPC files
+/// @param {Real} [_echo] One of the SPC_SFX_ECHO macros. By default it depends on the sound and on the song that is
+/// playing. Only for sound effects from SPC files
 /// @return {Struct} The playing sound for the other sound functions, or noone
-function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
+function sound_play(_sound, _loop = false, _gain = 1, _priority = 1, _pan = undefined, _echo = undefined) {
   if (!is_string(_sound))
     return noone;
 
   sound_forget_finished();
 
   var _player = sound_get_player(_sound);
-  var _id = _player.play(_sound, _loop, _gain, _priority, sound_get_pan());
+  var _id = _player.play(_sound, _loop, _gain, _priority, { pan: _pan, screen_pan: sound_get_pan(), echo: _echo });
   if (_id == noone)
     return noone;
 

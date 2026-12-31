@@ -26,6 +26,7 @@ function sound_spc_load_songs(_entries, _files) {
       start: _entry[$ "Start"] ?? 0,
       length: _entry[$ "Length"] ?? 0,
       fade_out: _entry[$ "FadeOut"] ?? 0,
+      effect_echo: _entry[$ "EffectEcho"] ?? true,
       background: _background
     };
   }
@@ -44,16 +45,16 @@ function sound_spc_song_start_updates() {
   time_source_start(global.spc_song_time_source);
 }
 
-/// @function sound_spc_song_play(_sound, _loop, _gain, _priority, _pan)
+/// @function sound_spc_song_play(_sound, _loop, _gain, _priority, _options)
 /// @desc Plays a song from an SPC file, which replaces the current one. Only the sound system should call this;
 /// use sound_play() or music_play() instead.
 /// @param {String} _sound Name of the song in the table
 /// @param {Bool} _loop True to play it until it is stopped. SPC files loop by themselves
 /// @param {Real} _gain Volume from 0 to 1
 /// @param {Real} _priority Not used: there is only one song at a time
-/// @param {Real} _pan Not used: songs are in stereo
+/// @param {Struct} _options Not used: songs are in stereo and have their own echo
 /// @return {Struct} The playing song, or noone
-function sound_spc_song_play(_sound, _loop, _gain, _priority, _pan) {
+function sound_spc_song_play(_sound, _loop, _gain, _priority, _options) {
   sound_spc_song_stop_all();
 
   var _entry = global.spc_songs[$ _sound];
@@ -88,7 +89,7 @@ function sound_spc_song_play(_sound, _loop, _gain, _priority, _pan) {
 /// @param {Struct} _playing The playing song
 /// @return {Real} Volume, before the gain of the song in the table
 function sound_spc_song_volume(_playing) {
-  var _volume = sound_spc_get_gain(_playing) * global.spc_sound_gain * global.music_vol;
+  var _volume = sound_spc_get_gain(_playing) * global.sound_gain * global.music_vol;
 
   if (_playing.length > 0 && _playing.entry.fade_out > 0 && global.spc_song == _playing)
     _volume *= clamp((_playing.length - sound_spc_song_position(_playing)) / _playing.entry.fade_out, 0, 1);

@@ -238,10 +238,12 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
 // How much sound the SPC player prepares in advance, in buffers of 16 ms
 #macro SOUND_SPC_BUFFERS 4
 
-// Sounds and songs that are played from SPC files, by name, and the gain they all have in common. See sound_spc_load()
+// The gain that everything has in common, so that all of it together does not clip. It is in GAME_FILE_SOUNDS
+global.sound_gain = 1;
+
+// Sounds and songs that are played from SPC files, by name. See sound_spc_load()
 global.spc_sounds = {};
 global.spc_songs = {};
-global.spc_sound_gain = 1;
 
 // The song that is playing, as sound_spc_song_play() returned it, and the time source that updates it
 global.spc_song = noone;

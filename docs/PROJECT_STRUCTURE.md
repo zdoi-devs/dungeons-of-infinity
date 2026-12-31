@@ -150,18 +150,19 @@ To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Fo
 ```json
 "snd_door_unlock": {"Length": 0.65, "Parts": [
   {"File": "zelda3/sfx/3-14.spc", "Gain": 2.35},
-  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.16, "Length": 0.27},
-  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.27}
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.16, "Length": 0.27, "Centered": true},
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.27, "Centered": true}
 ]}
 ```
 
 - `Length`: seconds until the sound is over. When looped, it starts over each time this has passed.
 - `Endless`: `true` if the SPC file loops by itself, such as rain. When looped, it just plays on instead of starting over.
 - `Parts`: the SPC files that make up the sound. They all start together, unless they have a `Delay` in seconds. If there are more than eight voices, later parts win.
-- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to all sounds.
+- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to everything, sound assets included. It leaves room for a song and several effects at full volume, so raising it can make them clip.
 - `Pitch` and `Speed`: 1 if left out. 0.5 is an octave lower, or half as fast.
 - `Length` of a part: seconds after which only this part ends, counted from the start of the sound.
-- `Centered`: `true` to always play it in the center. Other sounds come from the left, center or right, depending on where on the screen the instance is that plays them.
+- `Centered` of a part: `true` to always play it in the center. Other parts come from the left, center or right, depending on where on the screen the instance is that plays them.
+- `Echo` of a part: `false` if it never uses the echo of the song.
 
 Songs have entries of their own under `Songs`. Only one SPC song can play at a time, and a new one replaces it:
 
@@ -170,8 +171,13 @@ Songs have entries of their own under `Songs`. Only one SPC song can play at a t
 - `Length`: seconds until the song is over if it is not looped. SPC files contain their intro and loop by themselves, so a song needs only one entry.
 - `FadeOut`: how many seconds before that it starts to fade.
 - `Background`: an SPC sound effect that repeats while the song plays. `Channel` is one that the song does not use.
+- `EffectEcho`: `false` if sound effects get no echo during this song.
 
-Sound effects use the echo of the song that is playing, as on the Super Nintendo.
+Sound effects use the echo of the song that is playing, as on the Super Nintendo. `Centered`, `Echo` and `EffectEcho` follow what *A Link to the Past* does. To choose for a single sound, give `sound_play()` a pan and an echo:
+
+```gml
+sound_play(SND_SECRET, false, 1, 1, 0, SPC_SFX_ECHO_ON); // In the center, with echo
+```
 
 Songs that change with the level are started with `music_play()`.
 

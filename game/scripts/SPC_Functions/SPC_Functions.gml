@@ -23,6 +23,10 @@
 #macro SPC_LOOP_POINT -1          // for spc_find_position()
 #macro SPC_SFX_OWN_CHANNEL -1     // for spc_sfx_play()
 #macro SPC_SFX_FREE_CHANNEL -2    // the same
+#macro SPC_SFX_ECHO_AS_MADE 0     // for the echo of spc_sfx_play() and spc_sfx_set_echo()
+#macro SPC_SFX_ECHO_AS_SONG 1     // the same
+#macro SPC_SFX_ECHO_ON 2          // the same
+#macro SPC_SFX_ECHO_OFF 3         // the same
 
 global.__spc = {
     volume: 100,
@@ -181,9 +185,9 @@ function spc_is_paused()
 /// @param {Real} [delay]  Seconds to wait before it starts. To play effects in a sequence, start them all at once with different delays; that is exact to the sample. It counts as playing meanwhile
 /// @param {Real} [length]  Seconds after which it ends, the delay included, even if it is silent earlier or would go on. 0: when it is over
 /// @param {Real} [repeat_after]  Seconds after which it starts over, again and again. 0: it doesn't
-/// @param {Bool} [song_echo]  Whether it goes to the echo. true: if the song's notes on the same channel do, as in many games. false: if it was made to
+/// @param {Real} [echo]  See spc_sfx_set_echo()
 /// @returns {Real} A number for the other spc_sfx_ functions, or 0 if the file is missing or is not an SPC
-function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch = 1, _pan = 0, _speed = 1, _delay = 0, _length = 0, _repeat_after = 0, _song_echo = false)
+function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch = 1, _pan = 0, _speed = 1, _delay = 0, _length = 0, _repeat_after = 0, _echo = SPC_SFX_ECHO_AS_MADE)
 {
     var _is_file = is_string(_source);
     if (_is_file && !file_exists(_source)) return 0;
@@ -201,7 +205,7 @@ function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch
     if (_delay > 0) __spc_native_sfx_set(_effect, 5, _delay);
     if (_length > 0) __spc_native_sfx_set(_effect, 6, _length);
     if (_repeat_after > 0) __spc_native_sfx_set(_effect, 7, _repeat_after);
-    if (_song_echo) __spc_native_sfx_set(_effect, 9, true);
+    if (_echo != SPC_SFX_ECHO_AS_MADE) spc_sfx_set_echo(_effect, _echo);
 
     __spc_create_player();
     with (global.__spc)
@@ -240,6 +244,12 @@ function spc_sfx_set_speed(_effect, _speed) { return __spc_native_sfx_set(_effec
 /// @param {Real} pan  -1 to 1: 0 is unchanged, -1 takes what is in the middle to the far left, 1 to the far right
 /// @returns {Bool}
 function spc_sfx_set_pan(_effect, _pan) { return __spc_native_sfx_set(_effect, 2, _pan) != 0; }
+
+/// @desc Chooses whether an effect goes to the echo. There is one echo, that of the song, so this does nothing audible if the song has none.
+/// @param {Real} effect  What spc_sfx_play() returned
+/// @param {Real} echo  SPC_SFX_ECHO_AS_MADE: if the effect was made to. SPC_SFX_ECHO_AS_SONG: if the song's notes on the same channel do, as in many games. SPC_SFX_ECHO_ON: always. SPC_SFX_ECHO_OFF: never
+/// @returns {Bool}
+function spc_sfx_set_echo(_effect, _echo) { return __spc_native_sfx_set(_effect, 9, _echo) != 0; }
 
 /// @desc Makes one effect louder or quieter.
 /// @param {Real} effect  What spc_sfx_play() returned
