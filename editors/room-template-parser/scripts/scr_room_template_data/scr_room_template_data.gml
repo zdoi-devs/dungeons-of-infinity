@@ -269,6 +269,9 @@ enum ROOM_TEMPLATE_CLASS {
 #macro FILE_ROOM_TEMPLATES_TILED (DIR_REPOSITORY + "data/room-templates/Room Templates ") // Add the class and ".json"
 #macro FILE_ROOM_TEMPLATES_PARSED (DIR_REPOSITORY + "game/datafiles/data/data_r")
 
+// Turn this on to save an image with the maps of the room templates. It is only meant for development.
+#macro ROOM_TEMPLATE_SAVE_IMAGE_SHEET false
+
 #macro ROOM_TEMPLATE_CLASSES 10
 
 #macro ROOM_TEMPLATE_CLASSES_MAIN_UPPER 2 // 2 for 1x1 and 1x2 room sizes
