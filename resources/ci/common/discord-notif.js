@@ -324,6 +324,15 @@ class PushEvent extends GitHubEvent {
       env.COMMIT_ID = event.after
     }
 
+    // GitHub commit timestamps are ISO 8601; normalize to UTC for Discord.
+    const commitTimestamp = event.commits.at(-1)?.timestamp
+    if (commitTimestamp) {
+      const date = new Date(commitTimestamp)
+      if (!Number.isNaN(date.getTime())) {
+        this.timestamp = date.toISOString()
+      }
+    }
+    
     this.query = event.compare
       ? `compare/${event.before}...${event.after}`
       : `commit/${event.after ?? env.COMMIT_ID}`
@@ -564,6 +573,11 @@ async function prepare_discord_notif() {
   if (env.COMMIT_AVATAR != "") {
     author.avatar = env.COMMIT_AVATAR
     thumbnail.url = env.COMMIT_AVATAR
+  }
+
+  // Event Handler Time, if no timestamp yet
+  if (!timestamp) {
+    timestamp = eventHandler.timestamp
   }
 
   // Repository Updated Time, if no timestamp yet
