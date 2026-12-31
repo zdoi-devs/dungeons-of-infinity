@@ -1,6 +1,6 @@
 /// @function sound_spc_load()
 /// @desc Loads the table of the sounds that are played from SPC files, and those files. Sounds whose files
-/// are missing are left out, so their sound assets are played instead.
+/// are missing are left out. If those have a sound asset, it is played instead.
 function sound_spc_load() {
   if (variable_struct_names_count(global.spc_sounds) > 0)
     exit; // They stay loaded when the game restarts
