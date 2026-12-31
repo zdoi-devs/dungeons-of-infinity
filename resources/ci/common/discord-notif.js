@@ -412,12 +412,15 @@ class PullRequestEvent extends GitHubEvent {
       const headRepoURL =
         pr.head.repo?.html_url ?? `https://github.com/${env.REPO_SLUG}`
 
-      this.fields.push({
-        name: "PR SHA",
-        value:
-          `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
-        inline: true
-      })
+      this.fields.push(
+        {
+          name: "PR SHA",
+          value:
+            `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
+          inline: true
+        },
+        { name: "\u200b", value: "\u200b", inline: true }
+      )
     }
 
     env.EVENT_MESSAGE =
