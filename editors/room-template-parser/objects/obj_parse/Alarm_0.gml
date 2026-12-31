@@ -14,4 +14,7 @@ for (var _class_index = 0; _class_index < ROOM_TEMPLATE_CLASSES; _class_index++)
 
 json_save(FILE_ROOM_TEMPLATES_PARSED, global.templates_room);
 
+if (ROOM_TEMPLATE_SAVE_IMAGE_SHEET)
+  room_templates_generate_image_sheet();
+
 game_end();

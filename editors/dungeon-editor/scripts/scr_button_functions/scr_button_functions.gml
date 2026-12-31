@@ -12,27 +12,22 @@ function button_create(_x, _y, _checkbox, _content = undefined, _font_or_height 
 
   var _button_w = 16;
   var _button_h = 16;
-  if (argument_count == 4) {
-    if (sprite_exists(_content)) {
-      // sprite
-      _obj_inst.button_sprite = _content;
-      _button_w = sprite_get_width(_obj_inst.button_sprite) + 6;
-      _button_h = sprite_get_height(_obj_inst.button_sprite) + 4;
-    }
-  }
-
-  if (argument_count == 5) {
-    if (is_string(_content)) {
-      // text
-      _obj_inst.text = _content;
-      _obj_inst.font = _font_or_height;
-      draw_set_font(_obj_inst.font);
-      _button_w = string_width(_obj_inst.text) + 4;
-      _button_h = string_height(_obj_inst.text) + 3;
-    } else {
-      _button_w = _content;
-      _button_h = _font_or_height;
-    }
+  if (is_string(_content)) {
+    // text
+    _obj_inst.text = _content;
+    _obj_inst.font = _font_or_height;
+    draw_set_font(_obj_inst.font);
+    _button_w = string_width(_obj_inst.text) + 4;
+    _button_h = string_height(_obj_inst.text) + 3;
+  } else if (_font_or_height != undefined) {
+    // width and height
+    _button_w = _content;
+    _button_h = _font_or_height;
+  } else if (_content != undefined && sprite_exists(_content)) {
+    // sprite. Don't use argument_count to detect it, optional parameters are counted even if they are left out
+    _obj_inst.button_sprite = _content;
+    _button_w = sprite_get_width(_obj_inst.button_sprite) + 6;
+    _button_h = sprite_get_height(_obj_inst.button_sprite) + 4;
   }
 
   _obj_inst.W = _button_w;

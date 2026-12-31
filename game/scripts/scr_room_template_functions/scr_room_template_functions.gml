@@ -36,6 +36,9 @@ function room_templates_load() {
       global.unused_room_templates_list[_class_index][_sub_class_index] = ds_list_create();
     }
   }
+
+  if (ROOM_TEMPLATE_SAVE_IMAGE_SHEET)
+    room_templates_generate_image_sheet();
 }
 
 /// @function room_template_get_next_index(_class, _sub_class)
@@ -74,6 +77,87 @@ function room_template_get_index(_class, _sub_class, _name = "", _type = "") {
   }
 
   return -1;
+}
+
+/// @function room_templates_generate_image_sheet()
+/// @desc Saves one image with the maps of all 1x1 rooms of the MAIN_UPPER class, as TemplateSheet.png in
+/// the save folder. Turn on ROOM_TEMPLATE_SAVE_IMAGE_SHEET to use it.
+function room_templates_generate_image_sheet() {
+  var _cell_size = 64; // Pixels per template. The map of a 1x1 room is 32 pixels wide
+  var _columns = 32;
+  var _rows = 64;
+
+  var _image_sheet_surface = surface_create(_cell_size * _columns, _cell_size * _rows);
+
+  surface_set_target(_image_sheet_surface);
+  draw_clear_alpha(c_black, 0);
+
+  var _templates = global.templates_room[ROOM_TEMPLATE_CLASS.MAIN_UPPER][ROOM_SIZE._1X1];
+  for (var _template_index = 0; _template_index < array_length(_templates); _template_index++) {
+    var _x = (_template_index mod _columns) * _cell_size;
+    var _y = (_template_index div _columns) * _cell_size;
+    room_template_draw_map(_templates[_template_index], _x, _y);
+  }
+
+  surface_reset_target();
+  surface_save(_image_sheet_surface, "TemplateSheet.png");
+  surface_free(_image_sheet_surface);
+}
+
+/// @function room_template_draw_map(_template, _x, _y)
+/// @desc Draws the map of a template, with one pixel for each 8x8 tile. It looks like an unexplored room on
+/// the map of the game.
+/// @param {Struct} _template Template to draw
+/// @param {Real} _x X position in pixels
+/// @param {Real} _y Y position in pixels
+function room_template_draw_map(_template, _x, _y) {
+  var _map_w = _template.width / 8;
+  var _map_h = _template.height / 8;
+
+  draw_set_color(#242424);
+  draw_rectangle(_x, _y, _x + _map_w - 1, _y + _map_h - 1, false);
+
+  // The outer two tiles of a room are never part of its map
+  draw_set_color(c_black);
+  draw_rectangle(_x + 2, _y + 2, _x + _map_w - 3, _y + _map_h - 3, false);
+
+  // Walls and ceilings can stand in areas that are out of bounds, so they are drawn last
+  room_template_draw_map_objs(_template, "OutOfBounds", #242424, _x, _y);
+  room_template_draw_map_objs(_template, "WallsUpper", c_dkgrey, _x, _y);
+  room_template_draw_map_objs(_template, "ExtraCeilings", c_dkgrey, _x, _y);
+
+  draw_set_color(c_white);
+}
+
+/// @function room_template_draw_map_objs(_template, _obj_type, _color, _x, _y)
+/// @desc Draws all objects of one type on the map of a template.
+/// @param {Struct} _template Template with the objects
+/// @param {String} _obj_type Name of the object list, such as "WallsUpper"
+/// @param {Constant.Color} _color Color of the objects
+/// @param {Real} _x X position of the map in pixels
+/// @param {Real} _y Y position of the map in pixels
+function room_template_draw_map_objs(_template, _obj_type, _color, _x, _y) {
+  // Not every template class has all object types
+  if (!variable_struct_exists(_template, _obj_type))
+    return;
+
+  var _objs = _template[$ _obj_type];
+  var _last_x = (_template.width / 8) - 3;
+  var _last_y = (_template.height / 8) - 3;
+
+  draw_set_color(_color);
+  for (var _obj_index = 0; _obj_index < array_length(_objs); _obj_index++) {
+    var _obj = _objs[_obj_index];
+
+    // Leave out the outer two tiles of the room
+    var _x1 = max(_obj.x / 8, 2);
+    var _y1 = max(_obj.y / 8, 2);
+    var _x2 = min(((_obj.x + _obj.width) / 8) - 1, _last_x);
+    var _y2 = min(((_obj.y + _obj.height) / 8) - 1, _last_y);
+
+    if (_x1 <= _x2 && _y1 <= _y2)
+      draw_rectangle(_x + _x1, _y + _y1, _x + _x2, _y + _y2, false);
+  }
 }
 
 /// @function room_templates_parse_generate_door_codes(_template)
