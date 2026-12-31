@@ -121,53 +121,45 @@ function aghanim_update_charge() {
 /// @function aghanim_step_intro()
 /// @desc Plays the entrance of Aghanim.
 /// @self Id.Instance
-/// @return {Bool} True if the caller has to stop here
 function aghanim_step_intro() {
-  if (intro) {
-    PAUSE_CHECK;
-
-    if (intro_msg1) {
-      if (!instance_exists(obj_dialogue_box)) {
-        with (obj_link) {
-          link_update_state(LINK_STATE.IDLE);
-        }
-        take_items = true;
-        alarm[7] = 30;
-        intro_msg1 = false;
+  if (intro_msg1) {
+    if (!instance_exists(obj_dialogue_box)) {
+      with (obj_link) {
+        link_update_state(LINK_STATE.IDLE);
       }
+      take_items = true;
+      alarm[7] = 30;
+      intro_msg1 = false;
     }
-
-    if (take_items) {
-      if (take_items_show_bag && !take_items_show_shield) {
-        take_items_bag_pos_y -= take_items_bag_v;
-        take_items_bag_v += take_items_bag_a;
-        if (take_items_bag_pos_y < y + 12) {
-          take_items_bag_pos_y = y + 12;
-          take_items_bag_v = 0;
-          take_items_bag_a = 0;
-          sound_play(SND_AGHANIM_CHARGE);
-          alarm[8] = 100;
-          take_items_show_shield = true;
-          lighting_update_light_pos(room_index, light_index, x, y + 4);
-          lighting_update_light_visible(room_index, light_index, true);
-        }
-      }
-    }
-
-    if (intro_msg2) {
-      if (!instance_exists(obj_dialogue_box)) {
-        intro = false;
-
-        with (obj_link) {
-          link_update_state(LINK_STATE.STANDING);
-        }
-        lighting_update_light_visible(room_index, light_index_body, false);
-      }
-    }
-    return true;
   }
 
-  return false;
+  if (take_items) {
+    if (take_items_show_bag && !take_items_show_shield) {
+      take_items_bag_pos_y -= take_items_bag_v;
+      take_items_bag_v += take_items_bag_a;
+      if (take_items_bag_pos_y < y + 12) {
+        take_items_bag_pos_y = y + 12;
+        take_items_bag_v = 0;
+        take_items_bag_a = 0;
+        sound_play(SND_AGHANIM_CHARGE);
+        alarm[8] = 100;
+        take_items_show_shield = true;
+        lighting_update_light_pos(room_index, light_index, x, y + 4);
+        lighting_update_light_visible(room_index, light_index, true);
+      }
+    }
+  }
+
+  if (intro_msg2) {
+    if (!instance_exists(obj_dialogue_box)) {
+      intro = false;
+
+      with (obj_link) {
+        link_update_state(LINK_STATE.STANDING);
+      }
+      lighting_update_light_visible(room_index, light_index_body, false);
+    }
+  }
 }
 
 /// @function aghanim_step_script()

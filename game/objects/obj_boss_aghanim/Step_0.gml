@@ -5,8 +5,11 @@ event_inherited();
 
 lighting_update_light_radius(room_index, light_index, light_radius[irandom(4)]);
 
-if (aghanim_step_intro())
+if (intro) {
+  PAUSE_CHECK; // It can exit, so it has to be in the event itself
+  aghanim_step_intro();
   exit;
+}
 
 if (hit_started) {
   image_index = 0;
