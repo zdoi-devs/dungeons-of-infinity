@@ -414,7 +414,16 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Target SHA",
-          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`
+          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
+          inline: true
+        }
+      )
+      // Null field
+      fields.push(
+        {
+          name: "\u200b",
+          value: "\u200b",
+          inline: false
         }
       )
 
@@ -452,7 +461,16 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Source SHA",
-          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`
+          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
+          inline: true
+        }
+      )
+      // Null field
+      fields.push(
+        {
+          name: "\u200b",
+          value: "\u200b",
+          inline: false
         }
       )
 
@@ -470,10 +488,19 @@ async function prepare_discord_notif() {
         fields.push(
           {
             name: "PR SHA",
-            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${event_manifest.sha}>)`
+            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${event_manifest.sha}>)`,
+            inline: true
           }
         )
       }
+      // Null field
+      fields.push(
+        {
+          name: "\u200b",
+          value: "\u200b",
+          inline: false
+        }
+      )
   
       // More-specific action for this Pull Request
       if (event_manifest?.action) {
