@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":261.46545,
+  "duration":261.46548,
   "exportDir":"",
   "name":"mus_village_arcade",
   "parent":{
@@ -22,5 +22,5 @@
   "resourceVersion":"2.0",
   "sampleRate":22050,
   "soundFile":"mus_village_arcade.wav",
-  "volume":0.8,
+  "volume":1.0,
 }
