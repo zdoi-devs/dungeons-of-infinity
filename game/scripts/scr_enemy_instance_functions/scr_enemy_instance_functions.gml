@@ -588,6 +588,7 @@ function enemy_state_wake() {
   switch (object_index) {
     case obj_enemy_armos:
       alarm[0] = 60;
+      sound_play(SND_PUSH);
       break;
 
     case obj_enemy_delavant:
