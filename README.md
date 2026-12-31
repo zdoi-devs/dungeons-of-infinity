@@ -11,7 +11,6 @@ https://discord.gg/2FY2G63VXa
 game/                      GameMaker project for the game (Zelda.yyp)
 editors/
   dungeon-editor/          GameMaker project: edits dungeon layouts (data_d)
-  template-editor/         GameMaker project: older room template editor
   room-template-parser/    GameMaker project: converts Tiled JSON to data_r
 data/
   room-templates/          Tiled room template maps (*.json) + "Tiled Objects" images
@@ -31,6 +30,7 @@ tools/                     List of external tools (binaries not included)
 | [Contributing](CONTRIBUTING.md) | What we accept, and how to submit it |
 | [Code style](CODE_STYLE.md) | How to format, name and document code |
 | [Project structure](docs/PROJECT_STRUCTURE.md) | Where things are, and how the game works |
+| [Level editors](docs/LEVEL_EDITORS.md) | How to make dungeons and rooms for the level generator |
 | [Branches](BRANCHES.md) | How a change gets into a release |
 | [Building](BUILDING.md) | How to run the game from source |
 | [Instructions for AI tools](AGENTS.md) | What AI tools may and may not do here |
@@ -52,6 +52,7 @@ release feed). For preservation purposes, I'm documenting them as v1.2.1/stable 
 | `game/Zelda.yyp` | 2024.13.1.193 | 2024.13.1.242 | v1.2.1.0 (Windows) |
 | `editors/dungeon-editor/Dungeon Editor.yyp` | 2024.13.1.193 | 2024.13.1.242 | Windows, VM |
 | `editors/room-template-parser/Room Templates.yyp` | 2024.13.1.193 | 2024.13.1.242 | Windows, VM |
-| `editors/template-editor/Template Editor.yyp` | 2023.11.0.121 | 2023.11.0.157 | Windows, VM |
+
+The old room template editor (`editors/template-editor/`, IDE 2023.11.0.121, runtime 2023.11.0.157) was removed because it was never finished, and rooms are made in Tiled instead. Its files are still in the first commit, `f81022b4`.
 
 Older versions of Game Maker can be downloaded from https://releases.gamemaker.io/.
