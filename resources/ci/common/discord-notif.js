@@ -137,35 +137,6 @@ async function get_branch_data(source, target=null) {
   return retData
 }
 
-/// @function check_colors(env)
-/// @desc Check canned colors to see if we have a special one to set
-/// @param {object} env Current environment variables
-/// @param {object} parent Object that contains commits at parent.commits
-/// @return {object} Updated environment variables
-async function gather_commits(env, parent) {
-  if (parent?.commits?.length > 0) {
-    // Gather info about commits
-    emoji = "📝"
-    for (let commit of parent.commits) {
-      let commit_message = commit.message
-      // Commit Time for timestamp
-      timestamp = commit.timestamp
-      let commit_title = ""
-      if (commit_message.indexOf("\n\n") > -1) {
-        let commit_parts = commit_message.split("\n\n")
-        commit_title = commit_parts.pop(0)
-        commit_message = commit_parts.join("\n\n")
-      } else {
-        commit_title = commit_message
-      }
-      commit.url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
-      commits.push(`[\`${commit.id.substring(0, 7)}\`](${commit.url}) ${commit_title}`)
-    }
-  }
-
-  return env
-}
-
 /// @function set_author(author_parts)
 /// @desc Set author/avatar based on sent information
 /// @param {object} env Current environment variables
@@ -260,6 +231,249 @@ async function prepare_env() {
   return env
 }
 
+/**
+ * Base class for GitHub webhook event handlers.
+ *
+ * Each handler receives the normalized CI environment and the GitHub event
+ * payload. Its `apply()` method sets event-specific notification data; shared
+ * code later uses that data to build and send the Discord embed.
+ *
+ * Subclasses should implement `static matches(env, event)` and `async apply()`.
+ *
+ * @property {object} env Normalized notification environment; handlers may update it.
+ * @property {object} event GitHub webhook payload.
+ * @property {object[]} fields Discord embed fields for this event.
+ * @property {string} emoji Prefix emoji for the embed title.
+ * @property {string} timestamp Event timestamp, if available.
+ * @property {string} query GitHub URL path for the embed.
+ * @property {string[]} commits Commit descriptions to append to the message.
+ */
+class GitHubEvent {
+  /**
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   */
+  constructor(env, event) {
+    this.env = env
+    this.event = event ?? {}
+    this.fields = []
+    this.emoji = ""
+    this.timestamp = ""
+    this.query = ""
+    this.commits = []
+  }
+
+  /**
+   * Populate event-specific notification data.
+   * Override this in subclasses.
+   * @returns {Promise<void>|void}
+   */
+  async apply() {}
+
+  /**
+   * Return whether this handler supports the supplied event.
+   * Override this in subclasses.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {boolean}
+   */
+  static matches() {
+    return false
+  }
+
+  /**
+   * Select and instantiate the first registered handler that matches.
+   * Falls back to the base class when no handler matches.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {GitHubEvent}
+   */
+  static from(env, event) {
+    const EventClass = this.registry.find((EventClass) =>
+      EventClass.matches(env, event)
+    )
+
+    return new (EventClass ?? GitHubEvent)(env, event)
+  }
+}
+
+/**
+ * Handles GitHub `push` webhook events.
+ * Builds commit links and sets the event count, title emoji, and compare URL.
+ */
+class PushEvent extends GitHubEvent {
+  /**
+   * Matches only the GitHub `push` event.
+   * @param {object} env Normalized notification environment.
+   * @returns {boolean}
+   */
+  static matches(env) {
+    return env.EVENT_TYPE === "push"
+  }
+
+  /** Populate notification data from the push payload. */
+  async apply() {
+    const { env, event } = this
+
+    this.emoji = "📝"
+    env.EVENT_TYPE = "commit"
+    env.EVENT_ACTION = "new"
+    env.NUM_EVENTS = event.commits?.length ?? 0
+
+    if (event.after && !env.COMMIT_ID) {
+      env.COMMIT_ID = event.after
+    }
+
+    this.query = event.compare
+      ? `compare/${event.before}...${event.after}`
+      : `commit/${event.after ?? env.COMMIT_ID}`
+
+    for (const commit of event.commits ?? []) {
+      const title = commit.message.split("\n\n", 1)[0]
+      const url = commit.url.replace(
+        "***",
+        CI_SETTINGS.common.common.repo.username
+      )
+      this.commits.push(`[\`${commit.id.substring(0, 7)}\`](${url}) ${title}`)
+    }
+
+    if (this.commits.length === 1 && event.compare) {
+      env.NUM_EVENTS = "Many"
+    }
+  }
+}
+
+/**
+ * Handles GitHub `pull_request` webhook events, including their action
+ * (for example, `opened` or `synchronize`).
+ */
+class PullRequestEvent extends GitHubEvent {
+  /**
+   * Matches only the GitHub `pull_request` event.
+   * @param {object} env Normalized notification environment.
+   * @returns {boolean}
+   */
+  static matches(env) {
+    return env.EVENT_TYPE === "pull_request"
+  }
+
+  /** Populate notification data from the pull request payload. */
+  async apply() {
+    const { env, event } = this
+    const pr = event.pull_request
+
+    this.emoji = "🔀"
+    env.NUM_EVENTS = 1
+    env.EVENT_ACTION = event.action ?? "updated"
+
+    if (env.EVENT_ACTION === "synchronize") {
+      env.EVENT_ACTION = "pushed-to"
+    }
+
+    env.PULL_ID = event.number ?? ""
+    env.PULL_BRANCH = pr?.base?.ref ?? ""
+    this.query = `pull/${env.PULL_ID}`
+
+    if (!pr) return
+
+    this.timestamp = pr.updated_at ?? pr.created_at ?? ""
+
+    const refData = await get_branch_data(pr.head, pr.base)
+
+    this.fields.push(
+      {
+        name: "Target",
+        value: `[\`${refData.target.label.join(":")}\`](<${refData.target.url}>)`,
+        inline: true
+      },
+      {
+        name: "Target SHA",
+        value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
+        inline: true
+      },
+      { name: "\u200b", value: "\u200b", inline: true },
+      {
+        name: "Source",
+        value: `[\`${refData.source.label.join(":")}\`](<${refData.source.url}>)`,
+        inline: true
+      },
+      {
+        name: "Source SHA",
+        value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
+        inline: true
+      },
+      { name: "\u200b", value: "\u200b", inline: true },
+      {
+        name: "PR ID",
+        value: `[\`${env.PULL_ID}\`](<https://github.com/${env.REPO_SLUG}/${this.query}>)`,
+        inline: true
+      }
+    )
+
+    if (pr.head?.sha) {
+      const headRepoURL =
+        pr.head.repo?.html_url ?? `https://github.com/${env.REPO_SLUG}`
+
+      this.fields.push({
+        name: "PR SHA",
+        value:
+          `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
+        inline: true
+      })
+    }
+
+    env.EVENT_MESSAGE =
+      `[\`${env.PULL_ID}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${pr.title ?? "Untitled pull request"}`
+  }
+}
+
+/**
+ * Handles newly opened GitHub issues.
+ *
+ * Other `issues` actions are deliberately ignored until corresponding
+ * notification behavior is added.
+ */
+class IssuesEvent extends GitHubEvent {
+  /**
+   * Matches GitHub `issues` payloads whose action is `opened`.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {boolean}
+   */
+  static matches(env, event) {
+    return env.EVENT_TYPE === "issues" && event.action === "opened"
+  }
+
+  /** Populate notification data from the opened issue payload. */
+  async apply() {
+    const { env, event } = this
+    const issue = event.issue
+
+    this.emoji = "📌"
+    this.query = `issues/${issue.number}`
+    this.timestamp = issue.created_at ?? ""
+    env.NUM_EVENTS = 1
+    env.EVENT_ACTION = "opened"
+    env.EVENT_MESSAGE =
+      `[\`#${issue.number}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${issue.title ?? "Untitled issue"}`
+
+    if (issue.user?.login) {
+      this.fields.push({
+        name: "Opened by",
+        value: issue.user.login,
+        inline: true
+      })
+    }
+  }
+}
+
+/**
+ * Event handlers are checked in this order. Keep handlers with more specific
+ * matching rules ahead of broader handlers if future matches overlap.
+ * @type {Array<typeof GitHubEvent>}
+ */
+GitHubEvent.registry = [PullRequestEvent, IssuesEvent, PushEvent]
+
 /// @function prepare_discord_notif()
 /// @desc Prepares and sends a Discord Notification about this git event
 async function prepare_discord_notif() {
@@ -277,9 +491,6 @@ async function prepare_discord_notif() {
       colors[name] = parseInt(color, 16)
     }
   }
-
-  let query = "" // Query
-  let timestamp = "" // Timestamp for commit
 
   // Get Event Manifest
   let event_manifest = []
@@ -330,223 +541,18 @@ async function prepare_discord_notif() {
     color = colors[env.COMMIT_AUTHOR]
   }
 
-  // Embed fields
-  let fields = []
-
   env = await check_colors(env)
 
-  let emoji = "" // Emoji to add to Embed title
+  const eventHandler = GitHubEvent.from(env, event_manifest)
+  await eventHandler.apply()
 
-  // Commit ID/Message
-  if (event_manifest?.after) {
-    if (!env.COMMIT_ID) {
-      env.COMMIT_ID = event_manifest.after
-    }
-  }
-  if (env.COMMIT_ID && env.COMMIT_ID != "") {
-    emoji = "✏️"
-    query = "commit/" + env.COMMIT_ID
-  }
-  if (env.COMMIT_COMPARE && env.COMMIT_COMPARE != "") {
-    query = "compare/" + env.COMMIT_COMPARE
-  }
+  let emoji = eventHandler.emoji
+  let timestamp = eventHandler.timestamp
+  let query = eventHandler.query
+  let fields = eventHandler.fields
 
-  // If we haven't figured out the message yet
-  if (!env.EVENT_MESSAGE) {
-    // See if there's reported commits
-    if (event_manifest?.commits?.length > 0) {
-      // Gather info about commits
-      emoji = "📝"
-      env = await gather_commits(env, event_manifest)
-    }
-  } else {
-    // Just one commit
-    emoji = "✏️"
-    let commit = {}
-    let commit_message = env.EVENT_MESSAGE
-    commit.id = env.COMMIT_ID
-    let commit_title = ""
-    if (commit_message.indexOf("\n\n") > -1) {
-      let commit_parts = commit_message.split("\n\n")
-      commit_title = commit_parts.pop(0)
-      commit_message = commit_parts.join("\n\n")
-    } else {
-      commit_title = commit_message
-    }
-    commit.url = `https://github.com/${env.REPO_SLUG}/${query}`
-    commit.url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
-    commits.push(`[\`${commit.id.substring(0, 7)}\`](${commit.url}) ${commit_title}`)
-  }
-
-  // Event Type
-  // Pull Request
-  if (env.EVENT_TYPE?.indexOf("pull") > -1) {
-    emoji = "🔀"
-    env.NUM_EVENTS = 1
-
-    env.PULL_ID = process.env.TRAVIS_PULL_REQUEST ?? event_manifest?.number ?? ""
-    env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH ?? event_manifest?.pull_request?.base?.ref ?? ""
-    env.PULL_SHA = process.env.TRAVIS_PULL_REQUEST_SHA ?? ""
-    query = "pull/" + env.PULL_ID
-
-    // If we've got Pull Request info
-    if (event_manifest?.pull_request) {
-      const PR_DATA = event_manifest.pull_request
-      let pr = {
-        id: env.PULL_ID,
-        url: `http://github.com/` + env.REPO_SLUG + "/" + query
-      }
-      let pr_title = PR_DATA?.title ?? "???"
-
-      // Head of the PR is the Source
-      // Base of the PR is the Target
-      let refData = await get_branch_data(PR_DATA?.head, PR_DATA?.base)
-
-      // Document Target Data
-      fields.push(
-        {
-          name: "Target",
-          value: `[\`${refData.target.label.join(':')}\`](<${refData.target.url}>)`,
-          inline: true
-        }
-      )
-      // Document Target SHA
-      fields.push(
-        {
-          name: "Target SHA",
-          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
-          inline: true
-        }
-      )
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-
-      // Updated Time, if no timestamp yet
-      if (!timestamp) {
-        if (PR_DATA?.updated_at) {
-          timestamp = PR_DATA.updated_at
-        }
-      }
-      // Created Time, if no timestamp yet
-      if (!timestamp) {
-        if (PR_DATA?.created_at) {
-          timestamp = PR_DATA.created_at
-        }
-      }
-
-      // If we've got Source data
-      if (PR_DATA?.head) {
-        let pr_head = PR_DATA.head
-        if (pr_head?.sha) {
-          pr.url = `http://github.com/` + env.REPO_SLUG + "/commit/" + pr_head?.sha
-        } else {
-          pr.url = refData.source.url
-        }
-        // Document Source Data
-        fields.push(
-          {
-            name: "Source",
-            value: `[\`${refData.source.label.join(':')}\`](<${refData.source.url}>)`,
-            inline: true
-          }
-        )
-      }
-      // Document Source SHA
-      fields.push(
-        {
-          name: "Source SHA",
-          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
-          inline: true
-        }
-      )
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-
-      // Document Pull Request ID
-      fields.push(
-        {
-          name: "PR ID",
-          value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`,
-          inline: true
-        }
-      )
-      // Document Pull Request SHA
-      // For Pull Requests, GITHUB_SHA is the test merge of Source into Target
-      if (env.GITHUB_SHA) {
-        let shaShort = env.GITHUB_SHA.substring(0, 7)
-        fields.push(
-          {
-            name: "PR SHA",
-            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${env.GITHUB_SHA}>)`,
-            inline: true
-          }
-        )
-      }
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-  
-      // More-specific action for this Pull Request
-      if (event_manifest?.action) {
-        switch (event_manifest.action) {
-          case "synchronize":
-            env.EVENT_ACTION = "pushed-to"
-            break
-          default:
-            env.EVENT_ACTION = event_manifest.action
-            break
-        }
-      }
- 
-      env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
-    }
-  }
-  // Push
-  if (env.EVENT_TYPE?.indexOf("push") > -1) {
-    env.EVENT_TYPE = "commit"
-    env.NUM_EVENTS = commits.length
-    if (env.NUM_EVENTS == 1) {
-      if (env.COMMIT_COMPARE != "") {
-        env.NUM_EVENTS = "Many"
-      }
-    }
-  }
-  // Release
-  if (env.EVENT_TYPE?.indexOf("release") > -1) {
-    emoji = "📀"
-    if (event_manifest?.action) {
-      env.EVENT_TYPE = event_manifest.action + " " + env.EVENT_TYPE
-    }
-    if (event_manifest?.release?.tag_name) {
-      env.NUM_EVENTS = 1
-      env.EVENT_MESSAGE = CI_SETTINGS.common.common.repo.title + " " + event_manifest.release.tag_name
-      query = "releases/tag/" + event_manifest.release.tag_name
-      if (event_manifest.release.assets) {
-        console.log(event_manifest.release.assets)
-      }
-    }
-  }
-
-  // Add Commits to Message
-  for (let commit of commits) {
-    env.EVENT_MESSAGE += commit + "\n"
+  for (const commit of eventHandler.commits) {
+    env.EVENT_MESSAGE += `${commit}\n`
   }
 
   // Set Author
@@ -595,7 +601,7 @@ async function prepare_discord_notif() {
     timestamp
   }
   // Add Embed fields if we got 'em
-  if (fields) {
+  if (fields?.length && fields.length > 0) {
     embed.fields = fields
   }
   payload.embeds = [ embed ]

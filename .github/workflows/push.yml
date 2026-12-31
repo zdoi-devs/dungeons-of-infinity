@@ -12,6 +12,7 @@ jobs:
       contains(github.ref, 'main') ||
       contains(github.ref, 'ce-stable') ||
       contains(github.ref, 'ce-unstable') ||
+      contains(github.ref, 'gha-refactor') ||
       false
     strategy:
       matrix:
