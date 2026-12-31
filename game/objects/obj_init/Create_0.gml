@@ -42,6 +42,7 @@ global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_
 ini_close();
 
 text_init();
+sound_spc_load();
 
 draw = false;
 init = false;

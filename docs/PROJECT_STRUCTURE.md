@@ -143,9 +143,26 @@ sound_set_gain(rain, 0, 1000);
 sound_stop(rain);                       // Or sound_stop(SND_RAIN) for all that play it
 ```
 
-`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3). A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
+`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3), and `scr_sound_spc_functions` the one for SPC files (Super Nintendo music files). `sound_play()` uses the SPC player for every sound in `datafiles/data/sounds.json`, and the asset player for the others. A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
 
-To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Songs that change with the level are started with `music_play()`.
+To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. For an SPC file, add it to `datafiles/spc/` (lowercase and without spaces, as GameMaker renames it that way on some systems) and to the Included Files in GameMaker, and describe the sound in `sounds.json` instead of importing one:
+
+```json
+"snd_door_unlock": {"Length": 0.65, "Parts": [
+  {"File": "zelda3/sfx/3-14.spc", "Gain": 2.35},
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.16, "Length": 0.27},
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.27}
+]}
+```
+
+- `Length`: seconds until the sound is over. When looped, it starts over each time this has passed.
+- `Endless`: `true` if the SPC file loops by itself, such as rain. When looped, it just plays on instead of starting over.
+- `Parts`: the SPC files that make up the sound. They all start together, unless they have a `Delay` in seconds. If there are more than eight voices, later parts win.
+- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to all sounds.
+- `Pitch` and `Speed`: 1 if left out. 0.5 is an octave lower, or half as fast.
+- `Length` of a part: seconds after which only this part ends, counted from the start of the sound.
+
+Songs that change with the level are started with `music_play()`.
 
 ### Text
 

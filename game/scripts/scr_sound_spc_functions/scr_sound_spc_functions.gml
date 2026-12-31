@@ -1,0 +1,196 @@
+/// @function sound_spc_load()
+/// @desc Loads the table of the sounds that are played from SPC files, and those files. Sounds whose files
+/// are missing are left out, so their sound assets are played instead.
+function sound_spc_load() {
+  if (variable_struct_names_count(global.spc_sounds) > 0)
+    exit; // They stay loaded when the game restarts
+
+  // Sounds start later the more is prepared in advance, but a freeze of the game interrupts them sooner
+  spc_set_buffers(SOUND_SPC_BUFFERS);
+
+  var _buffer = buffer_load(GAME_FILE_SOUNDS);
+  var _table = json_parse(buffer_read(_buffer, buffer_string));
+  buffer_delete(_buffer);
+
+  global.spc_sound_gain = _table.Gain;
+
+  var _files = {}; // Several sounds can use the same file
+  var _names = variable_struct_get_names(_table.Sounds);
+  for (var i = 0; i < array_length(_names); i++) {
+    var _entry = _table.Sounds[$ _names[i]];
+    var _parts = sound_spc_load_parts(_entry.Parts, _files);
+    if (array_length(_parts) == array_length(_entry.Parts)) {
+      global.spc_sounds[$ _names[i]] = {
+        length: _entry.Length,
+        endless: _entry[$ "Endless"] ?? false,
+        parts: _parts
+      };
+    }
+  }
+}
+
+/// @function sound_spc_load_parts(_entries, _files)
+/// @desc Prepares the parts of one sound, and loads the files that are not loaded yet.
+/// @param {Array<Struct>} _entries Parts as they are in the table
+/// @param {Struct} _files Buffers of the loaded files by name. New ones are added
+/// @return {Array<Struct>} The parts whose files exist, with every setting filled in
+function sound_spc_load_parts(_entries, _files) {
+  var _parts = [];
+  for (var i = 0; i < array_length(_entries); i++) {
+    var _entry = _entries[i];
+    if (!variable_struct_exists(_files, _entry.File)) {
+      if (!file_exists(GAME_DIR_SPC + _entry.File)) {
+        show_debug_message("Missing SPC file: " + _entry.File);
+        continue;
+      }
+      _files[$ _entry.File] = buffer_load(GAME_DIR_SPC + _entry.File);
+    }
+
+    array_push(_parts, {
+      data: _files[$ _entry.File],
+      gain: _entry.Gain,
+      pitch: _entry[$ "Pitch"] ?? 1,
+      speed: _entry[$ "Speed"] ?? 1,
+      delay: _entry[$ "Delay"] ?? 0,
+      length: _entry[$ "Length"] ?? 0
+    });
+  }
+  return _parts;
+}
+
+/// @function sound_spc_play(_sound, _loop, _gain, _priority)
+/// @desc Plays a sound from SPC files. Only the sound system should call this; use sound_play() instead.
+/// @param {String} _sound Name of the sound in the table
+/// @param {Bool} _loop True to loop it
+/// @param {Real} _gain Volume from 0 to 1
+/// @param {Real} _priority Not used: if too many play at once, the oldest one ends
+/// @return {Struct} The playing sound, or noone
+function sound_spc_play(_sound, _loop, _gain, _priority) {
+  var _entry = global.spc_sounds[$ _sound];
+  var _repeat_after = (_loop && !_entry.endless) ? _entry.length : 0;
+
+  var _playing = {
+    effects: [],
+    gain_from: _gain,
+    gain_to: _gain,
+    gain_start: current_time,
+    gain_time: 0
+  };
+
+  for (var i = 0; i < array_length(_entry.parts); i++) {
+    var _part = _entry.parts[i];
+    var _length = 0;
+    if (!_loop)
+      _length = _part.length > 0 ? _part.length : _entry.length;
+
+    var _id = spc_sfx_play(
+      _part.data, SPC_SFX_FREE_CHANNEL, sound_spc_part_gain(_part.gain, _gain), _part.pitch, 0, _part.speed,
+      _part.delay, _length, _repeat_after, true
+    );
+    if (_id != 0)
+      array_push(_playing.effects, { id: _id, gain: _part.gain });
+  }
+
+  return array_length(_playing.effects) > 0 ? _playing : noone;
+}
+
+/// @function sound_spc_part_gain(_part_gain, _gain)
+/// @desc Returns how loud a part of a sound has to be played, with the volume setting applied.
+/// @param {Real} _part_gain Gain of the part in the table
+/// @param {Real} _gain Volume of the sound from 0 to 1
+/// @return {Real} The gain for the SPC player
+function sound_spc_part_gain(_part_gain, _gain) {
+  return _part_gain * _gain * global.spc_sound_gain * global.sfx_vol;
+}
+
+/// @function sound_spc_stop(_playing)
+/// @desc Stops a sound that is played from SPC files.
+/// @param {Struct} _playing What sound_spc_play() returned
+function sound_spc_stop(_playing) {
+  for (var i = 0; i < array_length(_playing.effects); i++)
+    spc_sfx_stop(_playing.effects[i].id);
+}
+
+/// @function sound_spc_stop_all()
+/// @desc Stops all sounds that are played from SPC files.
+function sound_spc_stop_all() {
+  spc_sfx_stop();
+}
+
+/// @function sound_spc_is_playing(_playing)
+/// @desc Checks whether any part of a sound is still playing or waiting to start.
+/// @param {Struct} _playing What sound_spc_play() returned
+/// @return {Bool} True also while it is paused
+function sound_spc_is_playing(_playing) {
+  for (var i = 0; i < array_length(_playing.effects); i++) {
+    if (spc_sfx_is_playing(_playing.effects[i].id))
+      return true;
+  }
+  return false;
+}
+
+/// @function sound_spc_pause(_playing)
+/// @desc Pauses a sound that is played from SPC files.
+/// @param {Struct} _playing What sound_spc_play() returned
+function sound_spc_pause(_playing) {
+  for (var i = 0; i < array_length(_playing.effects); i++)
+    spc_sfx_pause(_playing.effects[i].id);
+}
+
+/// @function sound_spc_resume(_playing)
+/// @desc Continues a paused sound that is played from SPC files.
+/// @param {Struct} _playing What sound_spc_play() returned
+function sound_spc_resume(_playing) {
+  for (var i = 0; i < array_length(_playing.effects); i++)
+    spc_sfx_resume(_playing.effects[i].id);
+}
+
+/// @function sound_spc_set_gain(_playing, _gain, _time)
+/// @desc Changes the volume of a sound that is played from SPC files.
+/// @param {Struct} _playing What sound_spc_play() returned
+/// @param {Real} _gain Volume from 0 to 1
+/// @param {Real} _time Time to reach it, in milliseconds
+function sound_spc_set_gain(_playing, _gain, _time) {
+  _playing.gain_from = sound_spc_get_gain(_playing);
+  _playing.gain_to = _gain;
+  _playing.gain_start = current_time;
+  _playing.gain_time = _time;
+
+  for (var i = 0; i < array_length(_playing.effects); i++) {
+    var _effect = _playing.effects[i];
+    spc_sfx_set_gain(_effect.id, sound_spc_part_gain(_effect.gain, _gain), _time / 1000);
+  }
+}
+
+/// @function sound_spc_get_gain(_playing)
+/// @desc Returns the current volume of a sound that is played from SPC files, also while it is changing.
+/// @param {Struct} _playing What sound_spc_play() returned
+/// @return {Real} Volume from 0 to 1
+function sound_spc_get_gain(_playing) {
+  var _elapsed = current_time - _playing.gain_start;
+  if (_elapsed >= _playing.gain_time)
+    return _playing.gain_to;
+  return lerp(_playing.gain_from, _playing.gain_to, _elapsed / _playing.gain_time);
+}
+
+/// @function sound_spc_get_length(_sound)
+/// @desc Returns how long a sound in the table is.
+/// @param {String} _sound Name of the sound
+/// @return {Real} Length in seconds
+function sound_spc_get_length(_sound) {
+  return global.spc_sounds[$ _sound].length;
+}
+
+/// @function sound_spc_set_volumes(_music, _sfx)
+/// @desc Applies the volume settings to the sounds that are playing. Later ones read them when they start.
+/// @param {Real} _music Not used: there are only sound effects in the table
+/// @param {Real} _sfx Not used: sound_spc_part_gain() reads the same setting
+function sound_spc_set_volumes(_music, _sfx) {
+  for (var i = 0; i < array_length(global.sounds_started); i++) {
+    var _started = global.sounds_started[i];
+    if (_started.player == global.sound_players[SOUND_PLAYER.SPC]) {
+      var _time_left = max(_started.id.gain_start + _started.id.gain_time - current_time, 0);
+      sound_spc_set_gain(_started.id, _started.id.gain_to, _time_left);
+    }
+  }
+}

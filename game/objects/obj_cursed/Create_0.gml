@@ -4,6 +4,7 @@ generate_curse();
 
 music_mute(true);
 
+sound_stop_effects();
 sound_play(SND_CURSED);
 
 with (obj_link) {

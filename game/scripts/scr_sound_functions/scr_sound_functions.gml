@@ -3,7 +3,7 @@
 /// @param {String} _sound Name of the sound, such as SND_TEXT. Nothing plays if it is noone
 /// @param {Bool} [_loop] True to loop it
 /// @param {Real} [_gain] Volume from 0 to 1
-/// @param {Real} [_priority] Priority of the sound. The least important ones end if too many play at once
+/// @param {Real} [_priority] Priority of the sound. The least important assets end if too many play at once
 /// @return {Struct} The playing sound for the other sound functions, or noone
 function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
   if (!is_string(_sound))
@@ -11,14 +11,23 @@ function sound_play(_sound, _loop = false, _gain = 1, _priority = 1) {
 
   sound_forget_finished();
 
-  var _player = SOUND_PLAYER.ASSET;
-  var _id = global.sound_players[_player].play(_sound, _loop, _gain, _priority);
+  var _player = sound_get_player(_sound);
+  var _id = _player.play(_sound, _loop, _gain, _priority);
   if (_id == noone)
     return noone;
 
-  var _started = { sound: _sound, player: global.sound_players[_player], id: _id };
+  var _started = { sound: _sound, loop: _loop, player: _player, id: _id };
   array_push(global.sounds_started, _started);
   return _started;
+}
+
+/// @function sound_get_player(_sound)
+/// @desc Returns the player for a sound, which depends on the format it has.
+/// @param {String} _sound Name of the sound
+/// @return {Struct} One of global.sound_players
+function sound_get_player(_sound) {
+  var _is_spc = variable_struct_exists(global.spc_sounds, _sound);
+  return global.sound_players[_is_spc ? SOUND_PLAYER.SPC : SOUND_PLAYER.ASSET];
 }
 
 /// @function sound_restart(_sound)
@@ -87,6 +96,16 @@ function sound_stop_all() {
   global.sounds_started = [];
 }
 
+/// @function sound_stop_effects()
+/// @desc Stops all sound effects. Music plays on, and so do looped sounds, whose objects stop them.
+function sound_stop_effects() {
+  for (var i = 0; i < array_length(global.sounds_started); i++) {
+    var _started = global.sounds_started[i];
+    if (!_started.loop && string_pos("snd_", _started.sound) == 1)
+      sound_stop(_started);
+  }
+}
+
 /// @function sound_pause(_sound)
 /// @desc Pauses a sound.
 /// @param {String|Struct} _sound Name of a sound, for all that play it, or what sound_play() returned
@@ -134,7 +153,7 @@ function sound_get_gain(_sound) {
 /// @param {String} _sound Name of the sound
 /// @return {Real} Length in seconds, or -1 if it is not known
 function sound_get_length(_sound) {
-  return global.sound_players[SOUND_PLAYER.ASSET].get_length(_sound);
+  return sound_get_player(_sound).get_length(_sound);
 }
 
 /// @function sound_update_volumes()

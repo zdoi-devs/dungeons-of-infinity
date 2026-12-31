@@ -891,6 +891,7 @@
     {"name":"rm_title","order":4,"path":"rooms/rm_title/rm_title.yy",},
     {"name":"scr_sound_asset_functions","order":3,"path":"scripts/scr_sound_asset_functions/scr_sound_asset_functions.yy",},
     {"name":"scr_sound_data","order":2,"path":"scripts/scr_sound_data/scr_sound_data.yy",},
+    {"name":"scr_sound_spc_functions","order":3,"path":"scripts/scr_sound_spc_functions/scr_sound_spc_functions.yy",},
     {"name":"SPC_Functions","order":3,"path":"scripts/SPC_Functions/SPC_Functions.yy",},
     {"name":"__input_axis_is_directional","order":9,"path":"scripts/__input_axis_is_directional/__input_axis_is_directional.yy",},
     {"name":"__input_binding_get_label","order":10,"path":"scripts/__input_binding_get_label/__input_binding_get_label.yy",},

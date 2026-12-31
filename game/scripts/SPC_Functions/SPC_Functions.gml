@@ -171,15 +171,19 @@ function spc_is_paused()
 // the song's own notes there are silent until it is over, like in SNES games. The
 // song keeps its place meanwhile. Its other channels are not affected.
 
-/// @desc Plays a sound effect, on top of the song if there is one. Up to 8 play at once; one more ends the oldest. Where two want the same channel, the newer one gets it.
+/// @desc Plays a sound effect, on top of the song if there is one. Up to 16 play at once; one more ends the oldest. Where two want the same channel, the newer one gets it.
 /// @param {String|Id.Buffer} source  File name, or a buffer holding a whole .spc file. A buffer is quicker for effects you play often
 /// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for. SPC_SFX_FREE_CHANNEL: channels no other effect is on, from the last one down
 /// @param {Real} [gain]  1 is unchanged, 2 is twice the amplitude, up to 16. Comes on top of spc_set_gain(). The gain given to spc_play(), normalizing and muted channels don't apply to effects
 /// @param {Real} [pitch]  See spc_sfx_set_pitch()
 /// @param {Real} [pan]  See spc_sfx_set_pan()
 /// @param {Real} [speed]  See spc_sfx_set_speed()
+/// @param {Real} [delay]  Seconds to wait before it starts. To play effects in a sequence, start them all at once with different delays; that is exact to the sample. It counts as playing meanwhile
+/// @param {Real} [length]  Seconds after which it ends, the delay included, even if it is silent earlier or would go on. 0: when it is over
+/// @param {Real} [repeat_after]  Seconds after which it starts over, again and again. 0: it doesn't
+/// @param {Bool} [song_echo]  Whether it goes to the echo. true: if the song's notes on the same channel do, as in many games. false: if it was made to
 /// @returns {Real} A number for the other spc_sfx_ functions, or 0 if the file is missing or is not an SPC
-function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch = 1, _pan = 0, _speed = 1)
+function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch = 1, _pan = 0, _speed = 1, _delay = 0, _length = 0, _repeat_after = 0, _song_echo = false)
 {
     var _is_file = is_string(_source);
     if (_is_file && !file_exists(_source)) return 0;
@@ -194,6 +198,10 @@ function spc_sfx_play(_source, _channel = SPC_SFX_OWN_CHANNEL, _gain = 1, _pitch
     if (_pitch != 1) spc_sfx_set_pitch(_effect, _pitch);
     if (_pan != 0) spc_sfx_set_pan(_effect, _pan);
     if (_speed != 1) spc_sfx_set_speed(_effect, _speed);
+    if (_delay > 0) __spc_native_sfx_set(_effect, 5, _delay);
+    if (_length > 0) __spc_native_sfx_set(_effect, 6, _length);
+    if (_repeat_after > 0) __spc_native_sfx_set(_effect, 7, _repeat_after);
+    if (_song_echo) __spc_native_sfx_set(_effect, 9, true);
 
     __spc_create_player();
     with (global.__spc)
@@ -233,11 +241,16 @@ function spc_sfx_set_speed(_effect, _speed) { return __spc_native_sfx_set(_effec
 /// @returns {Bool}
 function spc_sfx_set_pan(_effect, _pan) { return __spc_native_sfx_set(_effect, 2, _pan) != 0; }
 
-/// @desc Makes one effect louder or quieter. The change takes a few hundredths of a second, so calling this every step makes a smooth fade.
+/// @desc Makes one effect louder or quieter.
 /// @param {Real} effect  What spc_sfx_play() returned
 /// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude
+/// @param {Real} [seconds]  How long the change takes. 0: a few hundredths of a second, so that it doesn't click
 /// @returns {Bool}
-function spc_sfx_set_gain(_effect, _gain) { return __spc_native_sfx_set(_effect, 3, _gain) != 0; }
+function spc_sfx_set_gain(_effect, _gain, _seconds = 0)
+{
+    __spc_native_sfx_set(_effect, 8, max(_seconds, 0));
+    return __spc_native_sfx_set(_effect, 3, _gain) != 0;
+}
 
 /// @desc Pauses one effect. The song is heard on its channels meanwhile. It still counts as playing.
 /// @param {Real} effect  What spc_sfx_play() returned

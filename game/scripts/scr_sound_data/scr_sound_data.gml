@@ -195,7 +195,8 @@
 
 // Ways to play a sound. To add one, add a member here and its functions to global.sound_players.
 enum SOUND_PLAYER {
-  ASSET // Sound assets: WAV, OGG and MP3
+  ASSET, // Sound assets: WAV, OGG and MP3
+  SPC // Super Nintendo music files, listed in GAME_FILE_SOUNDS
 }
 
 // What each player can do. All but play, stop_all, get_length and set_volumes take the ID that play returned.
@@ -211,6 +212,26 @@ global.sound_players[SOUND_PLAYER.ASSET] = {
   get_length: sound_asset_get_length,
   set_volumes: sound_asset_set_volumes
 };
+
+global.sound_players[SOUND_PLAYER.SPC] = {
+  play: sound_spc_play,
+  stop: sound_spc_stop,
+  stop_all: sound_spc_stop_all,
+  is_playing: sound_spc_is_playing,
+  pause: sound_spc_pause,
+  resume: sound_spc_resume,
+  set_gain: sound_spc_set_gain,
+  get_gain: sound_spc_get_gain,
+  get_length: sound_spc_get_length,
+  set_volumes: sound_spc_set_volumes
+};
+
+// How much sound the SPC player prepares in advance, in buffers of 16 ms
+#macro SOUND_SPC_BUFFERS 4
+
+// Sounds that are played from SPC files, by name, and the gain they all have in common. See sound_spc_load()
+global.spc_sounds = {};
+global.spc_sound_gain = 1;
 
 // Sounds that were started, as sound_play() returned them. Some may be over by now.
 global.sounds_started = [];
