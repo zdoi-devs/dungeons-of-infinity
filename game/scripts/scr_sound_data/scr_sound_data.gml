@@ -131,6 +131,7 @@
 #macro SND_TEXT                                   "snd_text"
 #macro SND_TEXT_DONE                              "snd_text_done"
 #macro SND_THROW                                  "snd_throw"
+#macro SND_THUMP                                  "snd_thump"
 #macro SND_WALL_HIT                               "snd_wall_hit"
 #macro SND_WARP                                   "snd_warp"
 #macro SND_WATER_WALK                             "snd_water_walk"
@@ -247,7 +248,7 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
 #macro SOUND_PAN 0.865
 #macro SOUND_SPRITE_W_2 8
 
-// How much sound the SPC player prepares in advance, in buffers of 16 ms. Only for mobile devices and browsers.
+// How much sound the SPC player prepares in advance, in buffers of 16 ms. Only for browsers.
 // Elsewhere it plays on a thread of its own, so nothing has to be prepared
 #macro SOUND_SPC_BUFFERS 4
 

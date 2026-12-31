@@ -32,6 +32,7 @@ switch (state) {
 
   case ENEMY_STATE.JUMPING:
     if (jump_landed) {
+      sound_play(SND_THUMP);
       switch (Type) {
         case 0:
           enemy_update_state(ENEMY_STATE.STANDING);

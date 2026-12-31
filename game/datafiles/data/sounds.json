@@ -110,6 +110,7 @@
     "snd_text": {"Length": 0.09, "Parts": [{"File": "zelda3/sfx/3-0c.spc", "Gain": 2.1, "Centered": true, "Echo": false}]},
     "snd_text_done": {"Length": 0.28, "Parts": [{"File": "zelda3/sfx/3-24.spc", "Gain": 2.84, "Centered": true, "Echo": false}]},
     "snd_throw": {"Length": 0.22, "Parts": [{"File": "zelda3/sfx/3-13.spc", "Gain": 2.0}]},
+    "snd_thump": {"Length": 0.16, "Parts": [{"File": "zelda3/sfx/2-21.spc", "Gain": 2.3}]},
     "snd_wall_hit": {"Length": 0.05, "Parts": [{"File": "zelda3/sfx/2-05.spc", "Gain": 2.3}]},
     "snd_warp": {"Length": 2.25, "Parts": [{"File": "zelda3/sfx/2-33.spc", "Gain": 1.9}]},
     "snd_water_walk": {"Length": 0.23, "Parts": [{"File": "zelda3/sfx/2-1c.spc", "Gain": 1.65}]},

@@ -3,8 +3,8 @@
 //
 // SPC player for GameMaker. The extension emulates the SNES sound hardware.
 //
-// On Windows, macOS and Linux it plays the sound itself, on a thread of its own, so
-// that it goes on while the game is busy, for example when it loads a room. Elsewhere,
+// Everywhere except on the web it plays the sound itself, on a thread of its own, so
+// that it goes on while the game is busy, for example when it loads a room. On the web,
 // or if that doesn't work, it writes samples into buffers, which GameMaker's own audio
 // engine plays through an audio queue. obj_spc_player keeps the queue topped up, and is
 // created for you the first time something is played.

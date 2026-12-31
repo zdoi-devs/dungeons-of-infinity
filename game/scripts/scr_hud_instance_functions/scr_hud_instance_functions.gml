@@ -100,11 +100,12 @@ function hud_update_magic_refill() {
   if (alarm[2] > 0)
     return;
 
+  // Every 4 frames, like in A Link to the Past
   if (add_magic_sound_counter == 0) {
     sound_stop(SND_MAGIC_METER);
     sound_play(SND_MAGIC_METER);
   }
-  add_magic_sound_counter = (add_magic_sound_counter + 1) mod 4;
+  add_magic_sound_counter = (add_magic_sound_counter + 1) mod 2;
 
   add_magic -= 1;
 

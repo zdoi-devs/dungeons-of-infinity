@@ -43,8 +43,11 @@ for (var _section_index = 0; _section_index < 4; _section_index++) {
   }
 }
 
-if (wall_collide_x || wall_collide_y)
+if (wall_collide_x || wall_collide_y) {
   dir = point_direction(0, 0, vx, vy);
+  if (state == ENEMY_STATE.WALKING)
+    sound_play(SND_THUMP);
+}
 
 switch (state) {
   case ENEMY_STATE.WALKING:
