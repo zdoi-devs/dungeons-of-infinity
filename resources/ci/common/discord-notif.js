@@ -398,7 +398,7 @@ async function prepare_discord_notif() {
       fields.push(
         {
           name: "Target",
-          value: `[\`${refData.target.label.join(':')}\](<${refData.target.url}>)`
+          value: `[\`${refData.target.label.join(':')}\`](<${refData.target.url}>)`
         }
       )
 
@@ -427,7 +427,7 @@ async function prepare_discord_notif() {
         fields.push(
           {
             name: "Source",
-            value: `[\`${refData.source.label.join(':')}\](<${refData.source.url}>)`
+            value: `[\`${refData.source.label.join(':')}\`](<${refData.source.url}>)`
           }
         )
       }
