@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":2.049796,
+  "duration":2.1,
   "exportDir":"",
   "name":"snd_kinstone_fuse",
   "parent":{
@@ -22,5 +22,5 @@
   "resourceVersion":"2.0",
   "sampleRate":22050,
   "soundFile":"snd_kinstone_fuse.wav",
-  "volume":0.8,
+  "volume":0.6,
 }

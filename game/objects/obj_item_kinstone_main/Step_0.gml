@@ -139,7 +139,7 @@ if (fuse_init) {
 
   state = KINSTONE_STATE.FUSE;
 
-  audio_play_sound(snd_kinstone_fuse2, 1, false);
+  audio_play_sound(snd_kinstone_fuse, 1, false);
 
   fuse_init = false;
 }
