@@ -89,7 +89,7 @@ async function get_branch_data(source, target=null) {
   let targetData = { label: [] }
 
   // Get Source username, reponame, refname, url
-  sourceData.username = source.owner.login
+  sourceData.username = source.repo.owner.login
   sourceData.reponame = source.repo.name
   sourceData.refname  = source.ref
   sourceData.url      = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
@@ -97,7 +97,7 @@ async function get_branch_data(source, target=null) {
   // If we have a Target
   if (target) {
     // Get Target username, reponame, refname, url
-    targetData.username = target.owner.login
+    targetData.username = target.repo.owner.login
     targetData.reponame = target.repo.name
     targetData.refname  = target.ref
     // If username is different
