@@ -173,6 +173,19 @@ Songs have entries of their own under `Songs`. Only one SPC song can play at a t
 - `FadeOut`: how many seconds before that it starts to fade.
 - `Background`: an SPC sound effect that repeats while the song plays. `Channel` is one that the song does not use.
 - `EffectEcho`: `false` if sound effects get no echo during this song.
+- `Echo`: changes the echo of the song, and so that of sound effects during it. Whatever is left out stays as the song has it.
+
+```json
+"Echo": {"Level": 100, "VolumeLeft": 40, "VolumeRight": 40, "Feedback": 50, "Delay": 4, "Filter": [127, 0, 0, 0, 0, 0, 0, 0], "ChannelsOn": [0], "ChannelsOff": [5, 6]}
+```
+
+- `Level`: how loud the echo is, from 0 to 100 percent of what it would be.
+- `VolumeLeft`, `VolumeRight`, `Feedback`: from -128 to 127, as the Super Nintendo has them.
+- `Delay`: from 0 to 15, in steps of 16 ms.
+- `Filter`: the eight values of the filter that every repeat passes through, from -128 to 127.
+- `ChannelsOn`, `ChannelsOff`: the channels, from 0 to 7, that always or never go to the echo.
+
+The sound test in the repository of the SPC extension (`source/zdoi_sound_test`) plays everything in `sounds.json` the way the game does. You can change all of these values there while you listen, and save them to the file.
 
 Sound effects use the echo of the song that is playing, as on the Super Nintendo. `Centered`, `Echo` and `EffectEcho` follow what *A Link to the Past* does. To choose for a single sound, give `sound_play()` a pan and an echo:
 

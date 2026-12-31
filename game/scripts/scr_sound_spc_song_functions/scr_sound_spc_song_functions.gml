@@ -27,6 +27,7 @@ function sound_spc_load_songs(_entries, _files) {
       length: _entry[$ "Length"] ?? 0,
       fade_out: _entry[$ "FadeOut"] ?? 0,
       effect_echo: _entry[$ "EffectEcho"] ?? true,
+      echo: _entry[$ "Echo"] ?? {},
       background: _background
     };
   }
@@ -69,6 +70,7 @@ function sound_spc_song_play(_sound, _loop, _gain, _priority, _options) {
     gain_time: 0
   };
 
+  sound_spc_song_set_echo(_entry.echo);
   var _volume = sound_spc_song_volume(_playing);
   if (!spc_play(_entry.data, _entry.start * SPC_TICKS_PER_SECOND, _entry.gain * _volume))
     return noone;
@@ -82,6 +84,30 @@ function sound_spc_song_play(_sound, _loop, _gain, _priority, _options) {
 
   global.spc_song = _playing;
   return _playing;
+}
+
+/// @function sound_spc_song_set_echo(_echo)
+/// @desc Changes the echo of the song, which sound effects use too. The SPC player keeps these settings for later
+/// songs, so this is called for every song, before it starts.
+/// @param {Struct} _echo Echo of the song in the table. What is left out stays as the song has it
+function sound_spc_song_set_echo(_echo) {
+  spc_set_echo(_echo[$ "Level"] ?? 100);
+  spc_set_echo_volume_left(_echo[$ "VolumeLeft"]);
+  spc_set_echo_volume_right(_echo[$ "VolumeRight"]);
+  spc_set_echo_feedback(_echo[$ "Feedback"]);
+  spc_set_echo_delay(_echo[$ "Delay"]);
+  spc_set_echo_fir(_echo[$ "Filter"]);
+
+  var _on = _echo[$ "ChannelsOn"] ?? [];
+  var _off = _echo[$ "ChannelsOff"] ?? [];
+  for (var i = 0; i < SPC_CHANNELS; i++) {
+    var _enabled = undefined;
+    if (array_contains(_on, i))
+      _enabled = true;
+    else if (array_contains(_off, i))
+      _enabled = false;
+    spc_set_channel_echo(i, _enabled);
+  }
 }
 
 /// @function sound_spc_song_volume(_playing)
