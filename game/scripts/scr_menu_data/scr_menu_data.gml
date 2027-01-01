@@ -78,7 +78,10 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_TICKER_DELAY 90 // Frames until a description that does not fit starts to scroll
 #macro MENU_TICKER_SPEED 0.75 // Pixels per frame
 #macro MENU_TICKER_GAP 48 // Pixels between the end of the description and its next start
-#macro MENU_SLIDER_W 40 // Width of the bar of every slider
+#macro MENU_SLIDER_W 40 // Size of the bar of every slider, with its frame
+#macro MENU_SLIDER_H 8
+#macro MENU_SLIDER_COLOR_FRAME #F8F8F8 // The same as the magic meter of the HUD
+#macro MENU_SLIDER_COLOR_FILL #F8C800
 #macro MENU_SLIDER_STEP 0.01
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
 #macro MENU_SLIDER_REPEAT_RATE 2 // Frames between repeats after that

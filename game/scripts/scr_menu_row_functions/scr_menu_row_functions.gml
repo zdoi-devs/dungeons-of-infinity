@@ -79,12 +79,29 @@ function menu_draw_row_value(_row, _right, _y) {
 
   if (!_row.slider)
     return;
-  var _bx = _right - string_width("100%") - 6 - MENU_SLIDER_W;
-  var _by = _y + 6;
-  var _fill = round(MENU_SLIDER_W * menu_row_fraction(_row));
-  draw_set_color(c_dkgray);
-  draw_rectangle(_bx, _by, _bx + MENU_SLIDER_W, _by + 3, false);
-  draw_set_color(c_white);
-  draw_rectangle(_bx, _by, _bx + _fill, _by + 3, false);
-  draw_rectangle(_bx + _fill - 1, _by - 2, _bx + _fill + 1, _by + 5, false);
+  menu_draw_slider_meter(_right - string_width("100%") - 6 - MENU_SLIDER_W, _y + 4, menu_row_fraction(_row));
+}
+
+/// @function menu_draw_slider_meter(_x, _y, _fraction)
+/// @desc Draws the bar of a slider, which looks like the magic meter of the HUD with a gold filling.
+/// @param {Real} _x Left edge
+/// @param {Real} _y Top edge
+/// @param {Real} _fraction How full it is, from 0 to 1
+function menu_draw_slider_meter(_x, _y, _fraction) {
+  var _x2 = _x + MENU_SLIDER_W;
+  var _y2 = _y + MENU_SLIDER_H;
+
+  // The frame is 2 pixels wide at the sides, and its corners are left out
+  lighting_fill_area({ x1: _x + 1, y1: _y, x2: _x2 - 1, y2: _y2 }, MENU_SLIDER_COLOR_FRAME);
+  lighting_fill_area({ x1: _x, y1: _y + 1, x2: _x2, y2: _y2 - 1 }, MENU_SLIDER_COLOR_FRAME);
+  lighting_fill_area({ x1: _x + 2, y1: _y + 1, x2: _x2 - 2, y2: _y2 - 1 }, c_black);
+
+  var _fill_w = round((MENU_SLIDER_W - 4) * _fraction);
+  if (_fill_w == 0)
+    return;
+
+  // The filling ends with a light edge
+  var _fill_x2 = _x + 2 + _fill_w;
+  lighting_fill_area({ x1: _x + 2, y1: _y + 1, x2: _fill_x2, y2: _y2 - 1 }, MENU_SLIDER_COLOR_FILL);
+  lighting_fill_area({ x1: _fill_x2 - 1, y1: _y + 2, x2: _fill_x2, y2: _y2 - 2 }, MENU_SLIDER_COLOR_FRAME);
 }
