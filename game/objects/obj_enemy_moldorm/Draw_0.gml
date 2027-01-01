@@ -2,6 +2,12 @@
 
 enemy_pixel_render();
 
+if (is_alttp) {
+  mini_moldorm_draw_alttp();
+  shader_reset();
+  exit;
+}
+
 draw_sprite(spr_enemy_moldorm_tail, 0, tail_x, tail_y);
 draw_sprite(spr_enemy_moldorm_body, 0, body_x, body_y);
 

@@ -45,7 +45,7 @@ function moldorm_init_alttp() {
   angle = 0;
   move_state = MOLDORM_MOVE.STRAIGHT;
   move_frames = 0; // Frames left in this state
-  move_count = 0; // It charges instead of every third turn
+  move_count = 0; // Turns since it last charged
   turn_dir = 1;
 
   frame = 0;
@@ -110,7 +110,7 @@ function moldorm_step_alttp() {
       angle = (angle + 8) mod 16;
       sound_play(SND_THUMP);
     }
-    moldorm_step_move();
+    moldorm_step_move(MOLDORM_CHARGE_TURN);
 
     vx = global.moldorm_speeds[speed_index][angle] / ENEMY_SUBPIXELS;
     vy = global.moldorm_speeds[speed_index][(angle + 12) mod 16] / ENEMY_SUBPIXELS;
@@ -120,16 +120,18 @@ function moldorm_step_alttp() {
     hit_allowed = (other.stun_frames == 0 && other.tail_safe_frames == 0);
 }
 
-/// @function moldorm_step_move()
-/// @desc Picks the angle of the head: straight, then turning to one side, and every third time towards Link.
+/// @function moldorm_step_move(_charge_turn)
+/// @desc Picks the angle of the head: straight, then turning to one side, and sometimes towards Link. Also used
+/// by the Mini Moldorms.
 /// @self Id.Instance
-function moldorm_step_move() {
+/// @param {Real} _charge_turn It turns towards Link every time it has turned this often
+function moldorm_step_move(_charge_turn) {
   switch (move_state) {
     case MOLDORM_MOVE.STRAIGHT:
       if (move_frames > 0)
         break;
 
-      move_count = (move_count + 1) mod 3;
+      move_count = (move_count + 1) mod _charge_turn;
       move_state = (move_count == 0 ? MOLDORM_MOVE.CHARGE : MOLDORM_MOVE.TURN);
       turn_dir = choose(-1, 1);
       move_frames = irandom_range(32, 63);
@@ -292,5 +294,75 @@ function moldorm_draw_head_alttp() {
     // The sprite has 8 angles, counterclockwise from the right
     draw_sprite(spr_boss_moldorm_eye, (8 - (_look_angle div 2)) mod 8, x + global.moldorm_eye_x[_eye_angle],
       y + global.moldorm_eye_y[_eye_angle]);
+  }
+}
+
+/// @function mini_moldorm_init_alttp()
+/// @desc Prepares a Mini Moldorm to move like in A Link to the Past.
+/// @self Id.Instance
+function mini_moldorm_init_alttp() {
+  angle = 0;
+  move_state = MOLDORM_MOVE.STRAIGHT;
+  move_frames = 0; // Frames left in this state
+  move_count = 0; // Turns since it last charged
+  turn_dir = 1;
+
+  frame = 0;
+  trail_pos = 0;
+  mini_moldorm_gather_sections();
+}
+
+/// @function mini_moldorm_gather_sections()
+/// @desc Pulls the body and the tail into the head. They come out again once it moves on.
+/// @self Id.Instance
+function mini_moldorm_gather_sections() {
+  trail_x = array_create(MINI_MOLDORM_TRAIL_SIZE, x);
+  trail_y = array_create(MINI_MOLDORM_TRAIL_SIZE, y);
+}
+
+/// @function mini_moldorm_step_alttp()
+/// @desc Moves a Mini Moldorm like in A Link to the Past. The parent's Step event has already moved the head.
+/// @self Id.Instance
+function mini_moldorm_step_alttp() {
+  if (state == ENEMY_STATE.KNOCK_BACK || state == ENEMY_STATE.PUSH_BACK)
+    mini_moldorm_gather_sections();
+
+  if (knock_back_done || stun_done)
+    enemy_update_state(ENEMY_STATE.WALKING);
+
+  PAUSE_CHECK;
+
+  frame++;
+  move_frames = max(move_frames - 1, 0);
+
+  trail_pos = (trail_pos + 1) mod MINI_MOLDORM_TRAIL_SIZE;
+  trail_x[trail_pos] = x;
+  trail_y[trail_pos] = y;
+
+  if (wall_collide_x || wall_collide_y) {
+    angle = (angle + 8) mod 16;
+    turn_dir = choose(turn_dir, -turn_dir);
+  }
+  moldorm_step_move(MINI_MOLDORM_CHARGE_TURN);
+
+  vx = global.moldorm_speeds[0][angle] / ENEMY_SUBPIXELS;
+  vy = global.moldorm_speeds[0][(angle + 12) mod 16] / ENEMY_SUBPIXELS;
+}
+
+/// @function mini_moldorm_draw_alttp()
+/// @desc Draws a Mini Moldorm with its sections where the head has been, and its eyes at the 16 angles of
+/// A Link to the Past.
+/// @self Id.Instance
+function mini_moldorm_draw_alttp() {
+  var _tail_place = (trail_pos - MINI_MOLDORM_TAIL_DELAY + MINI_MOLDORM_TRAIL_SIZE) mod MINI_MOLDORM_TRAIL_SIZE;
+  var _body_place = (trail_pos - MINI_MOLDORM_BODY_DELAY + MINI_MOLDORM_TRAIL_SIZE) mod MINI_MOLDORM_TRAIL_SIZE;
+  draw_sprite(spr_enemy_moldorm_tail, 0, trail_x[_tail_place], trail_y[_tail_place]);
+  draw_sprite(spr_enemy_moldorm_body_spikes, 0, trail_x[_body_place], trail_y[_body_place]);
+  draw_sprite(spr_enemy_moldorm_head_spikes, 0, x, y);
+
+  for (var i = -1; i <= 1; i += 2) {
+    var _eye_angle = (angle + i + 16) mod 16;
+    draw_sprite(spr_enemy_moldorm_eye, 0, x + global.mini_moldorm_eye_x[_eye_angle],
+      y + global.mini_moldorm_eye_y[_eye_angle]);
   }
 }

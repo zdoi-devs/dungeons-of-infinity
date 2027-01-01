@@ -2,6 +2,12 @@
 
 event_inherited();
 
+if (is_alttp) {
+  if (!destroyed)
+    mini_moldorm_step_alttp();
+  exit;
+}
+
 if (hit_started) {
   dir = point_direction(0, 0, vx, vy);
 }
