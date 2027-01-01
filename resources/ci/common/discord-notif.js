@@ -566,11 +566,18 @@ async function prepare_discord_notif() {
   let author = {}
   let thumbnail = { url: "" }
 
+  // Embed Color
+  let color = parseInt("0x000000", 16)
+
   // Set author to Sender
   if (event_manifest?.sender) {
     // Get Sender
     const sender = event_manifest.sender
     if (sender?.login) {
+      // Use Sender to check for special Embed Color
+      if (colors[sender.login]) {
+        color = colors[sender.login]
+      }
       // See if there's a Member
       const member = await get_discord_member(sender.login)
       if (member) {
@@ -593,12 +600,6 @@ async function prepare_discord_notif() {
         )
       }
     }
-  }
-
-  // Embed Color
-  let color = parseInt("0x000000", 16)
-  if (colors[env.COMMIT_AUTHOR]) {
-    color = colors[env.COMMIT_AUTHOR]
   }
 
   const eventHandler = GitHubEvent.from(env, event_manifest)
