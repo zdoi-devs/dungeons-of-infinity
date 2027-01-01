@@ -1940,6 +1940,7 @@
     {"id":{"name":"scr_gem_instance_functions","path":"scripts/scr_gem_instance_functions/scr_gem_instance_functions.yy",},},
     {"id":{"name":"scr_guru_bar_functions","path":"scripts/scr_guru_bar_functions/scr_guru_bar_functions.yy",},},
     {"id":{"name":"scr_guru_bar_instance_functions","path":"scripts/scr_guru_bar_instance_functions/scr_guru_bar_instance_functions.yy",},},
+    {"id":{"name":"scr_hardhat_beetle_data","path":"scripts/scr_hardhat_beetle_data/scr_hardhat_beetle_data.yy",},},
     {"id":{"name":"scr_helmasaur_data","path":"scripts/scr_helmasaur_data/scr_helmasaur_data.yy",},},
     {"id":{"name":"scr_hole_data","path":"scripts/scr_hole_data/scr_hole_data.yy",},},
     {"id":{"name":"scr_hole_instance_functions","path":"scripts/scr_hole_instance_functions/scr_hole_instance_functions.yy",},},
