@@ -2,8 +2,10 @@
 
 event_inherited();
 
-if (add_wall)
+if (add_wall) {
   wall_inst = wall_obj_create("Objs_" + get_floor_level_string(x, y), bbox_left, bbox_top + 8, 2, 1);
+  wall_inst.is_npc = true;
+}
 
 main_dir = DIR_DOWN;
 

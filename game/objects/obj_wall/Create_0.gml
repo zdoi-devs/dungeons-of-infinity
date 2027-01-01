@@ -28,6 +28,7 @@ is_switch_block = false;
 switch_block_inst = noone;
 
 is_enemy = false;
+is_npc = false;
 is_door_entrance = false;
 is_stairs = false;
 is_hole = false;

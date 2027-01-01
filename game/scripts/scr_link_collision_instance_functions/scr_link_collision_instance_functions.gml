@@ -789,9 +789,27 @@ function link_dash_waits_for_door() {
   return round(bbox_top) == round(_door_inst.wall_inst.bbox_top);
 }
 
+/// @function link_dash_hits_npc()
+/// @desc Checks whether an NPC is what stops Link's dash.
+/// @self Id.Instance
+/// @return {Bool} True if it is
+function link_dash_hits_npc() {
+  // wall_collision() looks this far ahead at full speed
+  var _x = x + (dir_to_x(facing) * (DASH_SPEED + 1));
+  var _y = y + (dir_to_y(facing) * (DASH_SPEED + 1));
+  obj_collision_list(collided_wall_list, _x, _y, obj_wall, floor_level);
+
+  for (var i = 0; i < ds_list_size(collided_wall_list); i++) {
+    if (collided_wall_list[| i].is_npc)
+      return true;
+  }
+
+  return false;
+}
+
 /// @function link_step_dash_walls()
-/// @desc Ends a dash at a wall. If only a corner of Link hits it, he slides around it instead. Call it after
-/// the wall checks, which stop him.
+/// @desc Ends a dash at a wall. If only a corner of Link hits it, he slides around it instead. NPCs stop him
+/// without a bounce. Call it after the wall checks, which stop him.
 /// @self Id.Instance
 function link_step_dash_walls() {
   // A dash neither pushes walls nor uses the move assist
@@ -804,6 +822,13 @@ function link_step_dash_walls() {
   var _stopped = ((dir_to_x(facing) != 0 ? vx : vy) == 0);
   if (_stopped && link_dash_waits_for_door()) {
     dash_stuck_frames = 0;
+    exit;
+  }
+
+  // Like in A Link to the Past, touching an NPC only ends the dash
+  if (_stopped && link_dash_hits_npc()) {
+    sword_reset_charge();
+    link_update_state(LINK_STATE.STANDING);
     exit;
   }
 

@@ -6,6 +6,7 @@ floor_level = get_floor_level_id(x, y);
 floor_level_str = get_floor_level_string(floor_level);
 
 wall_obj = wall_obj_create("Objs_" + floor_level_str, x - 8, y - 16, 2, 1);
+wall_obj.is_npc = true;
 
 received_food = false;
 
