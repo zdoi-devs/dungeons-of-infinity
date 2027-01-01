@@ -55,10 +55,6 @@ name_entry_rename = false;
 // True while obj_input_remap waits for a button
 bindings_remap = false;
 
-// Page and row that the "Discard changes?" page goes back to
-unsaved_warning_return_page = MENU_INDEX.CONTROLS_GAMEPAD;
-unsaved_warning_return_row = 0;
-
 #region Menu pages
 // Each page lists its rows in display order. See menu_create for the page settings and menu_item for
 // the available row types.
@@ -66,7 +62,6 @@ unsaved_warning_return_row = 0;
 menu_create_user_pages();
 menu_create_start_pages();
 menu_create_options_pages();
-menu_create_unsaved_warning_page();
 menu_create_qol_pages(MENU_INDEX.QOL, {
   tile_w: 32, y_space: 15, visible_rows: MENU_VISIBLE_ROWS, shows_description: true, parent: MENU_INDEX.OPTIONS,
   on_save: settings_save_ini
@@ -129,6 +124,39 @@ menu_create(MENU_INDEX.CHEAT_WARNING, text_get("menu.cheats.enable_question"), m
   top_y: 140, message_text: CHEAT_WARNING_MSG,
   on_back: function() {
     menu_close_cheat_warning(false);
+  }
+});
+
+// "Discard changes?" confirmation, shown in place of the page with unsaved changes.
+unsaved_warning_return_page = MENU_INDEX.SETTINGS;
+unsaved_warning_return_row = 0;
+
+/// @function menu_open_unsaved_warning()
+/// @desc Opens the "Discard changes?" page and remembers the page it came from, and where the selector was.
+menu_open_unsaved_warning = function() {
+  unsaved_warning_return_page = menu_active_index;
+  unsaved_warning_return_row = selector_index_options;
+  win_options_swap(MENU_INDEX.UNSAVED_WARNING, SND_BOSS_HIT);
+};
+
+/// @function menu_close_unsaved_warning(_is_discarding)
+/// @desc Returns to the page with the unsaved changes, or discards them and leaves that page too.
+/// @param {Bool} _is_discarding True to discard the changes
+menu_close_unsaved_warning = function(_is_discarding) {
+  // Not win_options_swap, because that would scroll the page back to the top
+  menu_active_index = unsaved_warning_return_page;
+  menu_win_options_menu_index = unsaved_warning_return_page;
+  selector_index_options = unsaved_warning_return_row;
+  menu_hold_frames = 0;
+  if (_is_discarding)
+    menu_discard();
+  else
+    sound_play(SND_THROW);
+};
+menu_create(MENU_INDEX.UNSAVED_WARNING, text_get("menu.unsaved_warning.question"), menu_unsaved_warning_rows(), {
+  top_y: 140, message_text: text_get("menu.unsaved_warning"),
+  on_back: function() {
+    menu_close_unsaved_warning(false);
   }
 });
 

@@ -131,6 +131,38 @@ menu_create(GAME_MENU_PAGE.CHEAT_WARNING, text_get("menu.cheats.enable_question"
   }
 });
 
+// "Discard changes?" confirmation, shown in place of the page with unsaved changes.
+unsaved_warning_return_page = GAME_MENU_PAGE.OPTIONS;
+unsaved_warning_return_row = 0;
+
+/// @function menu_open_unsaved_warning()
+/// @desc Opens the "Discard changes?" page and remembers the page it came from, and where the selector was.
+menu_open_unsaved_warning = function() {
+  unsaved_warning_return_page = menu_active_index;
+  unsaved_warning_return_row = selector_pos;
+  game_menu_open(GAME_MENU_PAGE.UNSAVED_WARNING, SND_BOSS_HIT);
+};
+
+/// @function menu_close_unsaved_warning(_is_discarding)
+/// @desc Returns to the page with the unsaved changes, or discards them and leaves that page too.
+/// @param {Bool} _is_discarding True to discard the changes
+menu_close_unsaved_warning = function(_is_discarding) {
+  // game_menu_open scrolls the page back to the top
+  var _page = unsaved_warning_return_page;
+  var _scroll = menu_scroll[_page];
+  game_menu_open(_page, _is_discarding ? noone : SND_THROW);
+  menu_scroll[_page] = _scroll;
+  selector_pos = unsaved_warning_return_row;
+  if (_is_discarding)
+    menu_discard();
+};
+menu_create(GAME_MENU_PAGE.UNSAVED_WARNING, text_get("menu.unsaved_warning.question"), menu_unsaved_warning_rows(), {
+  tile_w: 24, top_y: 94, title_y: 10, y_space: 16, centered: true, message_text: text_get("menu.unsaved_warning"), message_y: 28,
+  on_back: function() {
+    menu_close_unsaved_warning(false);
+  }
+});
+
 menu_create(GAME_MENU_PAGE.QUIT, "", [
   menu_back_item(text_get("menu.cancel")),
   menu_item(text_get("menu.ok"), game_menu_quit)

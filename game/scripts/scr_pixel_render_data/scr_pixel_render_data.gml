@@ -29,7 +29,7 @@ global.lighting_mines_rooms = [
 ];
 
 #macro LIGHTING_TORCH_MAX_DISTANCE 4 // Torches go out if Link is more rooms away than this
-global.lighting_torch_burn_frames = [300, 600]; // How long a torch burns, by lamp
+global.lighting_torch_burn_frames = [480, 840]; // How long a torch burns, by lamp (8 and 14 seconds). Not from the original
 
 // Fade to black and back between levels
 #macro LEVEL_FADE_FRAMES 32 // Length of each of the two

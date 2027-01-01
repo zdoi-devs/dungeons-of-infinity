@@ -255,7 +255,7 @@ function menu_link_swap(_label, _menu_index, _fields = {}) {
 }
 
 /// @function menu_back_item([_label])
-/// @desc Builds a row that leaves the page and discards unsaved changes.
+/// @desc Builds a row that leaves the page, after a warning if it has unsaved changes.
 /// @self Id.Instance
 /// @param {String} [_label] Text shown on the menu row
 /// @return {Struct} The row
