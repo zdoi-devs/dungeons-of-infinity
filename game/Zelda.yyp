@@ -1869,6 +1869,8 @@
     {"id":{"name":"scr_bomb_data","path":"scripts/scr_bomb_data/scr_bomb_data.yy",},},
     {"id":{"name":"scr_bomb_functions","path":"scripts/scr_bomb_functions/scr_bomb_functions.yy",},},
     {"id":{"name":"scr_bomb_instance_functions","path":"scripts/scr_bomb_instance_functions/scr_bomb_instance_functions.yy",},},
+    {"id":{"name":"scr_boomerang_data","path":"scripts/scr_boomerang_data/scr_boomerang_data.yy",},},
+    {"id":{"name":"scr_boomerang_instance_functions","path":"scripts/scr_boomerang_instance_functions/scr_boomerang_instance_functions.yy",},},
     {"id":{"name":"scr_boss_functions","path":"scripts/scr_boss_functions/scr_boss_functions.yy",},},
     {"id":{"name":"scr_boss_instance_functions","path":"scripts/scr_boss_instance_functions/scr_boss_instance_functions.yy",},},
     {"id":{"name":"scr_bow_data","path":"scripts/scr_bow_data/scr_bow_data.yy",},},

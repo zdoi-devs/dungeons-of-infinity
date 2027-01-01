@@ -112,7 +112,8 @@ global.qol_options = [
   { label: "menu.qol.alttp_helmasaurs", global_name: "alttp_helmasaurs", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_hardhat_beetles", global_name: "alttp_hardhat_beetles", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_hoarders", global_name: "alttp_hoarders", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_guru_bars", global_name: "alttp_guru_bars", group: "menu.qol.enemies" }
+  { label: "menu.qol.alttp_guru_bars", global_name: "alttp_guru_bars", group: "menu.qol.enemies" },
+  { label: "menu.qol.alttp_boomerang", global_name: "alttp_boomerang", group: "menu.qol.items" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

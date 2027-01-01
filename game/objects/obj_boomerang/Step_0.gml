@@ -20,6 +20,15 @@ if (!thrown && obj_link.state == LINK_STATE.HIT) {
   exit;
 }
 
+if (is_alttp) {
+  boomerang_step_alttp();
+  if (thrown && !returning) {
+    event_inherited();
+    boomerang_check_turn_alttp();
+  }
+  exit;
+}
+
 if (!thrown && obj_link.image_index >= 1) {
   x = obj_link.x;
   obj_set_y(obj_link.y - 6);

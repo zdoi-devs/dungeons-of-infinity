@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_boomerang_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_boomerang_data",
+  "parent":{
+    "name":"Items",
+    "path":"folders/Scripts/Data/Items.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

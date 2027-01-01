@@ -85,3 +85,8 @@ obj_collide_delay = false;
 returning = false;
 
 outside_room_destroy = false;
+
+// Whether it flies like in A Link to the Past. Changing the option only affects the next throw
+is_alttp = global.alttp_boomerang;
+if (is_alttp)
+  boomerang_start_alttp();
