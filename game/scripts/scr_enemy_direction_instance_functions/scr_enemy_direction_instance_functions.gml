@@ -218,6 +218,54 @@ function octorok_update_dir(_dir) {
   enemy_update_v(travel_speed);
 }
 
+/// @function popo_step_alttp()
+/// @desc Makes the Popo act like in A Link to the Past: it rests, wiggles on the spot, then moves in small jerks in one
+/// of 16 directions until the time is up or it runs into a wall.
+/// @self Id.Instance
+function popo_step_alttp() {
+  vx = 0;
+  vy = 0;
+  if (popo_frames > 0)
+    popo_frames--;
+
+  switch (popo_step) {
+    case POPO_STEP.REST:
+      if (popo_frames == 0) {
+        popo_step = POPO_STEP.WIGGLE;
+        popo_frames = POPO_WIGGLE_TIME;
+      }
+      break;
+
+    case POPO_STEP.WIGGLE:
+      if (popo_frames == 0) {
+        popo_step = POPO_STEP.MOVE;
+        popo_frames = irandom_range(POPO_MOVE_TIME_MIN, POPO_MOVE_TIME_MAX);
+        angle = irandom(15);
+      }
+      break;
+
+    case POPO_STEP.MOVE:
+      if (popo_frames == 0 || wall_collide_x || wall_collide_y) {
+        popo_step = POPO_STEP.REST;
+        popo_frames = POPO_REST_TIME;
+      } else if (popo_frames mod jerk_delay == 0) {
+        vx = global.enemy_circle_speed_x[angle] * POPO_JERK_DISTANCE / ENEMY_SUBPIXELS;
+        vy = global.enemy_circle_speed_y[angle] * POPO_JERK_DISTANCE / ENEMY_SUBPIXELS;
+      }
+      break;
+  }
+}
+
+/// @function popo_update_image()
+/// @desc Picks the image of the Popo like in A Link to the Past. It wiggles at half the speed while it rests.
+/// @self Id.Instance
+function popo_update_image() {
+  var _is_resting = (alttp_logic ? popo_step == POPO_STEP.REST : state == ENEMY_STATE.STANDING);
+
+  image_frame += (_is_resting ? 1 : POPO_IMAGE_TIME_REST / POPO_IMAGE_TIME);
+  image_step = (image_frame div POPO_IMAGE_TIME_REST) mod array_length(global.popo_images);
+}
+
 /// @function rat_update_dir(_dir)
 /// @desc Turns the rat and starts the timer for its next turn.
 /// @self Id.Instance

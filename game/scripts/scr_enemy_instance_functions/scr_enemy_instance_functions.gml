@@ -748,6 +748,9 @@ function enemy_state_stand() {
       break;
 
     case obj_enemy_popo:
+      if (alttp_logic)
+        break;
+
       alarm[1] = irandom_range(60, 180);
       break;
 
@@ -978,6 +981,9 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_popo:
+      if (alttp_logic)
+        break;
+
       alarm[1] = irandom_range(180, 320);
       var _d = irandom_range(0, 359);
       vx = lengthdir_x(max_speed, _d);

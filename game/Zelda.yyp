@@ -2043,6 +2043,7 @@
     {"id":{"name":"scr_poker_functions","path":"scripts/scr_poker_functions/scr_poker_functions.yy",},},
     {"id":{"name":"scr_poker_instance_functions","path":"scripts/scr_poker_instance_functions/scr_poker_instance_functions.yy",},},
     {"id":{"name":"scr_pop_machine_data","path":"scripts/scr_pop_machine_data/scr_pop_machine_data.yy",},},
+    {"id":{"name":"scr_popo_data","path":"scripts/scr_popo_data/scr_popo_data.yy",},},
     {"id":{"name":"scr_potion_data","path":"scripts/scr_potion_data/scr_potion_data.yy",},},
     {"id":{"name":"scr_prisoner_data","path":"scripts/scr_prisoner_data/scr_prisoner_data.yy",},},
     {"id":{"name":"scr_prisoner_functions","path":"scripts/scr_prisoner_functions/scr_prisoner_functions.yy",},},
