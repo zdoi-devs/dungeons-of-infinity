@@ -888,6 +888,9 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_helmasaur:
+      if (is_alttp)
+        break;
+
       helmasaur_update_dir();
       alarm[0] = irandom_range(change_dir_delay_min, change_dir_delay_max);
       break;

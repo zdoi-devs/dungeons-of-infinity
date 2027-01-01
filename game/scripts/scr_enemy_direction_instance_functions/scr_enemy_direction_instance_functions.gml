@@ -78,6 +78,77 @@ function helmasaur_update_dir() {
   charge_angle = point_direction(x, y, obj_link.x, obj_link.y);
 }
 
+/// @function helmasaur_step_alttp()
+/// @desc Makes the Helmasaur slide towards Link like in A Link to the Past. It looks to where it is going, which
+/// is not always where Link is.
+/// @self Id.Instance
+function helmasaur_step_alttp() {
+  var _link_is_hidden = (obj_link.cape || obj_link.in_door_full);
+  if (slide_frame mod HELMASAUR_TURN_DELAY == 0 && !_link_is_hidden) {
+    if (abs(slide_vx) >= abs(slide_vy))
+      dir = (slide_vx < 0 ? DIR_LEFT : DIR_RIGHT);
+    else
+      dir = (slide_vy < 0 ? DIR_UP : DIR_DOWN);
+
+    enemy_update_sprite(state);
+  }
+
+  enemy_slide_to_link(y - 2, HELMASAUR_MAX_SPEED, HELMASAUR_ACCEL_DELAY);
+}
+
+/// @function enemy_slide_start()
+/// @desc Sets up the variables of enemy_slide_to_link(). Call it once, in the Create event.
+/// @self Id.Instance
+function enemy_slide_start() {
+  slide_frame = irandom(ENEMY_SLIDE_AIM_DELAY - 1);
+  slide_vx = 0;
+  slide_vy = 0;
+  slide_target_vx = 0;
+  slide_target_vy = 0;
+}
+
+/// @function enemy_slide_to_link(_middle_y, _max_speed, _accel_delay)
+/// @desc Slides towards Link like some enemies of A Link to the Past: they aim at him from time to time, and
+/// speed up and brake slowly. Call it once per frame.
+/// @self Id.Instance
+/// @param {Real} _middle_y Y position of the middle of the enemy
+/// @param {Real} _max_speed Full speed in 1/16 pixels per frame
+/// @param {Real} _accel_delay Frames until the speed changes by 1/16 pixel per frame
+function enemy_slide_to_link(_middle_y, _max_speed, _accel_delay) {
+  // Any wall stops the vertical movement, but only walls at the sides stop the horizontal one
+  if (wall_collide_x)
+    slide_vx = 0;
+  if (wall_collide_x || wall_collide_y)
+    slide_vy = 0;
+
+  var _link_is_hidden = (obj_link.cape || obj_link.in_door_full);
+  if (_link_is_hidden) {
+    slide_target_vx = 0;
+    slide_target_vy = 0;
+  } else if (slide_frame mod ENEMY_SLIDE_AIM_DELAY == 0) {
+    // The middle of Link's body is 5 pixels above his position
+    var _target = enemy_steer(floor(obj_link.x) - floor(x), floor(obj_link.y) - 5 - floor(_middle_y), _max_speed);
+    slide_target_vx = _target.vx;
+    slide_target_vy = _target.vy;
+  }
+
+  if (slide_frame mod _accel_delay == 0) {
+    if (_link_is_hidden) {
+      slide_vx -= sign(slide_vx);
+      slide_vy -= sign(slide_vy);
+    } else {
+      // The speed never rests on the target: it goes back and forth around it, as in the original
+      slide_vx += (slide_vx < slide_target_vx ? 1 : -1);
+      slide_vy += (slide_vy < slide_target_vy ? 1 : -1);
+    }
+  }
+
+  vx = slide_vx / ENEMY_SUBPIXELS;
+  vy = slide_vy / ENEMY_SUBPIXELS;
+
+  slide_frame++;
+}
+
 /// @function hinox_update_dir(_dir, _speed)
 /// @desc Turns the Hinox and starts the timer for its next turn.
 /// @self Id.Instance

@@ -4,13 +4,18 @@ event_inherited();
 
 if (knock_back_done || pushback_done || stun_done) {
   enemy_update_state(ENEMY_STATE.WALKING);
-  alarm[1] = 1;
+  if (!is_alttp)
+    alarm[1] = 1;
 }
 
 PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.WALKING:
+    if (is_alttp) {
+      helmasaur_step_alttp();
+      break;
+    }
 
     var _speed = (obj_link.cape || obj_link.in_door_full ? 0 : travel_speed);
     var _rotate_speed = (obj_link.cape ? 0 : rotate_speed);

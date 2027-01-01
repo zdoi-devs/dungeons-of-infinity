@@ -56,6 +56,9 @@ enum ENEMY_TRANSFORMATION {
 // Speeds taken from A Link to the Past are in 1/16 pixels per frame, like on the Super Nintendo
 #macro ENEMY_SUBPIXELS 16
 
+// Frames until an enemy that slides towards Link, like the Helmasaur, aims at him again
+#macro ENEMY_SLIDE_AIM_DELAY 32
+
 // Speed of enemies that fly in curves for each of the 16 angles, clockwise from the right. The -9 is in the original
 global.enemy_circle_speed_x = [16, 14, 11, 8, 0, -8, -11, -14, -16, -14, -11, -8, 0, 8, 11, 14];
 global.enemy_circle_speed_y = [0, 8, 11, 14, 16, 14, 11, 8, 0, -9, -11, -14, -16, -14, -11, -8];
