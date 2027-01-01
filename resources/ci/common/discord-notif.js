@@ -55,11 +55,11 @@ async function get_discord_member(git_username) {
               const member = data
               const user = member.user
               const username = member?.nick ?? user?.global_name ?? user?.username
-              const avatarHash = member.avatar ?? user.avatar
-              const avatarURL = avatarHash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.png` : null
+              const avatar_hash = member.avatar ?? user.avatar
+              const avatar_url = avatar_hash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatar_hash}.png` : null
               return {
                 username: username,
-                avatar: avatarURL,
+                avatar: avatar_url,
                 id: user.id
               }
             }
@@ -560,19 +560,6 @@ async function prepare_discord_notif() {
     env["Event Log Received"] = event_manifest && Object.keys(event_manifest).length > 0
   }
 
-  // Event Log
-  // event_manifest ("EM")
-  // EM.sender:       Author -> COMMIT_AUTHOR
-  // EM.after:        SHA after event -> COMMIT_ID
-  // EM.commits:      Commits in this Push (if 'push' event) -> commits
-  // EM.number:       Pull Request ID (if 'pull_request' event) -> PULL_ID
-  // EM.pull_request: PR Data ("PR")
-  // PR.base.ref:     PR Target Branch -> PULL_BRANCH
-  // PR.head:         PR Source Data
-  // PR.title:        PR Description
-  // PR.updated_at:   PR Updated Time
-  // PR.created_at:   PR Created Time
-
   env = await set_branch(env)
 
   // Author/Avatar
@@ -604,7 +591,7 @@ async function prepare_discord_notif() {
       env,
       {
         name: member.username,
-        avatar: member.avatarURL
+        avatar: member.avatar_url
       }
     )
   }
