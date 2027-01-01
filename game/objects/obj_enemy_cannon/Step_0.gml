@@ -17,7 +17,19 @@ if (wall_init) {
   wall_init = false;
 }
 
-if (shoot_ready && obj_link.state == LINK_STATE.SWORD && !stop_watch && state != ENEMY_STATE.STONE && state != ENEMY_STATE.FROZEN) {
+if (global.paused)
+  exit;
+
+var _link_runs = (obj_link.state == LINK_STATE.DASH && obj_link.dash_charge < 0);
+var _link_attacks = (obj_link.state == LINK_STATE.SWORD || _link_runs);
+
+// One shot per swing, but Link holds his sword out for as long as he runs, so the cannon keeps shooting
+if (shoot_timer > 0)
+  shoot_timer--;
+if (!_link_attacks || (_link_runs && shoot_timer == 0))
+  shoot_ready = true;
+
+if (shoot_ready && _link_attacks && !stop_watch && state != ENEMY_STATE.STONE && state != ENEMY_STATE.FROZEN) {
   var _dir = dir_face_link();
 
   var _shot_x = x;
@@ -46,7 +58,5 @@ if (shoot_ready && obj_link.state == LINK_STATE.SWORD && !stop_watch && state !=
     sound_restart(SND_MEDUSA);
 
   shoot_ready = false;
+  shoot_timer = CANNON_SHOOT_FRAMES;
 }
-
-if (!shoot_ready && obj_link.state != LINK_STATE.SWORD)
-  shoot_ready = true;

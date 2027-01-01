@@ -55,6 +55,7 @@ enum ENEMY_TRANSFORMATION {
 
 // Speeds taken from A Link to the Past are in 1/16 pixels per frame, like on the Super Nintendo
 #macro ENEMY_SUBPIXELS 16
+#macro CANNON_SHOOT_FRAMES 32 // Frames between two shots of a cannon while Link runs
 
 // Knockback colors
 #macro KNOCKBACK_RED [1.0,0.0,0.0]
