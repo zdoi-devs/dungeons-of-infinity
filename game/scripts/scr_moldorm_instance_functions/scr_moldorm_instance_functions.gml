@@ -15,6 +15,17 @@ function moldorm_check_link_hit() {
   }
 }
 
+/// @function moldorm_head_touches_link()
+/// @desc Checks whether Link touches the head, with the areas that the "ALttP Hitbox" option asks for.
+/// @self Id.Instance
+/// @return {Bool} True if he does
+function moldorm_head_touches_link() {
+  if (global.alttp_hitbox)
+    return collision_check_floor_level(floor_level, obj_link) && enemy_touches_link(obj_link.x, obj_link.y);
+
+  return obj_collision(x, y, obj_link, floor_level) != noone;
+}
+
 /// @function moldorm_pixel_render()
 /// @desc Starts the shader for drawing a part of Moldorm, with the colors of its current state.
 /// @self Id.Instance
@@ -287,7 +298,7 @@ function moldorm_check_link_bounce() {
 
   if (stun_frames > 0 || obj_link.bounce_back || obj_link.state == LINK_STATE.HIT)
     exit;
-  if (!obj_collision(x, y, link_get_hurt_inst(), floor_level))
+  if (!moldorm_head_touches_link())
     exit;
 
   moldorm_squeeze_head();

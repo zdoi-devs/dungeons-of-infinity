@@ -64,7 +64,10 @@ enum LINK_WEAPON_CLASS {
 
 #macro LINK_HEALTH global.inventory.ItemData[ITEM_CLASS.HEART].Amount
 
-#macro LINK_ALTTP_BODY_OFFSET_Y 4 // How much higher enemies touch Link with the ALttP Hitbox option
+// Link's area with the ALttP Hitbox option, from his origin. It has the same size as spr_link_hit_box_alttp
+#macro LINK_ALTTP_HIT_BOX_X -4
+#macro LINK_ALTTP_HIT_BOX_Y -13
+#macro LINK_ALTTP_HIT_BOX_SIZE 8
 
 // Pegasus Boots. All numbers are those of A Link to the Past, in pixels and frames, except for DASH_CORNER_SIZE
 // and DASH_STUCK_FRAMES

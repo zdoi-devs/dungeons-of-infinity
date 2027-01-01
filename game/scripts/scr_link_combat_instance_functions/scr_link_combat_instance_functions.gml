@@ -53,9 +53,8 @@ function link_update_hit_box(_x, _y) {
 }
 
 /// @function link_get_touched_enemy()
-/// @desc Returns an enemy that touches Link's hit box. In A Link to the Past, the small area of the "ALttP Hitbox"
-/// option is for attacks such as projectiles and fire bars. Link's whole body touches the enemies themselves, as large
-/// as without the option but a bit higher up.
+/// @desc Returns an enemy that touches Link's hit box. With the "ALttP Hitbox" option, enemies have the areas of
+/// A Link to the Past instead of their collision masks, and only those that can hurt Link right now are returned.
 /// @self Id.Instance
 /// @return {Id.Instance} The enemy, or noone
 function link_get_touched_enemy() {
@@ -67,21 +66,16 @@ function link_get_touched_enemy() {
     return _inst;
   }
 
-  // The list has every enemy there, because a fire bar that only touches the large area must not hide another enemy
-  var _touched = ds_list_create();
-  with (hit_box) {
-    _inst = instance_place(x, y, obj_enemy_guru);
-
-    mask_index = spr_link_hit_box;
-    instance_place_list(x, y - LINK_ALTTP_BODY_OFFSET_Y, obj_enemy, _touched, true);
-    mask_index = spr_link_hit_box_alttp;
+  with (obj_enemy) {
+    if (enemy_touches_link(other.hit_box.x, other.hit_box.y)) {
+      with (other) {
+        if (enemy_can_hurt_link(other.id))
+          _inst = other.id;
+      }
+      if (_inst != noone)
+        break;
+    }
   }
-
-  for (var i = 0; i < ds_list_size(_touched) && _inst == noone; i++) {
-    if (_touched[| i].object_index != obj_enemy_guru && enemy_can_hurt_link(_touched[| i]))
-      _inst = _touched[| i];
-  }
-  ds_list_destroy(_touched);
 
   return _inst;
 }

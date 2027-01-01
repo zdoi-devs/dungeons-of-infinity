@@ -51,6 +51,17 @@ enum ENEMY_TRANSFORMATION {
   RUPEES
 }
 
+// Areas in which enemies are hit and hurt Link with the "ALttP Hitbox" option. See global.alttp_hit_boxes
+enum ENEMY_HIT_BOX {
+  BODY,
+  BODY_TOUCH,
+  BODY_SMALL,
+  SOLDIER,
+  LARGE,
+  BOSS,
+  FIRE_BAR
+}
+
 #macro PAUSE_CHECK if(global.paused || state == ENEMY_STATE.KNOCK_BACK || state == ENEMY_STATE.PUSH_BACK || state == ENEMY_STATE.STUNNED || state == ENEMY_STATE.FROZEN || state == ENEMY_STATE.ON_FIRE || state == ENEMY_STATE.STONE) { obj_pause(); exit; } else image_speed = last_image_speed
 
 // Speeds taken from A Link to the Past are in 1/16 pixels per frame, like on the Super Nintendo
@@ -62,6 +73,20 @@ enum ENEMY_TRANSFORMATION {
 // How enemies like the Helmasaur knock Link back when he hits them with his sword
 #macro ENEMY_RECOIL_LINK_SPEED 2
 #macro ENEMY_RECOIL_LINK_FRAMES 16
+
+// Left edge, top edge, width and height of each ENEMY_HIT_BOX in A Link to the Past, measured from the top left corner
+// of the 16x16 pixels that the enemy stands on. Areas that only touch at their edges count as well
+global.alttp_hit_boxes = [
+  [2, 0, 12, 14],   // BODY
+  [1, 0, 14, 15],   // BODY_TOUCH: takes the place of BODY when Link touches the enemy
+  [2, 0, 12, 14],   // BODY_SMALL: like BODY, but the same for touching Link
+  [2, -3, 12, 17],  // SOLDIER
+  [-3, -4, 20, 21], // LARGE
+  [-4, -4, 24, 24], // BOSS
+  [1, 5, 15, 7]     // FIRE_BAR
+];
+
+#macro ROLLING_SPIKE_HIT_BOX_INSET 2 // How much shorter than the spikes their area is, at each end
 
 // Speed of enemies that fly in curves for each of the 16 angles, clockwise from the right. The -9 is in the original
 global.enemy_circle_speed_x = [16, 14, 11, 8, 0, -8, -11, -14, -16, -14, -11, -8, 0, 8, 11, 14];
@@ -249,4 +274,73 @@ function enemy_data_init(_obj_index, _energy_index, _attack, _special_item, _ite
   for (var _level_index = 0; _level_index < DUNGEON_LEVELS - 1; _level_index++) {
     global.enemy_data[_obj_index][$ "levels"][_level_index] = _levels[_level_index];
   }
+}
+
+/// @function enemies_init_hit_boxes()
+/// @desc Fills global.enemy_hit_boxes: where each enemy has its area of A Link to the Past. Enemies that are not in
+/// it use the collision mask of their sprite.
+function enemies_init_hit_boxes() {
+  global.enemy_hit_boxes = ds_map_create();
+
+  //                 Object                        Y    Area
+  enemy_hit_box_init(obj_boss_aghanim,             -22, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_boss_armos,               -21, ENEMY_HIT_BOX.BOSS);
+  enemy_hit_box_init(obj_boss_lanmola,             -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_boss_moldorm,             -8,  ENEMY_HIT_BOX.BOSS);
+  enemy_hit_box_init(obj_boss_moldorm_tail,        -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_armos,              -14, ENEMY_HIT_BOX.SOLDIER);
+  enemy_hit_box_init(obj_enemy_bari,               -12, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_beamos,             -16, ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_bubble,             -6,  ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_buzz,               -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_buzz_blob,          -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_cannon,             -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_chicken,            -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_crab,               -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_delavant,           -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_eyegore,            -18, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_geldman,            -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_gibdo,              -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_goriya,             -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_guru,               -8,  ENEMY_HIT_BOX.FIRE_BAR);
+  enemy_hit_box_init(obj_enemy_hardhat_beetle,     -15, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_helmasaur,          -9,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_hinox,              -14, ENEMY_HIT_BOX.LARGE);
+  enemy_hit_box_init(obj_enemy_hoarder,            -12, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_hover,              -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_keese,              -11, ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_kodongo,            -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_kyameron_moving,    -8,  ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_leever,             -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_medusa,             -8,  ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_moldorm,            -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_moving_spike_block, -8,  ENEMY_HIT_BOX.BODY_SMALL);
+  enemy_hit_box_init(obj_enemy_octorok,            -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_pikit,              -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_poe,                -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_popo,               -15, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_rat,                -8,  ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_ropa,               -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_rope,               -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_skeleton,           -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_snap_dragon,        -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_soldier_advanced,   -14, ENEMY_HIT_BOX.SOLDIER);
+  enemy_hit_box_init(obj_enemy_soldier_mace,       -14, ENEMY_HIT_BOX.SOLDIER);
+  enemy_hit_box_init(obj_enemy_soldier_simple,     -13, ENEMY_HIT_BOX.SOLDIER);
+  enemy_hit_box_init(obj_enemy_soldier_slasher,    -14, ENEMY_HIT_BOX.SOLDIER);
+  enemy_hit_box_init(obj_enemy_tektite,            -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_wallmaster,         -11, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_wizzrobe,           -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_zazak,              -13, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_zirro,              -14, ENEMY_HIT_BOX.BODY);
+  enemy_hit_box_init(obj_enemy_zol,                -13, ENEMY_HIT_BOX.BODY_SMALL);
+}
+
+/// @function enemy_hit_box_init(_obj_index, _offset_y, _hit_box)
+/// @desc Adds one enemy to global.enemy_hit_boxes.
+/// @param {Asset.GMObject} _obj_index Object to look up
+/// @param {Real} _offset_y Top edge of the 16x16 pixels that the enemy stands on, from its origin
+/// @param {Enum.ENEMY_HIT_BOX} _hit_box Size of the area
+function enemy_hit_box_init(_obj_index, _offset_y, _hit_box) {
+  global.enemy_hit_boxes[? _obj_index] = { offset_y: _offset_y, hit_box: _hit_box };
 }

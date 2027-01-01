@@ -19,7 +19,7 @@ moldorm_step_looks();
 
 if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STATE.FALLING && state != ENEMY_STATE.KILLED) {
   if ((hit_started && hit_link_weapon_class == LINK_WEAPON_CLASS.SWORD) ||
-    obj_collision(x, y, link_get_hurt_inst(), floor_level)) {
+    moldorm_head_touches_link()) {
     moldorm_squeeze_head();
     if (alttp_visuals)
       sound_play(SND_THUMP);

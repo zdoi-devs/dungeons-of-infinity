@@ -54,6 +54,20 @@ function obj_collision_list(_collided_obj_list, _x, _y, _obj, _floor_level) {
   // Detects all objects in collision and stores them in collided_obj_list
   ds_list_clear(_collided_obj_list);
 
+  if (_obj == obj_enemy && global.alttp_hitbox) {
+    with (obj_enemy) {
+      var _box = enemy_get_hit_box();
+      if (_box != undefined && collision_check_floor_level(_floor_level, id)) {
+        // The caller stays where it is, so the area moves the other way
+        var _move_x = other.x - _x;
+        var _move_y = other.y - _y;
+        if (collision_rectangle(_box[0] + _move_x, _box[1] + _move_y, _box[2] + _move_x, _box[3] + _move_y, other.id, true, false) != noone)
+          ds_list_add(_collided_obj_list, id);
+      }
+    }
+    exit;
+  }
+
   var _obj_list = ds_list_create();
 
   var _obj_insts = instance_place_list(_x, _y, _obj, _obj_list, false);
@@ -94,6 +108,16 @@ function obj_collision_circle_list(_collided_obj_list, _x, _y, _radius, _obj, _f
   // Detects all objects in collision and stores them in collided_obj_list
   ds_list_clear(_collided_obj_list);
 
+  if (_obj == obj_enemy && global.alttp_hitbox) {
+    with (obj_enemy) {
+      var _box = enemy_get_hit_box();
+      if (_box != undefined && collision_check_floor_level(_floor_level, id) &&
+        rectangle_in_circle(_box[0], _box[1], _box[2], _box[3], _x, _y, _radius) > 0)
+        ds_list_add(_collided_obj_list, id);
+    }
+    exit;
+  }
+
   var _obj_list = ds_list_create();
 
   var _obj_insts = collision_circle_list(_x, _y, _radius, _obj, false, true, _obj_list, false);
@@ -119,6 +143,16 @@ function obj_collision_circle_list(_collided_obj_list, _x, _y, _radius, _obj, _f
 /// @param {Real} _floor_level Floor the check happens on (LOWER, UPPER or UPPER_LOWER)
 function obj_collision_rectangle_list(_collided_obj_list, _x1, _y1, _x2, _y2, _obj, _floor_level) {
   ds_list_clear(_collided_obj_list);
+
+  if (_obj == obj_enemy && global.alttp_hitbox) {
+    with (obj_enemy) {
+      var _box = enemy_get_hit_box();
+      if (_box != undefined && collision_check_floor_level(_floor_level, id) &&
+        rectangle_in_rectangle(_box[0], _box[1], _box[2], _box[3], _x1, _y1, _x2, _y2) > 0)
+        ds_list_add(_collided_obj_list, id);
+    }
+    exit;
+  }
 
   var _obj_list = ds_list_create();
 

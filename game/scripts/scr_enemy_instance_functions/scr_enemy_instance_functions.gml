@@ -1935,3 +1935,49 @@ function enemy_weapon_effect_index(_weapon_class) {
       break;
   }
 }
+
+/// @function enemy_get_hit_box([_touching_link])
+/// @desc Returns the area in which the enemy is hit and hurts Link with the "ALttP Hitbox" option.
+/// @self Id.Instance
+/// @param {Bool} [_touching_link] True for the area that touches Link, false for the one that his weapons hit
+/// @return {Array<Real>} Left, top, right and bottom edge in room pixels, or undefined if nothing can touch the enemy
+function enemy_get_hit_box(_touching_link = false) {
+  if ((mask_index == -1 ? sprite_index : mask_index) == spr_empty_mask)
+    return undefined;
+
+  if (object_index == obj_enemy_rolling_spike) {
+    var _inset_x = (W > H ? ROLLING_SPIKE_HIT_BOX_INSET : 0);
+    var _inset_y = (W > H ? 0 : ROLLING_SPIKE_HIT_BOX_INSET);
+    return [floor(x) + _inset_x, floor(y) + _inset_y, floor(x) + W - _inset_x, floor(y) + H - _inset_y];
+  }
+
+  var _data = global.enemy_hit_boxes[? object_index];
+  if (_data == undefined)
+    return [bbox_left, bbox_top, bbox_right, bbox_bottom];
+
+  var _index = _data.hit_box;
+  if (_touching_link && _index == ENEMY_HIT_BOX.BODY)
+    _index = ENEMY_HIT_BOX.BODY_TOUCH;
+
+  var _box = global.alttp_hit_boxes[_index];
+  var _left = floor(x) - 8 + _box[0];
+  var _top = floor(y) + _data.offset_y + _box[1];
+  return [_left, _top, _left + _box[2], _top + _box[3]];
+}
+
+/// @function enemy_touches_link(_x, _y)
+/// @desc Checks whether the enemy touches Link with the areas of the "ALttP Hitbox" option.
+/// @self Id.Instance
+/// @param {Real} _x X position of Link
+/// @param {Real} _y Y position of Link
+/// @return {Bool} True if it does
+function enemy_touches_link(_x, _y) {
+  var _box = enemy_get_hit_box(true);
+  if (_box == undefined)
+    return false;
+
+  var _left = floor(_x) + LINK_ALTTP_HIT_BOX_X;
+  var _top = floor(_y) + LINK_ALTTP_HIT_BOX_Y;
+  return _box[0] <= _left + LINK_ALTTP_HIT_BOX_SIZE && _box[2] >= _left &&
+    _box[1] <= _top + LINK_ALTTP_HIT_BOX_SIZE && _box[3] >= _top;
+}
