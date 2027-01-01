@@ -52,29 +52,24 @@ function menu_row_label(_row, _has_changes) {
   return (_row.is_back && _has_changes) ? text_get("menu.discard") : _row.label;
 }
 
-/// @function menu_draw_row_value(_row, _label_right, _right, _y)
-/// @desc Draws the value of a row, aligned to the right. Sliders also get a bar between the label and the
-/// value, up to MENU_SLIDER_W wide, so they shrink to fit narrow windows such as the pause menu.
+/// @function menu_draw_row_value(_row, _right, _y)
+/// @desc Draws the value of a row, aligned to the right. Sliders also get a bar to the left of the value. It is
+/// always MENU_SLIDER_W wide, so the page has to be wide enough for it and the label.
 /// @param {Struct} _row Menu row struct, as made by menu_item
-/// @param {Real} _label_right X position where the label ends
 /// @param {Real} _right X position where the value ends
 /// @param {Real} _y Y position of the row
-function menu_draw_row_value(_row, _label_right, _right, _y) {
+function menu_draw_row_value(_row, _right, _y) {
   draw_set_halign(fa_right);
   draw_text(_right, _y, menu_row_value_text(_row));
   draw_set_halign(fa_left);
 
   if (!_row.slider)
     return;
-  var _bar_right = _right - string_width("100%") - 6;
-  var _bar_w = min(MENU_SLIDER_W, _bar_right - _label_right - 6);
-  if (_bar_w < 8)
-    return;
-  var _bx = _bar_right - _bar_w;
+  var _bx = _right - string_width("100%") - 6 - MENU_SLIDER_W;
   var _by = _y + 6;
-  var _fill = round(_bar_w * menu_row_fraction(_row));
+  var _fill = round(MENU_SLIDER_W * menu_row_fraction(_row));
   draw_set_color(c_dkgray);
-  draw_rectangle(_bx, _by, _bx + _bar_w, _by + 3, false);
+  draw_rectangle(_bx, _by, _bx + MENU_SLIDER_W, _by + 3, false);
   draw_set_color(c_white);
   draw_rectangle(_bx, _by, _bx + _fill, _by + 3, false);
   draw_rectangle(_bx + _fill - 1, _by - 2, _bx + _fill + 1, _by + 5, false);

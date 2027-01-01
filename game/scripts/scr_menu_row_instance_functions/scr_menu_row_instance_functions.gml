@@ -95,6 +95,21 @@ function menu_global_slider(_label, _global, _min = 0, _max = 1, _on_set = undef
   return menu_slider(_label, menu_get_global, menu_set_global, _min, _max, _blip, { global_name: _global, on_set: _on_set });
 }
 
+/// @function menu_sound_rows(_music_label, _sound_label)
+/// @desc Builds the rows of the sound settings, which the title menu and the pause menu both have.
+/// settings_save_ini() saves them.
+/// @self Id.Instance
+/// @param {String} _music_label Text shown on the row of the music volume
+/// @param {String} _sound_label Text shown on the row of the sound effect volume
+/// @return {Array<Struct>} The rows
+function menu_sound_rows(_music_label, _sound_label) {
+  return [
+    menu_global_slider(_music_label, "music_vol", 0, 1, user_update_music_sfx),
+    menu_global_slider(_sound_label, "sfx_vol", 0, 1, user_update_music_sfx, true),
+    menu_global_toggle(text_get("menu.settings.sfx_cuts_bgm"), "sfx_cuts_bgm")
+  ];
+}
+
 /// @function menu_link_main(_label, _menu_index, [_fields])
 /// @desc Builds a row that opens another page in the main (left) window and takes a snapshot of its
 /// values.

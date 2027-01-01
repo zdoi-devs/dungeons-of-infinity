@@ -159,7 +159,8 @@ To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. Fo
 - `Repeat`: seconds after which it starts over when looped, if that is not its `Length`. The values from *A Link to the Past* are a number of frames divided by 60.0988.
 - `Endless`: `true` if the SPC file loops by itself, such as rain. When looped, it just plays on instead of starting over.
 - `Parts`: the SPC files that make up the sound. They all start together, unless they have a `Delay` in seconds. If there are more than eight voices, later parts win.
-- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to everything, sound assets included. It leaves room for a song and several effects at full volume, so raising it can make them clip.
+- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to everything, sound assets included. It leaves room for a song and several effects at full volume, so raising it can make them clip, or overflow the echo they share, which cracks.
+- `MasterGain`: only at the top of the file, in decibels. It makes everything louder after the sound chip, so it does not affect the echo. To change how loud the game is, change this and not `Gain`. A limiter keeps it from clipping, but if it has to work often, loud moments sound squashed.
 - `Pitch` and `Speed`: 1 if left out. 0.5 is an octave lower, or half as fast.
 - `Length` of a part: seconds after which only this part ends, counted from the start of the sound.
 - `Centered` of a part: `true` to always play it in the center. Other parts come from the left, center or right, depending on where on the screen the instance is that plays them.
@@ -194,6 +195,8 @@ sound_play(SND_SECRET, false, 1, 1, 0, SPC_SFX_ECHO_ON); // In the center, with 
 ```
 
 No sound overlaps itself: `sound_play()` stops the old one first. If two objects play the same looped sound, only the last one is heard. A looped sound stays where it started, so call `sound_update_pan()` every step if its object moves, and end it with `sound_finish()` to let it ring out.
+
+Sound effects from SPC files play on channels of their own, so the song keeps all of its notes. With the *SFX Cuts Off BGM* setting (`global.sfx_cuts_bgm`, off by default) they take over some of the song's channels instead, as on a Super Nintendo, which has only eight for both.
 
 Songs that change with the level are started with `music_play()`.
 

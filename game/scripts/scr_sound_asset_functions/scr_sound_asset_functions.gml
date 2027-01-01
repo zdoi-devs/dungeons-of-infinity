@@ -45,6 +45,7 @@ function sound_asset_get_length(_sound) {
 /// @param {Real} _music Volume of the music from 0 to 1
 /// @param {Real} _sfx Volume of the sound effects from 0 to 1
 function sound_asset_set_volumes(_music, _sfx) {
-  audio_group_set_gain(audiogroup_Music, _music * global.sound_gain, 0);
-  audio_group_set_gain(audiogroup_SFX, _sfx * global.sound_gain, 0);
+  var _gain = global.sound_gain * global.sound_master_gain;
+  audio_group_set_gain(audiogroup_Music, _music * _gain, 0);
+  audio_group_set_gain(audiogroup_SFX, _sfx * _gain, 0);
 }

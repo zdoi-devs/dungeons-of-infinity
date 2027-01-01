@@ -25,6 +25,7 @@
 #macro SPC_LOOP_POINT -1          // for spc_find_position()
 #macro SPC_SFX_OWN_CHANNEL -1     // for spc_sfx_play()
 #macro SPC_SFX_FREE_CHANNEL -2    // the same
+#macro SPC_SFX_EXTRA_CHANNEL -3   // the same
 #macro SPC_SFX_ECHO_AS_MADE 0     // for the echo of spc_sfx_play() and spc_sfx_set_echo()
 #macro SPC_SFX_ECHO_AS_SONG 1     // the same
 #macro SPC_SFX_ECHO_ON 2          // the same
@@ -205,11 +206,13 @@ function spc_is_paused()
 //
 // An effect is an .spc file too. It plays on some of the SNES's eight channels, and
 // the song's own notes there are silent until it is over, like in SNES games. The
-// song keeps its place meanwhile. Its other channels are not affected.
+// song keeps its place meanwhile. Its other channels are not affected. With
+// SPC_SFX_EXTRA_CHANNEL an effect plays beside the eight and nothing is silent, which
+// no SNES can do.
 
 /// @desc Plays a sound effect, on top of the song if there is one. Up to 16 play at once; one more ends the oldest. Where two want the same channel, the newer one gets it.
 /// @param {String|Id.Buffer} source  File name, or a buffer holding a whole .spc file. A buffer is quicker for effects you play often
-/// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for. SPC_SFX_FREE_CHANNEL: channels no other effect is on, from the last one down
+/// @param {Real} [channel]  0 to 7: the channel to play on. Effects that need several also take the ones after it, going on at 0 after 7. SPC_SFX_OWN_CHANNEL: the channels it was made for. SPC_SFX_FREE_CHANNEL: channels no other effect is on, from the last one down. SPC_SFX_EXTRA_CHANNEL: the same, but on eight more channels that only effects have, so that the song keeps all of its own
 /// @param {Real} [gain]  1 is unchanged, 2 is twice the amplitude, up to 16. Comes on top of spc_set_gain(). The gain given to spc_play(), normalizing and muted channels don't apply to effects
 /// @param {Real} [pitch]  See spc_sfx_set_pitch()
 /// @param {Real} [pan]  See spc_sfx_set_pan()
@@ -584,7 +587,7 @@ function spc_get_gain()
     return global.__spc.gain;
 }
 
-/// @desc Changes the gain that was given to spc_play(), while the song plays. Sound effects and their echo keep their loudness, until the song is nearly silent. For fades, call it every step.
+/// @desc Changes the gain that was given to spc_play(), while the song plays. Sound effects keep their loudness, but their echo gets quieter with the song. For fades, call it every step.
 /// @param {Real} gain  0 to 16: 1 is unchanged, 2 is twice the amplitude. The next spc_play() sets it anew
 function spc_set_song_gain(_gain)
 {

@@ -1,5 +1,6 @@
 {
-  "Gain": 0.5,
+  "Gain": 0.22,
+  "MasterGain": 8,
   "Sounds": {
     "snd_aghanim_charge": {"Length": 1.61, "Parts": [{"File": "zelda3/sfx/3-27.spc", "Gain": 2.27}]},
     "snd_aghanim_charge_fast": {"Length": 0.5, "Parts": [{"File": "zelda3/sfx/3-27.spc", "Gain": 2.09, "Speed": 3.25}]},

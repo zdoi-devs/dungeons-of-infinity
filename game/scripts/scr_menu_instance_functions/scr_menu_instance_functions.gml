@@ -376,11 +376,10 @@ function menu_draw_options_page(_options_title) {
     var _label = menu_row_label(_row, _changed);
     draw_set_font(menu_font[_page]);
     draw_text(_win_x + 32, _row_y + menu_text_offset_y[_page], _label);
-    var _label_right = _win_x + 32 + string_width(_label);
     draw_set_font(global.menu_font);
 
     if (menu_row_has_value(_row))
-      menu_draw_row_value(_row, _label_right, _win_x + menu_win_inst_options.W - 16, _row_y);
+      menu_draw_row_value(_row, _win_x + menu_win_inst_options.W - 16, _row_y);
     if (_row.on_draw != undefined)
       _row.on_draw(_row, _win_x, _row_y);
   }
@@ -668,11 +667,11 @@ function menu_create_options_pages() {
   ], { on_back: menu_back_to_user_home });
 
   // Settings apply live so they can be previewed; Save writes them to options.ini, Back puts them back
-  menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), [
+  var _sound_rows = menu_sound_rows(text_get("menu.settings.music_volume"), text_get("menu.settings.sound_volume"));
+  menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), array_concat([
     menu_back_item(),
-    menu_save_item(),
-    menu_global_slider(text_get("menu.settings.music_volume"), "music_vol", 0, 1, user_update_music_sfx),
-    menu_global_slider(text_get("menu.settings.sound_volume"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+    menu_save_item()
+  ], _sound_rows, [
     menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
       window_set_fullscreen(global.fullscreen);
     }),
@@ -685,7 +684,7 @@ function menu_create_options_pages() {
     menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
     menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
     menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
-  ], { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
+  ]), { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
 
   menu_create(MENU_INDEX.CONTROLS, text_get("menu.title.controls"), [
     menu_back_item(),

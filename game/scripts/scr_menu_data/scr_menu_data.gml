@@ -61,7 +61,7 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_TOP_Y 70 // Y of the first row of a title menu page
 #macro MENU_VISIBLE_ROWS 7 // Rows that fit in a window at 16px spacing; longer pages scroll
 #macro MENU_CHARACTER_COLUMNS 3 // Characters per row on the character page
-#macro MENU_SLIDER_W 40
+#macro MENU_SLIDER_W 40 // Width of the bar of every slider
 #macro MENU_SLIDER_STEP 0.01
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
 #macro MENU_SLIDER_REPEAT_RATE 2 // Frames between repeats after that

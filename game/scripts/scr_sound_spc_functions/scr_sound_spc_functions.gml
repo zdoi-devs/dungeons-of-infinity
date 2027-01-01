@@ -15,6 +15,8 @@ function sound_spc_load() {
   buffer_delete(_buffer);
 
   global.sound_gain = _table.Gain;
+  global.sound_master_gain = power(10, _table.MasterGain / 20);
+  spc_set_gain(_table.MasterGain); // Sound assets do not go through the SPC player, see sound_asset_set_volumes()
 
   var _files = {}; // Several sounds can use the same file
   var _names = variable_struct_get_names(_table.Sounds);
@@ -89,6 +91,10 @@ function sound_spc_play(_sound, _loop, _gain, _priority, _options) {
   var _entry = global.spc_sounds[$ _sound];
   var _repeat_after = (_loop && !_entry.endless) ? _entry.repeat_after : 0;
 
+  // Sound effects have channels of their own, so the song keeps all of its notes. With the setting they take the
+  // song's channels, as on a Super Nintendo. Sounds that already play stay where they are when it changes
+  var _channel = global.sfx_cuts_bgm ? SPC_SFX_FREE_CHANNEL : SPC_SFX_EXTRA_CHANNEL;
+
   var _playing = {
     effects: [],
     endless: _entry.endless,
@@ -109,8 +115,8 @@ function sound_spc_play(_sound, _loop, _gain, _priority, _options) {
     var _echo = _options.echo ?? sound_spc_part_echo(_part);
 
     var _id = spc_sfx_play(
-      _part.data, SPC_SFX_FREE_CHANNEL, sound_spc_part_gain(_part.gain, _gain), _part.pitch, _pan, _part.speed,
-      _part.delay, _length, _repeat_after, _echo
+      _part.data, _channel, sound_spc_part_gain(_part.gain, _gain), _part.pitch, _pan, _part.speed, _part.delay,
+      _length, _repeat_after, _echo
     );
     if (_id != 0)
       array_push(_playing.effects, { id: _id, gain: _part.gain, centered: _part.centered });

@@ -72,7 +72,7 @@ for (var i = 0; i < menu_count[_page]; i++) {
       draw_set_font(global.menu_font_innactive);
       draw_set_color(#404040);
     }
-    menu_draw_row_value(_row, _text_x + _text_w, _value_right, _text_y);
+    menu_draw_row_value(_row, _value_right, _text_y);
   }
 
   draw_set_color(#FFFFFF);

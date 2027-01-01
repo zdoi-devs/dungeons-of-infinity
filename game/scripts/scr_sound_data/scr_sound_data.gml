@@ -254,8 +254,12 @@ global.sound_players[SOUND_PLAYER.SPC_SONG] = {
 // Elsewhere it plays on a thread of its own, so nothing has to be prepared
 #macro SOUND_SPC_BUFFERS 4
 
-// The gain that everything has in common, so that all of it together does not clip. It is in GAME_FILE_SOUNDS
+// The gain that everything has in common, so that all of it together does not overflow the sound chip or its echo.
+// It is in GAME_FILE_SOUNDS
 global.sound_gain = 1;
+
+// How much louder everything is made behind the sound chip, as a factor. In GAME_FILE_SOUNDS it is in decibels
+global.sound_master_gain = 1;
 
 // Sounds and songs that are played from SPC files, by name. See sound_spc_load()
 global.spc_sounds = {};
