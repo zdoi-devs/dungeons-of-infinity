@@ -240,6 +240,26 @@ function obj_pause_sound(_sound_id, _sound_pause_flag) {
   return _sound_pause_flag;
 }
 
+/// @function rain_update(_room_index)
+/// @desc Stops the rain when Link leaves the first room of the castle, and starts it again when he returns. This is
+/// only for the option "SFX Cuts Off BGM", with which the rain silences a part of the music. Without it, the rain
+/// is in the whole level.
+/// @param {Real} _room_index Index of the room in global.level.Rooms that Link goes to
+function rain_update(_room_index) {
+  if (global.level.Index != DUNGEON_LEVEL.CASTLE)
+    exit;
+
+  if (global.sfx_cuts_bgm && _room_index != global.level.room_index_entrance) {
+    if (sound_is_playing(global.rain_sound)) {
+      sound_stop(global.rain_sound);
+      global.rain_is_cut = true;
+    }
+  } else if (global.rain_is_cut) {
+    global.rain_sound = sound_play(SND_RAIN, true, RAIN_GAIN_INSIDE);
+    global.rain_is_cut = false;
+  }
+}
+
 /// @function poof_sound()
 /// @desc Plays the sound of something vanishing in a puff of smoke.
 function poof_sound() {

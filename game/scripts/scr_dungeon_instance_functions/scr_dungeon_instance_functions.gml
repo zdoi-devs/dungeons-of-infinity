@@ -306,8 +306,9 @@ function dungeon_init_level(_level_index) {
       break;
 
     case DUNGEON_LEVEL.CASTLE:
+      global.rain_is_cut = false;
       if (sound_is_playing(global.rain_sound)) {
-        sound_set_gain(global.rain_sound, 0.3, 200);
+        sound_set_gain(global.rain_sound, RAIN_GAIN_INSIDE, 200);
       }
       global.stats_to_add[STAT.GAMES_PLAYED]++;
       obj_render.fade_in();
