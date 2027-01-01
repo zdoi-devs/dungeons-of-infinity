@@ -10,6 +10,9 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.shared.json
 
+# Office Artifacts
+*lock*.xlsx#
+
 # GameMaker build output and caches
 *.yyz
 *.yyp.bak
