@@ -106,7 +106,7 @@ cam_set_pos(X, Y);
 bonk_shake_x = 0;
 bonk_shake_y = 0;
 if (bonk_shake_frames > 0) {
-  var _shake = (bonk_shake_frames mod 2 == 0 ? DASH_BONK_SHAKE : -DASH_BONK_SHAKE);
+  var _shake = (bonk_shake_frames mod 2 == 0 ? bonk_shake_amount : -bonk_shake_amount);
   if (bonk_shake_horizontal)
     bonk_shake_x = _shake;
   else

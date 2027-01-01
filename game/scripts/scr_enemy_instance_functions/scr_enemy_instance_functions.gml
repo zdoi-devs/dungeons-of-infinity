@@ -1247,6 +1247,9 @@ function enemy_state_jump() {
 function enemy_state_shoot() {
   switch (object_index) {
     case obj_boss_armos:
+      if (obj_boss_armos_c.alttp_logic)
+        break;
+
       obj_boss_armos_c.alarm[5] = -1;
       obj_boss_armos_c.alarm[6] = 8;
       break;

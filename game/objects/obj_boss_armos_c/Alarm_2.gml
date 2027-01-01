@@ -4,4 +4,7 @@ state = ENEMY_STATE.JUMPING;
 with (obj_boss_armos)
   enemy_update_state(ENEMY_STATE.JUMPING);
 shake_offset = 0;
-armos_waypoints_set();
+if (alttp_logic)
+  armos_turn_circle();
+else
+  armos_waypoints_set();

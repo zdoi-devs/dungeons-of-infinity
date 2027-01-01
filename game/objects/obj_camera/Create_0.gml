@@ -27,6 +27,7 @@ shake_amount = 0;
 
 // Shake after Link dashed into a wall
 bonk_shake_frames = 0;
+bonk_shake_amount = 0;
 bonk_shake_horizontal = false;
 bonk_shake_x = 0;
 bonk_shake_y = 0;
@@ -189,10 +190,13 @@ function cam_set_pos(_x, _y) {
   Y2 = Y + CAM_H - 1;
 }
 
-/// @function start_bonk_shake(_horizontal)
-/// @desc Shakes the screen as Link dashes into a wall.
+/// @function start_bonk_shake(_horizontal, [_frames], [_amount])
+/// @desc Shakes the screen back and forth, like when Link dashes into a wall.
 /// @param {Bool} _horizontal True to shake it left and right, false for up and down
-function start_bonk_shake(_horizontal) {
-  bonk_shake_frames = DASH_BONK_SHAKE_FRAMES;
+/// @param {Real} [_frames] How long it shakes
+/// @param {Real} [_amount] Pixels to each side
+function start_bonk_shake(_horizontal, _frames = DASH_BONK_SHAKE_FRAMES, _amount = DASH_BONK_SHAKE) {
+  bonk_shake_frames = _frames;
+  bonk_shake_amount = _amount;
   bonk_shake_horizontal = _horizontal;
 }

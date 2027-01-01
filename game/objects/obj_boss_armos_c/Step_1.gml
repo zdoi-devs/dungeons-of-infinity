@@ -7,6 +7,11 @@ if (global.paused) {
   exit;
 }
 
+if (alttp_logic && (state == ENEMY_STATE.JUMPING || state == ENEMY_STATE.SHOOTING)) {
+  armos_step_alttp();
+  exit;
+}
+
 switch (state) {
   case ENEMY_STATE.WAKE:
 
@@ -34,9 +39,7 @@ switch (state) {
     if (z <= 0) {
       z = 0;
 
-      obj_camera.alarm[0] = 4; // Shake timer
-      obj_camera.shake_amount = 0.8;
-      sound_play(SND_DOOR_CLOSE);
+      armos_play_stomp();
 
       if (armos_left == 1) {
         state = ENEMY_STATE.SHOOTING;
@@ -125,9 +128,7 @@ switch (state) {
     if (last_armos_stomp) {
       if (z == 0) {
         vz = 0;
-        obj_camera.alarm[0] = 6; // Shake timer
-        obj_camera.shake_amount = 1.2;
-        sound_play(SND_DOOR_CLOSE);
+        armos_play_slam();
         alarm[6] = 15;
         last_armos_stomp = false;
         last_armos_inst.hit_allowed = true;

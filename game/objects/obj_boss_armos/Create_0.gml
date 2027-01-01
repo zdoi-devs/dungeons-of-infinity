@@ -22,4 +22,6 @@ waypoint_y = 0;
 knock_back_time_len = 20;
 knock_back_v = 4.0;
 
+is_in_place = false; // It reached its place in the ALttP formation, and moves along with it
+
 init = true;

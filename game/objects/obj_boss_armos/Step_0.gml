@@ -8,14 +8,17 @@ if (knock_back_done) { // This only occurs if there's still energy left after kn
 
   switch (obj_boss_armos_c.state) {
     case ENEMY_STATE.JUMPING:
-      armos_waypoints_calculate(id);
+      if (!obj_boss_armos_c.alttp_logic)
+        armos_waypoints_calculate(id);
       break;
 
     case ENEMY_STATE.SHOOTING:
       vx = 0;
       vy = 0;
-      hit_allowed = false;
-      can_hurt_link = false;
+      if (!obj_boss_armos_c.alttp_logic) {
+        hit_allowed = false;
+        can_hurt_link = false;
+      }
       break;
   }
 }
@@ -26,7 +29,7 @@ if (pre_destroyed) { // This only occurs if enemy will be destroyed, knock_back_
   obj_boss_armos_c.last_armos_x = x;
   obj_boss_armos_c.last_armos_y = y_base;
 
-  if (obj_boss_armos_c.armos_left == 1) {
+  if (obj_boss_armos_c.armos_left == 1 && !obj_boss_armos_c.alttp_logic) {
     with (obj_boss_armos) {
       if (obj_boss_armos_c.armos_status[section_index]) {
         enemy_set_energy(global.enemy_data[object_index].energy_index);
@@ -42,6 +45,9 @@ if (pre_destroyed) { // This only occurs if enemy will be destroyed, knock_back_
       instance_destroy(id);
     }
   }
+
+  if (obj_boss_armos_c.alttp_visuals)
+    visible = false; // The explosion draws it
 
   pre_destroyed = false;
 }

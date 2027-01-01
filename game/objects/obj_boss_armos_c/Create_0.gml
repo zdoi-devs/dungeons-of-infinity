@@ -5,7 +5,23 @@ state = ENEMY_STATE.IDLE;
 room_x = global.level.Rooms[room_index].x;
 room_y = global.level.Rooms[room_index].y;
 
-alarm[1] = 160;
+// What is like in A Link to the Past. Changing the options only affects the next fight
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.ARMOS].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.ARMOS].logic;
+formation = ARMOS_FORMATION.GATHER;
+formation_frames = 0; // Frames left until the next formation
+formation_angle = ARMOS_ALTTP_ANGLE_START;
+formation_turn = -1; // Which way the circle turns
+formation_radius = ARMOS_ALTTP_RADIUS_MAX;
+formation_march_y = 0;
+red_step = ARMOS_RED.WAIT;
+red_frames = 0; // Frames left of waiting or hovering
+red_delay = ARMOS_EXPLOSION_TIME; // Until the last knight turns red, once it is the only one
+red_target_x = 0;
+red_target_y = 0;
+red_slams = false; // It is falling from a slam
+
+alarm[1] = alttp_logic ? ARMOS_ALTTP_STILL_TIME : 160;
 
 vz = 0;
 z = 0;
@@ -73,6 +89,12 @@ var _var_struct = { floor_level: UPPER, item_holding: -1, section_id: section_id
 for (var i = 0; i < armos_count; i++) {
   armos_inst[i] = instance_create_layer(room_x + 80 + ((i mod 3) * 48), room_y + 100 + ((i div 3) * 48), "ObjsHighest", obj_boss_armos, _var_struct);
   armos_inst[i].section_index = i;
+  if (alttp_logic) {
+    with (armos_inst[i]) {
+      x = other.room_x + global.armos_sleep_x[i];
+      obj_set_y(other.room_y + global.armos_sleep_y[i]);
+    }
+  }
   armos_status[i] = true; // Dead or alive
   waypoints_x[ARMOS_WAYPOINTS.CIRCLE][i] = round(circle_x + (circle_radius * dcos(circle_angle_start[i])));
   waypoints_y[ARMOS_WAYPOINTS.CIRCLE][i] = round(circle_y + (circle_radius * dsin(circle_angle_start[i])));

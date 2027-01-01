@@ -3,6 +3,13 @@
 if (global.paused) {
   obj_pause();
   exit;
+}
+
+if (alttp_visuals) {
+  frame++;
+  if (frame >= ARMOS_EXPLOSION_TIME)
+    instance_destroy(id);
+  exit;
 } else {
   image_speed = 1;
 }

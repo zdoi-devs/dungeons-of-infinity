@@ -7,6 +7,7 @@ if (init) {
 
 switch (state) {
   case ENEMY_STATE.JUMPING:
-    armos_move_to_waypoint(id);
+    if (!obj_boss_armos_c.alttp_logic)
+      armos_move_to_waypoint(id);
     break;
 }
