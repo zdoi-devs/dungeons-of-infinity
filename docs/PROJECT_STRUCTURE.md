@@ -128,6 +128,8 @@ Change the vertical position with `obj_set_y()`, so that all three stay correct.
 
 `pixel_render()` starts the shader that adds lighting, palette swaps and color tints. `pixel_render_dim()` does the same for objects that Link's lamp shines on. Call `shader_reset()` when you are done. `obj_render` draws the finished picture to the screen.
 
+With the *ALttP Lighting* option (`global.alttp_lighting`), the shader does not darken anything. `lighting_draw_mask()` covers the dark rooms in black instead, and cuts a hole for each light.
+
 ### Dialogue
 
 A conversation is a small program stored in a grid named `db_script`. Each row is one step, such as `DB_SCRIPT_CODE.DIALOGUE`, `IF_GOTO` or `END`. `obj_dialogue_box` runs it. For a single message, use `msg_box()`.

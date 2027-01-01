@@ -40,6 +40,7 @@ global.stair_pause = ini_read_real("Preferences", "StairPause", 1) == 1 ? true :
 global.pegasus_boots = ini_read_real("Preferences", "PegasusBoots", 0) == 1 ? true : false;
 global.sword_poke = ini_read_real("Preferences", "SwordPoke", 0) == 1 ? true : false;
 global.alttp_hitbox = ini_read_real("Preferences", "ALttPHitbox", 0) == 1 ? true : false;
+global.alttp_lighting = ini_read_real("Preferences", "ALttPLighting", 0) == 1 ? true : false;
 alttp_enemies_load();
 global.alttp_boomerang = ini_read_real("Preferences", "ALttPBoomerang", 0) == 1 ? true : false;
 global.alttp_hookshot = ini_read_real("Preferences", "ALttPHookshot", 0) == 1 ? true : false;

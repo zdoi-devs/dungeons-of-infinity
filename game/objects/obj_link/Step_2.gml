@@ -24,6 +24,8 @@ var _has_lamp = (global.inventory.ItemData[ITEM_CLASS.LAMP].Index != -1);
 
 Lighting = (_light_room.template_name == "Arcade" || (global.level.Index == DUNGEON_LEVEL.START && global.challenge_options[CHALLENGE_OPTION.DARKNESS] < CHALLENGE_OPTION_DARKNESS.ALL_DARK) || _light_room.heat || !_has_lamp);
 
+lamp_on = (_has_lamp && (!Lighting || _light_room.heat) && !house_leaving && !castle_entering);
+
 if ((Lighting && !_light_room.heat) || !_has_lamp) {
   lighting_update_link_light(, 0.0, [0.0, 0.0, 0.0]);
   exit;

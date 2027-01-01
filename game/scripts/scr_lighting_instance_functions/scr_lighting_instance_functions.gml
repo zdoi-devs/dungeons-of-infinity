@@ -65,7 +65,7 @@ function lighting_get_room_status(_room_index) {
   return chance_roll(_p);
 }
 
-/// @function lighting_create_light(_room_index, _x, _y, _radius, _rgb, [_visible])
+/// @function lighting_create_light(_room_index, _x, _y, _radius, _rgb, [_visible], [_steady_radius])
 /// @desc Adds a light to a room.
 /// @self Id.Instance
 /// @param {Real} _room_index Index of the room in global.level.Rooms
@@ -74,8 +74,9 @@ function lighting_get_room_status(_room_index) {
 /// @param {Real} _radius Radius of the light
 /// @param {Array} _rgb Light color, as [red, green, blue]
 /// @param {Bool} [_visible] True if the light starts turned on
+/// @param {Real} [_steady_radius] Radius for the ALttP Lighting option, if the light does not start with its usual one
 /// @return {Real} Index of the light, or -1 if the room cannot hold any more
-function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = true) {
+function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = true, _steady_radius = _radius) {
   if (_room_index == -1)
     return -1;
 
@@ -90,6 +91,8 @@ function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = tr
 
   lighting_update_light_pos(_room_index, _light_index, _x, _y);
   lighting_update_light_radius(_room_index, _light_index, _radius);
+  CURRENT_ROOM.lights_steady_radius[_light_index] = _steady_radius;
+  CURRENT_ROOM.lights_flicker[_light_index] = false; // Only if the radius changes again after this
   lighting_update_light_rgb(_room_index, _light_index, _rgb);
   if (!_visible)
     lighting_update_light_visible(_room_index, _light_index, false);
@@ -175,6 +178,7 @@ function lighting_update_light_radius(_room_index, _light_index, _radius) {
 
   var _array_pos = _light_index * 3;
   CURRENT_ROOM.lights_pos[_array_pos + 2] = _radius;
+  CURRENT_ROOM.lights_flicker[_light_index] = true;
   CURRENT_ROOM.lights_changed = true;
 }
 

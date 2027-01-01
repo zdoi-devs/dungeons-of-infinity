@@ -734,6 +734,9 @@ function dungeon_init_layers() {
   global.tmid[TILE_LAYER.HIGHEST] = global.tmid_tiles_highest;
   global.tmid[TILE_LAYER.CEILING] = global.tmid_tiles_ceiling;
 
+  // The highest layer of the level, so that the darkness covers all of it but not the HUD and menus
+  layer_script_end(global.layer_id_objs_highest, lighting_draw_mask);
+
   layer_script_begin(global.layer_id_tiles_ceiling, pixel_render_tiles_ceiling);
   layer_script_end(global.layer_id_tiles_ceiling, pixel_render_tiles_end);
 

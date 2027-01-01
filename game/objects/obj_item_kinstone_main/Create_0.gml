@@ -25,7 +25,7 @@ treasure_light_color = 0.6;
 light_str = 2.0;
 light_y = y;
 light_y_treasure = y + 24;
-light_index = lighting_create_light(room_index, x, y, light_str, [1, 1, 1]);
+light_index = lighting_create_light(room_index, x, y, light_str, [1, 1, 1], true, 1.0);
 
 kinstone_main_set_index(Index);
 

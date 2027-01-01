@@ -15,7 +15,7 @@ light_b = lit ? light_max_b : 0;
 
 light_strength_max = 1.8;
 light_strength = (lit ? light_strength_max : 0);
-light_index = lighting_create_light(room_index, x + 8, y + 8, light_strength, [light_max_r, light_max_g, light_max_b], lit);
+light_index = lighting_create_light(room_index, x + 8, y + 8, light_strength, [light_max_r, light_max_g, light_max_b], lit, light_strength_max);
 
 light_flicker_dist = 0;
 light_flicker_dir = 1;
