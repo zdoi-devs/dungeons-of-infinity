@@ -577,8 +577,7 @@ function link_step_lighting_freeze() {
     return false;
   }
 
-  if (frozen_image_speed == undefined)
-    frozen_image_speed = image_speed;
+  frozen_image_speed ??= image_speed;
   obj_pause();
   return true;
 }
