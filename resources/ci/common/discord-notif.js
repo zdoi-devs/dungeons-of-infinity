@@ -7,22 +7,22 @@ let CI_SETTINGS = null
 // Bucket for commits across all functions
 let commits = []
 
-/// @function check_colors(env)
+/// @function get_discord_member(env)
 /// @desc Check canned colors to see if we have a special one to set
 /// @param {object} env Current environment variables
 /// @return {object} Updated environment variables
-async function check_colors(env) {
+async function get_discord_member(git_username) {
   // Hack in Discord User data
   let discord_users = fileFuncs.getAFile([], "discord_users.json")
   // If we got the canned database of known users
   if (discord_users) {
     // If the committer is in the database
-    if (discord_users[env.COMMIT_AUTHOR]) {
+    if (discord_users[git_username]) {
       // Get the canned guild ID
       let guildID = process.env.DISCORD_GUILD_ID
       if (guildID) {
         // Get the guild we're gonna load users from
-        let userID = discord_users[env.COMMIT_AUTHOR]
+        let userID = discord_users[git_username]
         // Fetch data about this guild member
         let guildMemberURL = `https://discord.com/api/v10/guilds/${guildID}/members/${userID}`
 
@@ -55,16 +55,13 @@ async function check_colors(env) {
               const member = data
               const user = member.user
               const username = member?.nick ?? user?.global_name ?? user?.username
-              const avatarHash = member.avatar ?? user.avatar
-              const avatarURL = avatarHash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.png` : null
-              // Set author to username and avatar
-              env = await set_author(
-                env,
-                {
-                  name: username,
-                  avatar: avatarURL
-                }
-              )
+              const avatar_hash = member.avatar ?? user.avatar
+              const avatar_url = avatar_hash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatar_hash}.png` : null
+              return {
+                username: username,
+                avatar: avatar_url,
+                id: user.id
+              }
             }
           } catch (error) {
             console.error(`POST request error: ${error}`)
@@ -75,7 +72,7 @@ async function check_colors(env) {
     }
   }
 
-  return env
+  return null
 }
 
 /// @function get_branch_data(source, [target])
@@ -83,7 +80,7 @@ async function check_colors(env) {
 /// @param {object} source Source User/Repo/Branch
 /// @param {object|null} target Target User/Repo/Branch
 /// @return {object} Differing data
-async function get_branch_data(source, target=null) {
+async function get_branch_data(source, target = null) {
   // Buckets for Source and Target
   let sourceData = { label: [], sha: { label: "", url: "" } }
   let targetData = { label: [], sha: { label: "", url: "" } }
@@ -91,8 +88,8 @@ async function get_branch_data(source, target=null) {
   // Get Source username, reponame, refname, url
   sourceData.username = source.repo.owner.login
   sourceData.reponame = source.repo.name
-  sourceData.refname  = source.ref
-  sourceData.url      = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
+  sourceData.refname = source.ref
+  sourceData.url = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
   sourceData.sha = {
     label: source.sha.substring(0, 7),
     url: `http://github.com/${sourceData.username}/${sourceData.reponame}/commit/${source.sha}`
@@ -103,7 +100,7 @@ async function get_branch_data(source, target=null) {
     // Get Target username, reponame, refname, url
     targetData.username = target.repo.owner.login
     targetData.reponame = target.repo.name
-    targetData.refname  = target.ref
+    targetData.refname = target.ref
     // If username is different
     if (sourceData.username != targetData.username) {
       // Add it to the label
@@ -135,35 +132,6 @@ async function get_branch_data(source, target=null) {
   }
 
   return retData
-}
-
-/// @function check_colors(env)
-/// @desc Check canned colors to see if we have a special one to set
-/// @param {object} env Current environment variables
-/// @param {object} parent Object that contains commits at parent.commits
-/// @return {object} Updated environment variables
-async function gather_commits(env, parent) {
-  if (parent?.commits?.length > 0) {
-    // Gather info about commits
-    emoji = "📝"
-    for (let commit of parent.commits) {
-      let commit_message = commit.message
-      // Commit Time for timestamp
-      timestamp = commit.timestamp
-      let commit_title = ""
-      if (commit_message.indexOf("\n\n") > -1) {
-        let commit_parts = commit_message.split("\n\n")
-        commit_title = commit_parts.pop(0)
-        commit_message = commit_parts.join("\n\n")
-      } else {
-        commit_title = commit_message
-      }
-      commit.url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
-      commits.push(`[\`${commit.id.substring(0, 7)}\`](${commit.url}) ${commit_title}`)
-    }
-  }
-
-  return env
 }
 
 /// @function set_author(author_parts)
@@ -233,7 +201,7 @@ async function prepare_env() {
   env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
   env.COMMIT_COMPARE = process.env.TRAVIS_COMMIT_RANGE ?? ""
 
-    // Event Data
+  // Event Data
   env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
   env.EVENT_LOG = process.env.GITHUB_EVENT_PATH ?? ""
   env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
@@ -260,6 +228,373 @@ async function prepare_env() {
   return env
 }
 
+/**
+ * Base class for GitHub webhook event handlers.
+ *
+ * Each handler receives the normalized CI environment and the GitHub event
+ * payload. Its `apply()` method sets event-specific notification data; shared
+ * code later uses that data to build and send the Discord embed.
+ *
+ * Subclasses should implement `static matches(env, event)` and `async apply()`.
+ *
+ * @property {object} env Normalized notification environment; handlers may update it.
+ * @property {object} event GitHub webhook payload.
+ * @property {object[]} fields Discord embed fields for this event.
+ * @property {string} emoji Prefix emoji for the embed title.
+ * @property {string} timestamp Event timestamp, if available.
+ * @property {string} query GitHub URL path for the embed.
+ * @property {string[]} commits Commit descriptions to append to the message.
+ */
+class GitHubEvent {
+  /**
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   */
+  constructor(env, event) {
+    this.env = env
+    this.event = event ?? {}
+    this.fields = []
+    this.emoji = ""
+    this.timestamp = ""
+    this.query = ""
+    this.commits = []
+  }
+
+  /**
+   * Populate event-specific notification data.
+   * Override this in subclasses.
+   * @returns {Promise<void>|void}
+   */
+  async apply() {}
+
+  /**
+   * Return whether this handler supports the supplied event.
+   * Override this in subclasses.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {boolean}
+   */
+  static matches() {
+    return false
+  }
+
+  /**
+   * Select and instantiate the first registered handler that matches.
+   * Falls back to the base class when no handler matches.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {GitHubEvent}
+   */
+  static from(env, event) {
+    const EventClass = this.registry.find((EventClass) => EventClass.matches(env, event))
+
+    return new (EventClass ?? GitHubEvent)(env, event)
+  }
+}
+
+/**
+ * Handles GitHub `push` webhook events.
+ * Builds commit links and sets the event count, title emoji, and compare URL.
+ */
+class PushEvent extends GitHubEvent {
+  /**
+   * Matches only the GitHub `push` event.
+   * @param {object} env Normalized notification environment.
+   * @returns {boolean}
+   */
+  static matches(env) {
+    return env.EVENT_TYPE === "push"
+  }
+
+  /** Populate notification data from the push payload. */
+  async apply() {
+    const { env, event } = this
+
+    this.emoji = "📝"
+    env.EVENT_TYPE = "commit"
+    env.EVENT_ACTION = "new"
+    env.NUM_EVENTS = event.commits?.length ?? 0
+
+    if (event.after && !env.COMMIT_ID) {
+      env.COMMIT_ID = event.after
+    }
+
+    // GitHub commit timestamps are ISO 8601; normalize to UTC for Discord.
+    const commitTimestamp = event.commits.at(-1)?.timestamp
+    if (commitTimestamp) {
+      const date = new Date(commitTimestamp)
+      if (!Number.isNaN(date.getTime())) {
+        this.timestamp = date.toISOString()
+      }
+    }
+
+    this.query = event.compare ? `compare/${event.before}...${event.after}` : `commit/${event.after ?? env.COMMIT_ID}`
+
+    for (const commit of event.commits ?? []) {
+      const title = commit.message.split("\n\n", 1)[0]
+      const url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
+      this.commits.push(`[\`${commit.id.substring(0, 7)}\`](${url}) ${title}`)
+    }
+
+    env.NUM_EVENTS = event.commits?.length ?? 0
+  }
+}
+
+/**
+ * Handles GitHub `pull_request` webhook events, including their action
+ * (for example, `opened` or `synchronize`).
+ */
+class PullRequestEvent extends GitHubEvent {
+  /**
+   * Matches only the GitHub `pull_request` event.
+   * @param {object} env Normalized notification environment.
+   * @returns {boolean}
+   */
+  static matches(env) {
+    return env.EVENT_TYPE === "pull_request"
+  }
+
+  /** Populate notification data from the pull request payload. */
+  async apply() {
+    const { env, event } = this
+    const pr = event.pull_request
+
+    this.emoji = "🔀"
+    env.NUM_EVENTS = 1
+    env.EVENT_ACTION = event.action ?? "updated"
+
+    switch (env.EVENT_ACTION) {
+      case "assigned":
+        this.emoji += "👤"
+        break
+      case "labeled":
+        this.emoji += "🏷️"
+        break
+      case "reopened":
+        this.emoji += "♻️"
+        break
+      case "ready_for_review":
+      case "review_requested":
+        this.emoji += "🧮"
+        break
+      case "synchronize":
+        this.emoji += "📝"
+        env.EVENT_ACTION = "pushed-to"
+        break
+    }
+
+    env.PULL_ID = event.number ?? ""
+    env.PULL_BRANCH = pr?.base?.ref ?? ""
+    this.query = `pull/${env.PULL_ID}`
+
+    if (!pr) return
+
+    this.timestamp = pr.updated_at ?? pr.created_at ?? ""
+
+    const refData = await get_branch_data(pr.head, pr.base)
+
+    // Requested Reviewers
+    let reviewers = []
+    if (event?.requested_reviewer) {
+      let reviewer_name = event.requested_reviewer?.login
+      if (reviewer_name) {
+        let reviewer_link = ""
+        const member = await get_discord_member(reviewer_name)
+        if (member && member?.id) {
+          reviewer_link = `<@${member.id}>`
+          reviewer_name = "*"
+        }
+        reviewer_link += `[\`${reviewer_name}\`](https://github.com/${event.requested_reviewer.login})`
+        reviewers.push(reviewer_link)
+      }
+    }
+    if (pr?.requested_reviewers) {
+      for (let reviewer of pr.requested_reviewers) {
+        let reviewer_name = reviewer?.login
+        if (reviewer_name) {
+          let reviewer_link = ""
+          const member = await get_discord_member(reviewer_name)
+          if (member && member?.id) {
+            reviewer_link = `<@${member.id}>`
+            reviewer_name = "*"
+          }
+          reviewer_link += `[\`${reviewer_name}\`](https://github.com/${reviewer.login})`
+          reviewers.push(reviewer_link)
+        }
+      }
+    }
+    if (event?.requested_team && event?.organization) {
+      let reviewer_org = event.organization.login
+      let reviewer_name = event.requested_team?.slug ?? event.requested_team?.name
+      if (reviewer_name) {
+        let reviewer_link = ""
+        const member = await get_discord_member(reviewer_name)
+        if (member && member?.id) {
+          reviewer_link = `<@${member.id}>`
+          reviewer_name = "*"
+        }
+        reviewer_link += `[\`${reviewer_org}/${reviewer_name}\`](https://github.com/orgs/${reviewer_org}/teams/${reviewer_name})`
+        reviewers.push(reviewer_link)
+      }
+    }
+    if (reviewers.length > 0) {
+      this.fields.push({
+        name: "Reviewers",
+        value: reviewers.join(", ")
+      })
+    }
+
+    this.fields.push(
+      {
+        name: "Target",
+        value: `[\`${refData.target.label.join(":")}\`](<${refData.target.url}>)`,
+        inline: true
+      },
+      {
+        name: "Target SHA",
+        value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
+        inline: true
+      },
+      { name: "\u200b", value: "\u200b", inline: true },
+      {
+        name: "Source",
+        value: `[\`${refData.source.label.join(":")}\`](<${refData.source.url}>)`,
+        inline: true
+      },
+      {
+        name: "Source SHA",
+        value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
+        inline: true
+      },
+      { name: "\u200b", value: "\u200b", inline: true },
+      {
+        name: "PR ID",
+        value: `[\`${env.PULL_ID}\`](<https://github.com/${env.REPO_SLUG}/${this.query}>)`,
+        inline: true
+      }
+    )
+
+    if (pr.head?.sha) {
+      const headRepoURL = pr.head.repo?.html_url ?? `https://github.com/${env.REPO_SLUG}`
+
+      this.fields.push(
+        {
+          name: "PR SHA",
+          value: `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
+          inline: true
+        },
+        { name: "\u200b", value: "\u200b", inline: true }
+      )
+    }
+
+    env.EVENT_MESSAGE = `[\`${env.PULL_ID}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${pr.title ?? "Untitled pull request"}`
+  }
+}
+
+/**
+ * Handles newly opened GitHub issues.
+ *
+ * Other `issues` actions are deliberately ignored until corresponding
+ * notification behavior is added.
+ */
+class IssuesEvent extends GitHubEvent {
+  /**
+   * Matches GitHub `issues` payloads whose action is `opened`.
+   * @param {object} env Normalized notification environment.
+   * @param {object} event GitHub webhook payload.
+   * @returns {boolean}
+   */
+  static matches(env, event) {
+    return env.EVENT_TYPE === "issues" && event.action === "opened"
+  }
+
+  /** Populate notification data from the opened issue payload. */
+  async apply() {
+    const { env, event } = this
+    const issue = event.issue
+
+    this.emoji = "⚠️"
+
+    switch (env.EVENT_ACTION) {
+      case "assigned":
+        this.emoji += "👤"
+        break
+      case "labeled":
+        this.emoji += "🏷️"
+        break
+      case "reopened":
+        this.emoji += "♻️"
+        break
+    }
+
+    this.query = `issues/${issue.number}`
+    this.timestamp = issue.created_at ?? ""
+    env.NUM_EVENTS = 1
+    env.EVENT_ACTION = "opened"
+    env.EVENT_MESSAGE = `[\`#${issue.number}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${issue.title ?? "Untitled issue"}`
+
+    // Whodunnit?
+    if (issue.user?.login) {
+      let opener_name = issue.user.login
+      let opener_link = ""
+      const member = await get_discord_member(opener_name)
+      if (member && member?.id) {
+        opener_link = `<@${member.id}>`
+        opener_name = "*"
+      }
+      opener_link += `[\`${opener_name}\`](https://github.com/${issue.user.login})`
+      this.fields.push({
+        name: "Opened by",
+        value: opener_link
+      })
+    }
+
+    // Labels?
+    if (issue?.labels) {
+      let labels = []
+      for (let label of issue.labels) {
+        labels.push(
+          `[\`${label.name}\`]` +
+            `(https://github.com/${env.REPO_SLUG}/issues/?q=` +
+            encodeURI(`state:open label:"${label.name}"`) +
+            `)`
+        )
+      }
+      this.fields.push({
+        name: "Labels",
+        value: labels.join(", ")
+      })
+    }
+
+    // Assignees?
+    if (issue?.assignees) {
+      let assignees = []
+      for (let assignee of issue.assignees) {
+        let assignee_name = assignee.login
+        let assignee_link = ""
+        const member = await get_discord_member(assignee_name)
+        if (member && member?.id) {
+          assignee_link = `<@${member.id}>`
+          assignee_name = "*"
+        }
+        assignee_link += `[\`${assignee_name}\`](https://github.com/${assignee.login})`
+        assignees.push(assignee_link)
+      }
+      this.fields.push({
+        name: "Assignees",
+        value: assignees.join(", ")
+      })
+    }
+  }
+}
+
+/**
+ * Event handlers are checked in this order. Keep handlers with more specific
+ * matching rules ahead of broader handlers if future matches overlap.
+ * @type {Array<typeof GitHubEvent>}
+ */
+GitHubEvent.registry = [PullRequestEvent, IssuesEvent, PushEvent]
+
 /// @function prepare_discord_notif()
 /// @desc Prepares and sends a Discord Notification about this git event
 async function prepare_discord_notif() {
@@ -278,9 +613,6 @@ async function prepare_discord_notif() {
     }
   }
 
-  let query = "" // Query
-  let timestamp = "" // Timestamp for commit
-
   // Get Event Manifest
   let event_manifest = []
 
@@ -293,260 +625,52 @@ async function prepare_discord_notif() {
     env["Event Log Received"] = event_manifest && Object.keys(event_manifest).length > 0
   }
 
-  // Event Log
-  // event_manifest ("EM")
-  // EM.sender:       Author -> COMMIT_AUTHOR
-  // EM.after:        SHA after event -> COMMIT_ID
-  // EM.commits:      Commits in this Push (if 'push' event) -> commits
-  // EM.number:       Pull Request ID (if 'pull_request' event) -> PULL_ID
-  // EM.pull_request: PR Data ("PR")
-  // PR.base.ref:     PR Target Branch -> PULL_BRANCH
-  // PR.head:         PR Source Data
-  // PR.title:        PR Description
-  // PR.updated_at:   PR Updated Time
-  // PR.created_at:   PR Created Time
-
   env = await set_branch(env)
 
   // Author/Avatar
   let author = {}
   let thumbnail = { url: "" }
 
-  // Set author to Sender
-  if (event_manifest?.sender) {
-    const sender = event_manifest.sender
-    env = await set_author(
-      env,
-      {
-        name: sender?.login,
-        avatar: sender?.avatar_url
-      }
-    )
-  }
-
   // Embed Color
   let color = parseInt("0x000000", 16)
-  if (colors[env.COMMIT_AUTHOR]) {
-    color = colors[env.COMMIT_AUTHOR]
-  }
 
-  // Embed fields
-  let fields = []
-
-  env = await check_colors(env)
-
-  let emoji = "" // Emoji to add to Embed title
-
-  // Commit ID/Message
-  if (event_manifest?.after) {
-    if (!env.COMMIT_ID) {
-      env.COMMIT_ID = event_manifest.after
-    }
-  }
-  if (env.COMMIT_ID && env.COMMIT_ID != "") {
-    emoji = "✏️"
-    query = "commit/" + env.COMMIT_ID
-  }
-  if (env.COMMIT_COMPARE && env.COMMIT_COMPARE != "") {
-    query = "compare/" + env.COMMIT_COMPARE
-  }
-
-  // If we haven't figured out the message yet
-  if (!env.EVENT_MESSAGE) {
-    // See if there's reported commits
-    if (event_manifest?.commits?.length > 0) {
-      // Gather info about commits
-      emoji = "📝"
-      env = await gather_commits(env, event_manifest)
-    }
-  } else {
-    // Just one commit
-    emoji = "✏️"
-    let commit = {}
-    let commit_message = env.EVENT_MESSAGE
-    commit.id = env.COMMIT_ID
-    let commit_title = ""
-    if (commit_message.indexOf("\n\n") > -1) {
-      let commit_parts = commit_message.split("\n\n")
-      commit_title = commit_parts.pop(0)
-      commit_message = commit_parts.join("\n\n")
-    } else {
-      commit_title = commit_message
-    }
-    commit.url = `https://github.com/${env.REPO_SLUG}/${query}`
-    commit.url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
-    commits.push(`[\`${commit.id.substring(0, 7)}\`](${commit.url}) ${commit_title}`)
-  }
-
-  // Event Type
-  // Pull Request
-  if (env.EVENT_TYPE?.indexOf("pull") > -1) {
-    emoji = "🔀"
-    env.NUM_EVENTS = 1
-
-    env.PULL_ID = process.env.TRAVIS_PULL_REQUEST ?? event_manifest?.number ?? ""
-    env.PULL_BRANCH = process.env.TRAVIS_PULL_REQUEST_BRANCH ?? event_manifest?.pull_request?.base?.ref ?? ""
-    env.PULL_SHA = process.env.TRAVIS_PULL_REQUEST_SHA ?? ""
-    query = "pull/" + env.PULL_ID
-
-    // If we've got Pull Request info
-    if (event_manifest?.pull_request) {
-      const PR_DATA = event_manifest.pull_request
-      let pr = {
-        id: env.PULL_ID,
-        url: `http://github.com/` + env.REPO_SLUG + "/" + query
+  // Set author to Sender
+  if (event_manifest?.sender) {
+    // Get Sender
+    const sender = event_manifest.sender
+    if (sender?.login) {
+      // Use Sender to check for special Embed Color
+      if (colors[sender.login]) {
+        color = colors[sender.login]
       }
-      let pr_title = PR_DATA?.title ?? "???"
-
-      // Head of the PR is the Source
-      // Base of the PR is the Target
-      let refData = await get_branch_data(PR_DATA?.head, PR_DATA?.base)
-
-      // Document Target Data
-      fields.push(
-        {
-          name: "Target",
-          value: `[\`${refData.target.label.join(':')}\`](<${refData.target.url}>)`,
-          inline: true
-        }
-      )
-      // Document Target SHA
-      fields.push(
-        {
-          name: "Target SHA",
-          value: `[\`${refData.target.sha.label}\`](<${refData.target.sha.url}>)`,
-          inline: true
-        }
-      )
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-
-      // Updated Time, if no timestamp yet
-      if (!timestamp) {
-        if (PR_DATA?.updated_at) {
-          timestamp = PR_DATA.updated_at
-        }
-      }
-      // Created Time, if no timestamp yet
-      if (!timestamp) {
-        if (PR_DATA?.created_at) {
-          timestamp = PR_DATA.created_at
-        }
-      }
-
-      // If we've got Source data
-      if (PR_DATA?.head) {
-        let pr_head = PR_DATA.head
-        if (pr_head?.sha) {
-          pr.url = `http://github.com/` + env.REPO_SLUG + "/commit/" + pr_head?.sha
-        } else {
-          pr.url = refData.source.url
-        }
-        // Document Source Data
-        fields.push(
-          {
-            name: "Source",
-            value: `[\`${refData.source.label.join(':')}\`](<${refData.source.url}>)`,
-            inline: true
-          }
-        )
-      }
-      // Document Source SHA
-      fields.push(
-        {
-          name: "Source SHA",
-          value: `[\`${refData.source.sha.label}\`](<${refData.source.sha.url}>)`,
-          inline: true
-        }
-      )
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-
-      // Document Pull Request ID
-      fields.push(
-        {
-          name: "PR ID",
-          value: `[\`${env.PULL_ID}\`](<http://github.com/${env.REPO_SLUG}/${query}>)`,
-          inline: true
-        }
-      )
-      // Document Pull Request SHA
-      // For Pull Requests, GITHUB_SHA is the test merge of Source into Target
-      if (env.GITHUB_SHA) {
-        let shaShort = env.GITHUB_SHA.substring(0, 7)
-        fields.push(
-          {
-            name: "PR SHA",
-            value: `[\`${shaShort}\`](<http://github.com/${env.REPO_SLUG}/commit/${env.GITHUB_SHA}>)`,
-            inline: true
-          }
-        )
-      }
-      // Blank third column, so the next pair starts on a new row
-      fields.push(
-        {
-          name: "\u200b",
-          value: "\u200b",
-          inline: true
-        }
-      )
-  
-      // More-specific action for this Pull Request
-      if (event_manifest?.action) {
-        switch (event_manifest.action) {
-          case "synchronize":
-            env.EVENT_ACTION = "pushed-to"
-            break
-          default:
-            env.EVENT_ACTION = event_manifest.action
-            break
-        }
-      }
- 
-      env.EVENT_MESSAGE = `[\`${pr.id}\`](${pr.url}) ${pr_title}`
-    }
-  }
-  // Push
-  if (env.EVENT_TYPE?.indexOf("push") > -1) {
-    env.EVENT_TYPE = "commit"
-    env.NUM_EVENTS = commits.length
-    if (env.NUM_EVENTS == 1) {
-      if (env.COMMIT_COMPARE != "") {
-        env.NUM_EVENTS = "Many"
-      }
-    }
-  }
-  // Release
-  if (env.EVENT_TYPE?.indexOf("release") > -1) {
-    emoji = "📀"
-    if (event_manifest?.action) {
-      env.EVENT_TYPE = event_manifest.action + " " + env.EVENT_TYPE
-    }
-    if (event_manifest?.release?.tag_name) {
-      env.NUM_EVENTS = 1
-      env.EVENT_MESSAGE = CI_SETTINGS.common.common.repo.title + " " + event_manifest.release.tag_name
-      query = "releases/tag/" + event_manifest.release.tag_name
-      if (event_manifest.release.assets) {
-        console.log(event_manifest.release.assets)
+      // See if there's a Member
+      const member = await get_discord_member(sender.login)
+      if (member) {
+        // Set Author to Member
+        env = await set_author(env, {
+          name: member.username,
+          avatar: member.avatar
+        })
+      } else {
+        // If no Member, set Author to Sender
+        env = await set_author(env, {
+          name: sender?.login,
+          avatar: sender?.avatar_url
+        })
       }
     }
   }
 
-  // Add Commits to Message
-  for (let commit of commits) {
-    env.EVENT_MESSAGE += commit + "\n"
+  const eventHandler = GitHubEvent.from(env, event_manifest)
+  await eventHandler.apply()
+
+  let emoji = eventHandler.emoji
+  let timestamp = eventHandler.timestamp
+  let query = eventHandler.query
+  let fields = eventHandler.fields
+
+  for (const commit of eventHandler.commits) {
+    env.EVENT_MESSAGE += `${commit}\n`
   }
 
   // Set Author
@@ -557,6 +681,11 @@ async function prepare_discord_notif() {
   if (env.COMMIT_AVATAR != "") {
     author.avatar = env.COMMIT_AVATAR
     thumbnail.url = env.COMMIT_AVATAR
+  }
+
+  // Event Handler Time, if no timestamp yet
+  if (!timestamp) {
+    timestamp = eventHandler.timestamp
   }
 
   // Repository Updated Time, if no timestamp yet
@@ -578,8 +707,9 @@ async function prepare_discord_notif() {
     embed_title += emoji + " "
   }
   embed_title += "[" + env.REPO_NAME + ":" + env.BRANCH + "] "
-  embed_title += env.NUM_EVENTS + " " + env.EVENT_ACTION + " " + env.EVENT_TYPE
-  if (typeof num_events == "string" || (typeof num_events == "number" && num_events != 1)) {
+  embed_title += `${env.NUM_EVENTS} ${env.EVENT_ACTION} ${env.EVENT_TYPE}`
+
+  if (Number(env.NUM_EVENTS) !== 1) {
     embed_title += "s"
   }
 
@@ -595,10 +725,10 @@ async function prepare_discord_notif() {
     timestamp
   }
   // Add Embed fields if we got 'em
-  if (fields) {
+  if (fields?.length && fields.length > 0) {
     embed.fields = fields
   }
-  payload.embeds = [ embed ]
+  payload.embeds = [embed]
 
   const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_UPDATES
 

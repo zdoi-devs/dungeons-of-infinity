@@ -2,7 +2,21 @@
 name: Continuous Integration
 
 # fire on
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    types:
+      [
+        opened,
+        assigned,
+        labeled,
+        reopened,
+        ready_for_review,
+        review_requested,
+        synchronize
+      ]
+  issues:
+    types: [opened, assigned, labeled, reopened]
 
 jobs:
   # Build and send Discord Notification
@@ -12,6 +26,7 @@ jobs:
       contains(github.ref, 'main') ||
       contains(github.ref, 'ce-stable') ||
       contains(github.ref, 'ce-unstable') ||
+      contains(github.ref, 'gha-refactor') ||
       false
     strategy:
       matrix:
