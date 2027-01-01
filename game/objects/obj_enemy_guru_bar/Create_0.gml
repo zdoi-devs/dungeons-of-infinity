@@ -10,7 +10,11 @@ floor_level_str = get_floor_level_string(floor_level);
 
 Type = gurus_get_type();
 
-rot_speed = 2 + (Type * 0.2);
+// Whether it turns like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_guru_bars;
+frame = 0;
+
+rot_speed = (is_alttp ? GURU_BAR_ROT_SPEED : 2 + (Type * 0.2));
 
 block_seperation = 16;
 seperation_dist = 14;
@@ -23,10 +27,16 @@ frozen_sparkle_time = 40;
 guru_count = (gurus_destroyed ? 0 : 4);
 
 for (var i = 0; i < guru_count; i++) {
-  var _pos_x = center_x + lengthdir_x(block_seperation + (i * seperation_dist), angle);
-  var _pos_y = center_y + lengthdir_y(block_seperation + (i * seperation_dist), angle);
+  var _pos_x = guru_get_x(i);
+  var _pos_y = guru_get_y(i);
   var _var_struct = { floor_level: UPPER_LOWER, item_holding: noone, section_id: section_id, guru_bar_inst: id, room_index: room_index };
   guru_inst[i] = instance_create_layer(_pos_x, _pos_y, "ObjsHighest", obj_enemy_guru, _var_struct);
+
+  // The bar picks the images of its fireballs
+  if (is_alttp) {
+    with (guru_inst[i])
+      obj_set_image_speed(0);
+  }
 }
 
 destroy_gurus = false;
