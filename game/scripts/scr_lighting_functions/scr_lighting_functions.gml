@@ -35,7 +35,8 @@ function lighting_init() {
   global.lighting_is_changing = false; // True while the darkness has not reached its level yet
   global.lighting_is_freezing = false; // True while the game waits for the darkness to change
   global.lighting_freeze_link_state = undefined; // State of Link when that started
-  global.lighting_fade = 0; // Fade between rooms, from 0 (visible) to LIGHTING_FADE_FRAMES (black)
+  global.lighting_fade = 0; // Fade between rooms, from 0 (visible) to the number below (black)
+  global.lighting_fade_frames = 1; // Length of each of the two fades, half as long as the scrolling of other rooms
   global.lighting_cones = array_create(DIR_RIGHT + 1, -1); // Sprites by direction, made when they are first needed
 }
 
@@ -165,7 +166,7 @@ function lighting_update_darkness() {
   lighting_update_freeze();
 
   var _fade_step = (lighting_fades_between_rooms() ? 1 : -1);
-  global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, LIGHTING_FADE_FRAMES);
+  global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, global.lighting_fade_frames);
 }
 
 /// @function lighting_set_min_brightness(_room)
@@ -272,7 +273,7 @@ function lighting_draw_darkness() {
   var _view_y = floor(global.lighting_view_y) - LIGHTING_VIEW_MARGIN;
   var _view = { x1: _view_x, y1: _view_y, x2: _view_x + LIGHTING_VIEW_W, y2: _view_y + LIGHTING_VIEW_H };
 
-  if (global.lighting_fade == LIGHTING_FADE_FRAMES) {
+  if (global.lighting_fade == global.lighting_fade_frames) {
     lighting_fill_area(_view, c_black);
     exit;
   }
@@ -281,7 +282,7 @@ function lighting_draw_darkness() {
     lighting_draw_room_darkness(lighting_get_room_area(global.level.Rooms[global.current_room_index], _view));
 
   if (global.lighting_fade > 0)
-    lighting_fill_area(_view, c_black, global.lighting_fade / LIGHTING_FADE_FRAMES);
+    lighting_fill_area(_view, c_black, global.lighting_fade / global.lighting_fade_frames);
 }
 
 /// @function lighting_draw_room_darkness(_area)

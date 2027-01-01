@@ -11,7 +11,6 @@
 // ALttP Lighting QoL option: a darkness is subtracted from the colors of the whole room. All values are the ones of the
 // original, which has 32 shades per color
 #macro LIGHTING_DARKNESS_MAX 31 // Solid black
-#macro LIGHTING_FADE_FRAMES 16 // Length of each fade between rooms
 #macro LIGHTING_CONE_SIZE 96 // Width and height of the cone of Link's lamp
 #macro LIGHTING_CONE_EDGE_DARKNESS 6 // The outer part of the cone is a bit darker
 global.lighting_torch_darkness = [LIGHTING_DARKNESS_MAX, 8, 4, 0]; // By number of lit torches in the room
@@ -32,7 +31,7 @@ global.lighting_torch_burn_frames = [300, 600]; // How long a torch burns, by la
 
 // Fade to black and back between levels
 #macro LEVEL_FADE_FRAMES 32 // Length of each of the two
-#macro LEVEL_FADE_STEPS 8 // How many times the brightness changes in each
+#macro LEVEL_FADE_STEPS 16 // How many times the brightness changes in each
 
 enum MOSAIC_TYPE {
   WARP,

@@ -41,7 +41,7 @@ if (room_transition != DIR_NONE) {
 
     if (lighting_fades_between_rooms()) {
       // The camera and Link wait until the screen is black, then skip the scrolling and his way through the door
-      if (global.lighting_fade == LIGHTING_FADE_FRAMES) {
+      if (global.lighting_fade == global.lighting_fade_frames) {
         var _distance = max(abs(transition_end_x - X), abs(transition_end_y - Y));
         var _frames = ceil(_distance / move_speed);
         with (obj_link)

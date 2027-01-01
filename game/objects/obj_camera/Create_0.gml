@@ -162,6 +162,9 @@ function cam_init_transition_room(_dir, _open = false) {
   transition_end_x = X + (_dir_x * 256);
   transition_end_y = Y + (_dir_y * 240);
 
+  // From or to a dark room, both fades together take as long as the scrolling
+  global.lighting_fade_frames = ceil(max(abs(transition_end_x - X), abs(transition_end_y - Y)) / move_speed / 2);
+
   dungeon_grid_x += _dir_x;
   dungeon_grid_y += _dir_y;
 
