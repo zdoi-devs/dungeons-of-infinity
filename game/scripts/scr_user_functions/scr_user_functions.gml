@@ -391,6 +391,7 @@ function settings_save_ini() {
   try {
     ini_open("options.ini");
     ini_write_real("Screen", "Fullscreen", global.fullscreen ? 1 : 0);
+    ini_write_real("Screen", "FullScaling", global.full_scaling ? 1 : 0);
     ini_write_real("Audio", "MusicVol", round(global.music_vol * 100) / 100);
     ini_write_real("Audio", "SFXVol", round(global.sfx_vol * 100) / 100);
     ini_write_real("Audio", "SFXCutsBGM", global.sfx_cuts_bgm ? 1 : 0);

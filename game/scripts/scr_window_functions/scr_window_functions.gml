@@ -26,7 +26,7 @@ function alt_tab_check() {
 }
 
 /// @function window_start_scaling()
-/// @desc Keeps the picture at a whole number of screen pixels per game pixel from now on, in every room.
+/// @desc Keeps the picture at the right size for the window from now on, in every room.
 function window_start_scaling() {
   // The game draws the finished picture itself, since GameMaker would stretch it to the size of the window
   application_surface_draw_enable(false);
@@ -43,9 +43,9 @@ function window_start_scaling() {
 }
 
 /// @function window_update_scaling()
-/// @desc Places the GUI layer, which the finished picture is drawn on, in the middle of the window at the largest whole
-/// scale that fits. The rest of the window stays black. In a browser the picture always fills its area instead, whose size
-/// in pixels is not known.
+/// @desc Places the GUI layer, which the finished picture is drawn on, in the middle of the window. Integer scaling uses
+/// the largest whole scale that fits, and full scaling the largest one of all. The rest of the window stays black. In a
+/// browser the picture always fills its area instead, whose size in pixels is not known.
 function window_update_scaling() {
   if (os_browser != browser_not_a_browser || os_type == os_operagx)
     exit;
@@ -55,17 +55,60 @@ function window_update_scaling() {
   if (_window_w <= 0 || _window_h <= 0)
     exit; // Minimized
 
-  var _scale = max(1, floor(min(_window_w / SCREEN_W, _window_h / SCREEN_H)));
-  display_set_gui_maximise(_scale / SCREEN_SURFACE_SCALE, _scale / SCREEN_SURFACE_SCALE,
-    floor((_window_w - (SCREEN_W * _scale)) / 2), floor((_window_h - (SCREEN_H * _scale)) / 2));
+  global.window_scale = min(_window_w / SCREEN_W, _window_h / SCREEN_H);
+  if (!global.full_scaling)
+    global.window_scale = max(1, floor(global.window_scale));
+
+  var _gui_scale = global.window_scale / SCREEN_SURFACE_SCALE;
+  display_set_gui_maximise(_gui_scale, _gui_scale,
+    floor((_window_w - (SCREEN_W * global.window_scale)) / 2), floor((_window_h - (SCREEN_H * global.window_scale)) / 2));
+}
+
+/// @function window_begin_picture()
+/// @desc Call this before drawing the finished picture on the GUI layer, and window_end_picture() afterwards. If the
+/// scale is not a whole number, the picture is drawn to a surface at the next larger one first. Drawn to the window
+/// directly, some of its pixels would be wider than others.
+function window_begin_picture() {
+  if (frac(global.window_scale) == 0)
+    exit;
+
+  var _scale = ceil(global.window_scale);
+  var _surface_w = SCREEN_W * _scale;
+  if (surface_exists(global.window_surface) && surface_get_width(global.window_surface) != _surface_w)
+    surface_free(global.window_surface);
+  if (!surface_exists(global.window_surface))
+    global.window_surface = surface_create(_surface_w, SCREEN_H * _scale);
+
+  surface_set_target(global.window_surface);
+  draw_clear(c_black);
+  matrix_set(matrix_world, matrix_build(0, 0, 0, 0, 0, 0, _scale / SCREEN_SURFACE_SCALE, _scale / SCREEN_SURFACE_SCALE, 1));
+}
+
+/// @function window_end_picture()
+/// @desc Shrinks the picture to the size of the window, if window_begin_picture() has started a surface for it. All its
+/// pixels then have the same size, and only their edges are blended.
+function window_end_picture() {
+  if (frac(global.window_scale) == 0)
+    exit;
+
+  matrix_set(matrix_world, matrix_build_identity());
+  surface_reset_target();
+
+  gpu_set_blendenable(false);
+  gpu_set_texfilter(true);
+  draw_surface_stretched(global.window_surface, 0, 0, SCREEN_W * SCREEN_SURFACE_SCALE, SCREEN_H * SCREEN_SURFACE_SCALE);
+  gpu_set_texfilter(false);
+  gpu_set_blendenable(true);
 }
 
 /// @function window_draw_picture()
 /// @desc Draws the finished picture to the window. Call it in Draw GUI Begin, in rooms without obj_render.
 function window_draw_picture() {
+  window_begin_picture();
   gpu_set_blendenable(false);
   draw_surface(application_surface, 0, 0);
   gpu_set_blendenable(true);
+  window_end_picture();
 }
 
 /// @function window_get_mouse_pos()

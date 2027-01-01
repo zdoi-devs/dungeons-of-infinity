@@ -55,6 +55,7 @@ menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), array_concat([
   menu_save_item()
 ], _sound_rows, [
   menu_fullscreen_row(),
+  menu_scaling_row(),
   menu_toggle(text_get("menu.pause.hud"), menu_get_pref, menu_set_pref, { pref: PREF.HUD }),
   menu_toggle(text_get("menu.pause.crt_effect"), menu_get_pref, menu_set_pref, { pref: PREF.CRT }),
   menu_global_toggle(text_get("menu.settings.gore"), "gore"),

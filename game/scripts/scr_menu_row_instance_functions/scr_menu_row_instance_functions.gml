@@ -23,6 +23,7 @@ function menu_item(_label, _on_select = undefined, _fields = undefined) {
     blip: false,
     description: undefined, // Text, or an array with one for each column
     cell_count: 0, // Toggles next to each other, see menu_cells_row
+    value_names: undefined, // Texts for false and true instead of Off and On
     has_tickboxes: false // Draw them as tickboxes instead of On and Off
   };
   if (_fields != undefined) {
@@ -120,6 +121,19 @@ function menu_sound_rows(_music_label, _sound_label) {
 function menu_fullscreen_row() {
   return menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
     window_set_fullscreen(global.fullscreen);
+  });
+}
+
+/// @function menu_scaling_row()
+/// @desc Builds the row that switches between integer and full scaling, which the title menu and the pause menu both
+/// have.
+/// @self Id.Instance
+/// @return {Struct} The row
+function menu_scaling_row() {
+  return menu_toggle(text_get("menu.settings.scaling"), menu_get_global, menu_set_global, {
+    global_name: "full_scaling",
+    on_set: undefined,
+    value_names: [text_get("menu.settings.scaling.integer"), text_get("menu.settings.scaling.full")]
   });
 }
 

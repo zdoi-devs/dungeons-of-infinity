@@ -19,7 +19,9 @@ for (var i = 0; i < text_array_len; i++) {
 
 surface_reset_target();
 
+gpu_set_texfilter(frac(global.window_scale) != 0);
 draw_surface(text_surface, text_surface_x, text_surface_y);
+gpu_set_texfilter(false);
 
 draw_set_alpha(1);
 draw_set_halign(fa_left);

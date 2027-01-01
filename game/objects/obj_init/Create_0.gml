@@ -24,6 +24,7 @@ ini_open("options.ini");
 
 borderless = ini_read_real("Screen", "Borderless", false);
 global.fullscreen = ini_read_real("Screen", "Fullscreen", 1) == 1 ? true : false;
+global.full_scaling = ini_read_real("Screen", "FullScaling", 0) == 1 ? true : false;
 global.music_vol = ini_read_real("Audio", "MusicVol", 0.7);
 global.sfx_vol = ini_read_real("Audio", "SFXVol", 1.0);
 global.sfx_cuts_bgm = ini_read_real("Audio", "SFXCutsBGM", 0) == 1 ? true : false;
@@ -58,6 +59,8 @@ draw = false;
 init = false;
 
 global.window_time_source = undefined;
+global.window_scale = SCREEN_SURFACE_SCALE; // Window pixels per game pixel
+global.window_surface = -1; // Used while that is not a whole number
 window_start_scaling();
 
 if (borderless) {

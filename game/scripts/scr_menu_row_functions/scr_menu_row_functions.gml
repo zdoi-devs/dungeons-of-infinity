@@ -27,11 +27,13 @@ function menu_row_has_value(_row) {
 /// @function menu_row_value_text(_row)
 /// @desc Returns the value of a row as text.
 /// @param {Struct} _row Menu row struct, as made by menu_item
-/// @return {String} "On", "Off" or a percentage
+/// @return {String} "On", "Off", the row's own name for the value, or a percentage
 function menu_row_value_text(_row) {
   var _value = _row.get(_row);
   if (_row.slider)
     return string(round(_value * 100)) + "%";
+  if (_row.value_names != undefined)
+    return _row.value_names[_value ? 1 : 0];
   return _value ? text_get("menu.on") : text_get("menu.off");
 }
 
