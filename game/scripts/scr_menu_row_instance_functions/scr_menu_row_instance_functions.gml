@@ -105,9 +105,23 @@ function menu_global_slider(_label, _global, _min = 0, _max = 1, _on_set = undef
 function menu_sound_rows(_music_label, _sound_label) {
   return [
     menu_global_slider(_music_label, "music_vol", 0, 1, user_update_music_sfx),
-    menu_global_slider(_sound_label, "sfx_vol", 0, 1, user_update_music_sfx, true),
-    menu_global_toggle(text_get("menu.settings.sfx_cuts_bgm"), "sfx_cuts_bgm")
+    menu_global_slider(_sound_label, "sfx_vol", 0, 1, user_update_music_sfx, true)
   ];
+}
+
+/// @function menu_qol_rows([_group])
+/// @desc Builds a toggle row for every QoL option of a group.
+/// @self Id.Instance
+/// @param {String} [_group] Group of options, or undefined for the main QoL page
+/// @return {Array<Struct>} The rows
+function menu_qol_rows(_group = undefined) {
+  var _rows = [];
+  for (var i = 0; i < array_length(global.qol_options); i++) {
+    var _option = global.qol_options[i];
+    if (_option[$ "group"] == _group)
+      array_push(_rows, menu_global_toggle(text_get(_option.label), _option.global_name));
+  }
+  return _rows;
 }
 
 /// @function menu_link_main(_label, _menu_index, [_fields])

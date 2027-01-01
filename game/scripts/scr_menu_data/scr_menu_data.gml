@@ -17,6 +17,7 @@ enum MENU_INDEX {
   CONTROLS_KEYBOARD,
   SETTINGS,
   CHEAT_WARNING,
+  QOL,
 
   FIRST_GENERATED // Pages built from data at runtime, from menu_new_page_index
 }
@@ -25,6 +26,7 @@ enum MENU_INDEX {
 enum GAME_MENU_PAGE {
   MAIN,
   OPTIONS,
+  QOL,
   CHEATS,
   CHEAT_WARNING,
   QUIT
@@ -90,6 +92,16 @@ global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
   "menu.controls.keyboard.inventory",
   "menu.controls.keyboard.menu",
   "menu.controls.keyboard.hud"
+];
+
+// Every toggle on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
+// obj_init reads from options.ini and settings_save_ini writes back.
+// Entries with a group go on a page of their own named after it, linked under the ungrouped toggles in the
+// order the groups first appear here.
+global.qol_options = [
+  { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
+  { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
+  { label: "menu.settings.sword_poke", global_name: "sword_poke" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

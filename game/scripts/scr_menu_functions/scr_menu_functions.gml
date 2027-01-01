@@ -16,6 +16,19 @@ function menu_user_home() {
   return global.users[global.user_index].SaveData == -1 ? MENU_INDEX.NEW_GAME : MENU_INDEX.CONTINUE_GAME;
 }
 
+/// @function menu_qol_groups()
+/// @desc Lists the groups that QoL options are sorted into, for the pages of the QoL menu.
+/// @return {Array<String>} Text keys of the group names
+function menu_qol_groups() {
+  var _groups = [];
+  for (var i = 0; i < array_length(global.qol_options); i++) {
+    var _group = global.qol_options[i][$ "group"];
+    if (_group != undefined && !array_contains(_groups, _group))
+      array_push(_groups, _group);
+  }
+  return _groups;
+}
+
 /// @function menu_draw_user_name(_row, _win_x, _y)
 /// @desc Draws the name of a user slot.
 /// @param {Struct} _row Menu row struct, as made by menu_item

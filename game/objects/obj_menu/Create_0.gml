@@ -61,6 +61,14 @@ bindings_get_icons(INPUT_INDEX.KEYBOARD);
 menu_create_user_pages();
 menu_create_start_pages();
 menu_create_options_pages();
+menu_create_qol_pages(MENU_INDEX.QOL, {
+  tile_w: 26, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini
+}, {
+  tile_w: 26, visible_rows: MENU_VISIBLE_ROWS, on_save: settings_save_ini,
+  on_back: function(_sound) {
+    win_options_swap(MENU_INDEX.QOL, _sound);
+  }
+}, menu_link_swap);
 
 // Cheats are toggles on the current user. Save writes them to the user file; Back puts them back the way
 // they were.

@@ -661,10 +661,11 @@ function menu_create_options_pages() {
   menu_create(MENU_INDEX.OPTIONS, text_get("menu.options"), [
     menu_back_item(),
     menu_link_side("{s}" + text_get("menu.title.settings"), MENU_INDEX.SETTINGS),
+    menu_link_side("{s}" + text_get("menu.qol"), MENU_INDEX.QOL),
     menu_link_main("{s}" + text_get("menu.title.controls"), MENU_INDEX.CONTROLS),
     menu_link_main("{s}" + text_get("menu.title.user"), MENU_INDEX.USER),
     menu_link_side("{s}" + text_get("menu.cheats"), MENU_INDEX.CHEATS)
-  ], { on_back: menu_back_to_user_home });
+  ], { y_space: 12, on_back: menu_back_to_user_home });
 
   // Settings apply live so they can be previewed; Save writes them to options.ini, Back puts them back
   var _sound_rows = menu_sound_rows(text_get("menu.settings.music_volume"), text_get("menu.settings.sound_volume"));
@@ -681,8 +682,6 @@ function menu_create_options_pages() {
     menu_global_toggle(text_get("menu.settings.lighting"), "global_lighting"),
     menu_global_toggle(text_get("menu.settings.alt_tab_pause"), "alt_tab_pause"),
     menu_global_toggle(text_get("menu.settings.stair_pause"), "stair_pause"),
-    menu_global_toggle(text_get("menu.settings.pegasus_boots"), "pegasus_boots"),
-    menu_global_toggle(text_get("menu.settings.sword_poke"), "sword_poke"),
     menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
     menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
     menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
@@ -713,6 +712,32 @@ function menu_create_options_pages() {
       win_main_activate(MENU_INDEX.NAME_SELECT, true, SND_KINSTONE_CONNECT);
     })
   ], { tile_w: 10, parent: MENU_INDEX.USER });
+}
+
+/// @function menu_create_qol_pages(_main_page, _main_config, _group_config, _link)
+/// @desc Creates the QoL page from global.qol_options, and a page for each group of options. The title and
+/// pause menus share this, and only differ in their layout and in how they open a page.
+/// @self Id.Instance
+/// @param {Real} _main_page Index of the QoL page
+/// @param {Struct} _main_config Page settings of the QoL page (see menu_create)
+/// @param {Struct} _group_config Page settings of every group page
+/// @param {Function} _link Builds a link row, called as link(label, page): menu_link_swap or
+/// game_menu_link
+function menu_create_qol_pages(_main_page, _main_config, _group_config, _link) {
+  var _main_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows());
+
+  var _groups = menu_qol_groups();
+  for (var i = 0; i < array_length(_groups); i++) {
+    var _title = text_get(_groups[i]);
+    var _group_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows(_groups[i]));
+    var _group_page = menu_new_page_index();
+    menu_create(_group_page, _title, _group_rows, _group_config);
+
+    // Only the first link has space above it, to set the links apart from the toggles
+    array_push(_main_rows, _link((i == 0 ? "{s}" : "") + _title, _group_page));
+  }
+
+  menu_create(_main_page, text_get("menu.qol"), _main_rows, _main_config);
 }
 
 /// @function menu_create_controls_page(_menu_index, _title, _input_index)
