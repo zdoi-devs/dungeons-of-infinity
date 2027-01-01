@@ -57,6 +57,9 @@ sound_spc_load();
 draw = false;
 init = false;
 
+global.window_time_source = undefined;
+window_start_scaling();
+
 if (borderless) {
   window_set_fullscreen(false);
   alarm[0] = 10;

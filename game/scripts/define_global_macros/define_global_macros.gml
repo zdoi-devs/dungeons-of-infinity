@@ -55,5 +55,10 @@
 #macro LEVEL_TILES_Y_AGHANIM2 (4 + ((DUNGEON_LEVEL.AGHANIM1 - 1) * 6))
 #macro WATER_TILE_S (global.level.Index == DUNGEON_LEVEL.MINES ? 92 : (global.level.Index == DUNGEON_LEVEL.AGHANIM1 ? 98 : 86))
 
+// Size of the whole picture in game pixels, and how many pixels of the application surface each of them has
+#macro SCREEN_W 400
+#macro SCREEN_H 225
+#macro SCREEN_SURFACE_SCALE 4
+
 #macro CAM_W 256
 #macro CAM_H 224

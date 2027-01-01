@@ -165,7 +165,8 @@ function debug_check_keys() {
     }
 
     if (mouse_check_button(mb_left)) {
-      var _inst = instance_create_layer(mouse_x, mouse_y, "Objs_Upper", obj_item_stopwatch);
+      var _mouse = window_get_mouse_pos();
+      var _inst = instance_create_layer(_mouse.x, _mouse.y, "Objs_Upper", obj_item_stopwatch);
       ////	//sound_play(SND_HEART_CONTAINER);
     }
 

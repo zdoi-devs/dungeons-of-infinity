@@ -10,8 +10,6 @@ if (DEBUG) {
   fps_average = 0;
 }
 
-application_surface_draw_enable(false);
-
 view1_x = view_get_xport(1);
 view1_y = view_get_yport(1);
 view1_w = view_get_wport(1);

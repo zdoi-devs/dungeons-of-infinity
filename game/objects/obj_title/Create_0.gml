@@ -1,7 +1,5 @@
 /// @description obj_title Create Event - Title screen
 
-application_surface_draw_enable(true);
-
 sound_update_volumes();
 
 fx_contrast = fx_create("_filter_contrast");
