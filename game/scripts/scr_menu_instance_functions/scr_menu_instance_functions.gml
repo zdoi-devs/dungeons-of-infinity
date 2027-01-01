@@ -1,3 +1,5 @@
+// Feather disable GM2064
+
 /// @function menu_start_game()
 /// @desc Starts a new run. Speedruns also get a new order of dungeons.
 /// @self Id.Instance
@@ -511,7 +513,6 @@ function menu_draw_stats() {
 /// @param {Struct} _row Menu row struct, as made by menu_binding_row
 function menu_remap_binding(_row) {
   sound_play(SND_TEXT);
-  // Feather disable once GM2064
   instance_create_layer(-100, -100, "Menu", obj_input_remap, {
     input_index: _row.input_index, verb_index: _row.verb_index, slot: menu_picked_column(_row)
   });
