@@ -568,19 +568,22 @@ async function prepare_discord_notif() {
 
   // Set author to Sender
   if (event_manifest?.sender) {
+    // Get Sender
     const sender = event_manifest.sender
     if (sender?.login) {
+      // See if there's a Member
       const member = await get_discord_member(sender.login)
-      // Set author to username and avatar
       if (member) {
+        // Set Author to Member
         env = await set_author(
           env,
           {
             name: member.username,
-            avatar: member.avatar_url
+            avatar: member.avatar
           }
         )
       } else {
+        // If no Member, set Author to Sender
         env = await set_author(
           env,
           {
