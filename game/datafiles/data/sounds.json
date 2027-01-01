@@ -86,6 +86,7 @@
     "snd_push": {"Length": 0.7, "Parts": [{"File": "zelda3/sfx/2-22.spc", "Gain": 2.34}]},
     "snd_quake": {"Length": 1.72, "Endless": true, "Parts": [{"File": "zelda3/sfx/1-08.spc", "Gain": 1.4, "Centered": true}]},
     "snd_rain": {"Length": 1.77, "Endless": true, "Parts": [{"File": "zelda3/sfx/1-03.spc", "Gain": 2.5, "Centered": true}]},
+    "snd_rat": {"Length": 0.27, "Parts": [{"File": "zelda3/sfx/3-17.spc", "Gain": 2.4}]},
     "snd_rod": {"Length": 0.7, "Parts": [{"File": "zelda3/sfx/2-0e.spc", "Gain": 2.9}]},
     "snd_rod_charger": {"Length": 0.26, "Parts": [{"File": "zelda3/sfx/3-01.spc", "Gain": 1.5}]},
     "snd_rupee_get": {"Length": 0.37, "Parts": [{"File": "zelda3/sfx/3-0a.spc", "Gain": 2.2}]},
