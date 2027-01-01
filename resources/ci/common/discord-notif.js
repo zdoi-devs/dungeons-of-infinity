@@ -393,6 +393,39 @@ class PullRequestEvent extends GitHubEvent {
 
     const refData = await get_branch_data(pr.head, pr.base)
 
+    // Requested Reviewers
+    let reviewers = []
+    if (event?.requested_reviewer) {
+      let reviewer_name = event.requested_reviewer.login
+      let reviewer_link = ""
+      const member = await get_discord_member(reviewer_name)
+      if (member && member?.id) {
+        reviewer_link = `<@${member.id}>`
+        reviewer_name = "*"
+      }
+      reviewer_link += `[\`${reviewer_name}\`](https://github.com/${event.requested_reviewer.login})`
+      reviewers.push(reviewer_link)
+    }
+    if (pr?.requested_reviewers) {
+      for (let reviewer of pr.requested_reviewers) {
+        let reviewer_name = reviewer.login
+        let reviewer_link = ""
+        const member = await get_discord_member(reviewer_name)
+        if (member && member?.id) {
+          reviewer_link = `<@${member.id}>`
+          reviewer_name = "*"
+        }
+        reviewer_link += `[\`${reviewer_name}\`](https://github.com/${reviewer.login})`
+        reviewers.push(reviewer_link)
+      }
+    }
+    if (reviewers.length > 0) {
+      this.fields.push({
+        name: "Reviewers",
+        value: reviewers.join(", ")
+      })
+    }
+
     this.fields.push(
       {
         name: "Target",
