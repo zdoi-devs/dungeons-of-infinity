@@ -98,6 +98,12 @@ function link_update_sprites() {
 
     case LINK_STATE.HOOKSHOT:
       sprite_set_by_dir(facing, global.link_spr_hookshot_left, global.link_spr_hookshot_right, global.link_spr_hookshot_up, global.link_spr_hookshot_down);
+      if (global.alttp_hookshot && facing == DIR_UP) {
+        // In A Link to the Past, he holds it in front of him, like the powder
+        sprite_index = global.link_spr_powder_up;
+        image_index = 2;
+        image_speed = 0;
+      }
       break;
 
     case LINK_STATE.ROD:

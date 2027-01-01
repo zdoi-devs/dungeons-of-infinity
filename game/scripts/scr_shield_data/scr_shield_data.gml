@@ -291,6 +291,8 @@ function shield_init_data() {
 
   shield_offset_x[LINK_STATE.HOOKSHOT][DIR_UP][0] = 7;
   shield_offset_y[LINK_STATE.HOOKSHOT][DIR_UP][0] = -8;
+  shield_offset_x[LINK_STATE.HOOKSHOT][DIR_UP][2] = 7; // Pose of the "ALttP Hookshot" QoL option
+  shield_offset_y[LINK_STATE.HOOKSHOT][DIR_UP][2] = -8;
   shield_offset_x[LINK_STATE.HOOKSHOT][DIR_DOWN][0] = -6;
   shield_offset_y[LINK_STATE.HOOKSHOT][DIR_DOWN][0] = -8;
   shield_offset_x[LINK_STATE.HOOKSHOT][DIR_LEFT][0] = 0;

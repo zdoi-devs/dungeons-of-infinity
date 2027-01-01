@@ -67,3 +67,8 @@ sound_inst = sound_play(SND_HOOKSHOT, true);
 sound_paused = false;
 
 outside_room_destroy = false;
+
+// Whether it works like in A Link to the Past. Changing the option only affects the next shot
+is_alttp = global.alttp_hookshot;
+if (is_alttp)
+  hookshot_start_alttp();

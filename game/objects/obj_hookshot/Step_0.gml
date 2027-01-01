@@ -13,6 +13,9 @@ var _set_returning = false;
 
 dist_from_link = distance_to_object(obj_link);
 
+if (is_alttp)
+  fly_frames += (returning ? -1 : 1);
+
 if (!returning) {
   event_inherited();
   if (wall_collided) {
@@ -20,7 +23,7 @@ if (!returning) {
     // Feather disable once GM2064
     instance_create_layer(x, y_base, "ObjsHigher_" + get_floor_level_string(obj_link.floor_level), obj_wall_hit, { play_sound: true });
     _set_returning = true;
-  } else if (dist_from_link >= dist_max) {
+  } else if (is_alttp ? fly_frames >= HOOKSHOT_FLY_TIME : dist_from_link >= dist_max) {
     _set_returning = true;
   }
 
@@ -92,7 +95,7 @@ if (captured_item != noone && instance_exists(captured_item)) {
   }
 }
 
-if (returning && dist_from_link <= 0) {
+if (returning && (is_alttp ? fly_frames < 0 : dist_from_link <= 0)) {
   with (obj_link)
     link_update_state(LINK_STATE.STANDING);
   instance_destroy(id);
@@ -101,6 +104,11 @@ if (returning && dist_from_link <= 0) {
 
 if (!ds_exists(chain_x_list, ds_type_list) || !ds_exists(chain_y_list, ds_type_list))
   exit;
+
+if (is_alttp) {
+  hookshot_update_chain_alttp();
+  exit;
+}
 
 chain_ani_counter--;
 if (chain_ani_counter <= 0) {

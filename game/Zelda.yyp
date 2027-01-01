@@ -1948,6 +1948,8 @@
     {"id":{"name":"scr_hoarder_data","path":"scripts/scr_hoarder_data/scr_hoarder_data.yy",},},
     {"id":{"name":"scr_hole_data","path":"scripts/scr_hole_data/scr_hole_data.yy",},},
     {"id":{"name":"scr_hole_instance_functions","path":"scripts/scr_hole_instance_functions/scr_hole_instance_functions.yy",},},
+    {"id":{"name":"scr_hookshot_data","path":"scripts/scr_hookshot_data/scr_hookshot_data.yy",},},
+    {"id":{"name":"scr_hookshot_instance_functions","path":"scripts/scr_hookshot_instance_functions/scr_hookshot_instance_functions.yy",},},
     {"id":{"name":"scr_hud_functions","path":"scripts/scr_hud_functions/scr_hud_functions.yy",},},
     {"id":{"name":"scr_hud_instance_functions","path":"scripts/scr_hud_instance_functions/scr_hud_instance_functions.yy",},},
     {"id":{"name":"scr_input_data","path":"scripts/scr_input_data/scr_input_data.yy",},},

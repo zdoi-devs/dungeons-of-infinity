@@ -51,6 +51,7 @@ global.alttp_hardhat_beetles = ini_read_real("Preferences", "ALttPHardhatBeetles
 global.alttp_hoarders = ini_read_real("Preferences", "ALttPHoarders", 0) == 1 ? true : false;
 global.alttp_guru_bars = ini_read_real("Preferences", "ALttPGuruBars", 0) == 1 ? true : false;
 global.alttp_boomerang = ini_read_real("Preferences", "ALttPBoomerang", 0) == 1 ? true : false;
+global.alttp_hookshot = ini_read_real("Preferences", "ALttPHookshot", 0) == 1 ? true : false;
 global.can_skip_title = ini_read_real("Preferences", "CanSkipTitle", 1) == 1 ? true : false;
 global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_DEFAULT);
 
