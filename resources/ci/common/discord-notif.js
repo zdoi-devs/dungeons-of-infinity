@@ -7,22 +7,22 @@ let CI_SETTINGS = null
 // Bucket for commits across all functions
 let commits = []
 
-/// @function check_colors(env)
+/// @function get_discord_member(env)
 /// @desc Check canned colors to see if we have a special one to set
 /// @param {object} env Current environment variables
 /// @return {object} Updated environment variables
-async function check_colors(env) {
+async function get_discord_member(git_username) {
   // Hack in Discord User data
   let discord_users = fileFuncs.getAFile([], "discord_users.json")
   // If we got the canned database of known users
   if (discord_users) {
     // If the committer is in the database
-    if (discord_users[env.COMMIT_AUTHOR]) {
+    if (discord_users[git_username]) {
       // Get the canned guild ID
       let guildID = process.env.DISCORD_GUILD_ID
       if (guildID) {
         // Get the guild we're gonna load users from
-        let userID = discord_users[env.COMMIT_AUTHOR]
+        let userID = discord_users[git_username]
         // Fetch data about this guild member
         let guildMemberURL = `https://discord.com/api/v10/guilds/${guildID}/members/${userID}`
 
@@ -57,14 +57,11 @@ async function check_colors(env) {
               const username = member?.nick ?? user?.global_name ?? user?.username
               const avatarHash = member.avatar ?? user.avatar
               const avatarURL = avatarHash ? `https://cdn.discordapp.com/avatars/${user.id}/${avatarHash}.png` : null
-              // Set author to username and avatar
-              env = await set_author(
-                env,
-                {
-                  name: username,
-                  avatar: avatarURL
-                }
-              )
+              return {
+                username: username,
+                avatar: avatarURL,
+                id: user.id
+              }
             }
           } catch (error) {
             console.error(`POST request error: ${error}`)
@@ -75,7 +72,7 @@ async function check_colors(env) {
     }
   }
 
-  return env
+  return null
 }
 
 /// @function get_branch_data(source, [target])
@@ -459,7 +456,7 @@ class IssuesEvent extends GitHubEvent {
     const { env, event } = this
     const issue = event.issue
 
-    this.emoji = "📌"
+    this.emoji = "⚠️"
     this.query = `issues/${issue.number}`
     this.timestamp = issue.created_at ?? ""
     env.NUM_EVENTS = 1
@@ -467,12 +464,61 @@ class IssuesEvent extends GitHubEvent {
     env.EVENT_MESSAGE =
       `[\`#${issue.number}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${issue.title ?? "Untitled issue"}`
 
+    // Whodunnit?
     if (issue.user?.login) {
-      this.fields.push({
-        name: "Opened by",
-        value: issue.user.login,
-        inline: true
-      })
+      let opener_name = issue.user.login
+      let opener_link = ""
+      const member = await get_discord_member(opener_name)
+      if (member && member?.id) {
+        opener_link = `<@${member.id}>`
+        opener_name = "*"
+      }
+      opener_link += `[\`${opener_name}\`](https://github.com/${issue.user.login})`
+      this.fields.push(
+        {
+          name: "Opened by",
+          value: opener_link
+        }
+      )
+    }
+
+    // Labels?
+    if (issue?.labels) {
+      let labels = []
+      for (let label of issue.labels) {
+        labels.push(
+          `[\`${label.name}\`]` + 
+          `(https://github.com/${env.REPO_SLUG}/issues/?q=` + encodeURI(`state:open label:"${label.name}"`) + `)`
+        )
+      }
+      this.fields.push(
+        {
+          name: "Labels",
+          value: labels.join(", ")
+        }
+      )
+    }
+
+    // Assignees?
+    if (issue?.assignees) {
+      let assignees = []
+      for (let assignee of issue.assignees) {
+        let assignee_name = assignee.login
+        let assignee_link = ""
+        const member = await get_discord_member(assignee_name)
+        if (member && member?.id) {
+          assignee_link = `<@${member.id}>`
+          assignee_name = "*"
+        }
+        assignee_link += `[\`${assignee_name}\`](https://github.com/${assignee.login})`
+        assignees.push(assignee_link)
+      }
+      this.fields.push(
+        {
+          name: "Assignees",
+          value: assignees.join(", ")
+        }
+      )
     }
   }
 }
@@ -551,7 +597,17 @@ async function prepare_discord_notif() {
     color = colors[env.COMMIT_AUTHOR]
   }
 
-  env = await check_colors(env)
+  const member = await get_discord_member(env.COMMIT_AUTHOR)
+  // Set author to username and avatar
+  if (member) {
+    env = await set_author(
+      env,
+      {
+        name: member.username,
+        avatar: member.avatarURL
+      }
+    )
+  }
 
   const eventHandler = GitHubEvent.from(env, event_manifest)
   await eventHandler.apply()
