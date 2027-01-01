@@ -1205,48 +1205,65 @@ function link_end_step_new_dungeon() {
   }
 }
 
-/// @function link_end_step_door_light()
-/// @desc Keeps Link's light at the edge of the door passage he walks through.
+/// @function link_end_step_light_pos()
+/// @desc Moves the light around Link to him. In a door passage, it stays at the entrance instead, shrinks until he is
+/// halfway through, and grows again at the other one.
 /// @self Id.Instance
-function link_end_step_door_light() {
+/// @return {Real} Size of the light, from 0 to 1
+function link_end_step_light_pos() {
+  if (in_door_passage == 0) {
+    lighting_update_link_light([x, y - 6]);
+    return 1;
+  }
+
+  var _fade_speed = 28; // Higher = slower
   var _light_x = x;
   var _light_y = y;
+  var _fade_factor1 = 0;
+  var _fade_factor2 = 0;
 
+  // The light moves to the other entrance when both factors are the same. They are about 0 then, so it can't be seen
   switch (passage_orientation) {
     case TOP_BOTTOM:
-      var _dist_to_bottom = abs(y - 6 - door_passage[3]);
-      var _dist_to_top = abs(y - 6 - door_passage[1]);
-      if (_dist_to_bottom < _dist_to_top) {
-        _light_y = door_passage[3] + 10;
-      } else {
-        _light_y = door_passage[1] - 8;
-      }
+      _fade_factor1 = clamp(1 - ((door_passage[3] - y + 15) / _fade_speed), 0, 1);
+      _fade_factor2 = clamp(1 - ((y - door_passage[1] - 5) / _fade_speed), 0, 1);
+      _light_y = (_fade_factor1 > _fade_factor2 ? door_passage[3] + 10 : door_passage[1] - 8);
       break;
 
     case LEFT_RIGHT:
-      var _dist_to_right = abs(x - door_passage[2]);
-      var _dist_to_left = abs(x - door_passage[0]);
-      if (_dist_to_right < _dist_to_left) {
-        _light_x = door_passage[2] + 10;
-        _light_y = y - 6;
-      } else {
-        _light_x = door_passage[0] - 8;
-        _light_y = y - 6;
-      }
+      _fade_factor1 = clamp(1 - ((door_passage[2] + 7 - x) / _fade_speed), 0, 1);
+      _fade_factor2 = clamp(1 - ((x - door_passage[0] + 7) / _fade_speed), 0, 1);
+      _light_x = (_fade_factor1 > _fade_factor2 ? door_passage[2] + 10 : door_passage[0] - 8);
+      _light_y = y - 6;
       break;
   }
 
   lighting_update_link_light([_light_x, _light_y]);
+  return _fade_factor1 + _fade_factor2;
 }
 
-/// @function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade)
+/// @function link_get_light_room_index()
+/// @desc Finds the room that the light around Link is in. The camera only switches to the next room after scrolling
+/// there, which is too late for the light. Call it after link_end_step_light_pos().
+/// @self Id.Instance
+/// @return {Real} Index of the room in global.level.Rooms
+function link_get_light_room_index() {
+  if (global.transition_room_index == -1)
+    return global.current_room_index;
+
+  var _room_index = dungeon_get_room_index(global.link_light_pos[0], global.link_light_pos[1]);
+  return _room_index == global.transition_room_index ? _room_index : global.current_room_index;
+}
+
+/// @function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade, _is_hot)
 /// @desc Makes the light around Link flicker during the star power-up.
 /// @self Id.Instance
 /// @param {Real} _link_lamp_strength Strength of the light around Link
 /// @param {Real} _door_fade_factor How far Link is through the door passage, from 0 to 1
 /// @param {Real} _min_fade Darkest the light around Link may get
+/// @param {Bool} _is_hot True if the light is in a hot room, which makes it red
 /// @return {Real} Strength of the light around Link
-function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade) {
+function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade, _is_hot) {
   if (state == LINK_STATE.STAR) {
     _link_lamp_strength = lamp_strength[3];
     var _star_light_index = floor(star_light_index);
@@ -1263,7 +1280,7 @@ function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_f
     lamp_light_g = clamp(_g * _door_fade_factor, _min_fade, _g);
     lamp_light_b = clamp(_b * _door_fade_factor, _min_fade, _b);
   } else {
-    if (global.level.Rooms[global.current_room_index].heat) {
+    if (_is_hot) {
       lamp_light_r = clamp(lamp_light_max_r * _door_fade_factor * 1.25, _min_fade, lamp_light_max_r * 1.25);
       lamp_light_g = clamp((lamp_light_max_g / 2) * _door_fade_factor, _min_fade, (lamp_light_max_g / 2));
       lamp_light_b = clamp((lamp_light_max_b / 2) * _door_fade_factor, _min_fade, (lamp_light_max_b / 2));

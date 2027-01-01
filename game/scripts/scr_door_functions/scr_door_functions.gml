@@ -139,7 +139,8 @@ function door_open_secret_door(_inst) {
 }
 
 /// @function door_set_passage_area(_door_inst)
-/// @desc Sets the mask and the area Link has to enter to walk through a door.
+/// @desc Sets the mask and the area Link has to enter to walk through a door. Both doors of a doorway need to have
+/// the same area, or Link's light jumps when he gets from one to the other.
 /// @param {Id.Instance} _door_inst Door to work on
 function door_set_passage_area(_door_inst) {
   with (_door_inst) {
@@ -147,7 +148,7 @@ function door_set_passage_area(_door_inst) {
       case "Top":
         sprite_index = spr_door_mask_h;
         passage_area[0] = x - 4;
-        passage_area[1] = y - 48 - (floor_level == LOWER ? 48 : 0);
+        passage_area[1] = y - 41 - (floor_level == LOWER ? 48 : 0);
         passage_area[2] = x + 35;
         passage_area[3] = y + 7;
 
@@ -164,7 +165,7 @@ function door_set_passage_area(_door_inst) {
 
       case "Left":
         sprite_index = spr_door_mask_v;
-        passage_area[0] = x - 48 - (floor_level == LOWER ? 48 : 0);
+        passage_area[0] = x - 40 - (floor_level == LOWER ? 48 : 0);
         passage_area[1] = y - 12;
         passage_area[2] = x + 8;
         passage_area[3] = y + 35;
@@ -175,7 +176,7 @@ function door_set_passage_area(_door_inst) {
         sprite_index = spr_door_mask_v;
         passage_area[0] = x + 16;
         passage_area[1] = y - 12;
-        passage_area[2] = x + 63 + (floor_level == LOWER ? 48 : 0);
+        passage_area[2] = x + 64 + (floor_level == LOWER ? 48 : 0);
         passage_area[3] = y + 35;
 
         break;

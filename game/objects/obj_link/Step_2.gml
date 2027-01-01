@@ -18,14 +18,16 @@ if (aghanim_taking_items && cape) {
 
 // Lighting
 
-Lighting = (global.level.Rooms[global.current_room_index].template_name == "Arcade" || (global.level.Index == DUNGEON_LEVEL.START && global.challenge_options[CHALLENGE_OPTION.DARKNESS] < CHALLENGE_OPTION_DARKNESS.ALL_DARK) || global.level.Rooms[global.current_room_index].heat || global.inventory.ItemData[ITEM_CLASS.LAMP].Index == -1);
+var _door_fade_factor = link_end_step_light_pos();
+var _light_room = global.level.Rooms[link_get_light_room_index()];
+var _has_lamp = (global.inventory.ItemData[ITEM_CLASS.LAMP].Index != -1);
 
-if ((Lighting && !global.level.Rooms[global.current_room_index].heat) || global.inventory.ItemData[ITEM_CLASS.LAMP].Index == -1) {
+Lighting = (_light_room.template_name == "Arcade" || (global.level.Index == DUNGEON_LEVEL.START && global.challenge_options[CHALLENGE_OPTION.DARKNESS] < CHALLENGE_OPTION_DARKNESS.ALL_DARK) || _light_room.heat || !_has_lamp);
+
+if ((Lighting && !_light_room.heat) || !_has_lamp) {
   lighting_update_link_light(, 0.0, [0.0, 0.0, 0.0]);
   exit;
 }
-
-lighting_update_link_light([x, y - 6]);
 
 lamp_flicker_dist += (lamp_flicker_dir * 0.005);
 
@@ -40,31 +42,7 @@ if (lamp_flicker_dir == 1 && lamp_flicker_dist >= lamp_max_flicker_len) {
 
 var _link_lamp_strength = lamp_strength[global.inventory.ItemData[ITEM_CLASS.LAMP].Index + 1] + lamp_flicker_dist;
 
-var _door_fade_factor = 1;
-
-var _fade_factor1, _fade_factor2;
 if (in_door_passage != 0) {
-  var _fade_speed = 28; // Higher = slower
-
-  switch (passage_orientation) {
-    case TOP_BOTTOM:
-      _fade_factor1 = clamp(1 - ((door_passage[3] - y + 15) / _fade_speed), 0, 1);
-      _fade_factor2 = clamp(1 - ((y - door_passage[1] - 5) / _fade_speed), 0, 1);
-      break;
-
-    case LEFT_RIGHT:
-      _fade_factor1 = clamp(1 - ((door_passage[2] + 7 - x) / _fade_speed), 0, 1);
-      _fade_factor2 = clamp(1 - ((x - door_passage[0] + 7) / _fade_speed), 0, 1);
-
-      break;
-  }
-
-  _door_fade_factor = (_fade_factor1 + _fade_factor2);
-
-  // Keep Link's light at the edges of the Door Mask so it shrinks and expands at the entrances without moving with Link as he moves through the passage
-
-  link_end_step_door_light();
-
   _link_lamp_strength *= _door_fade_factor;
 
   if (bounce_back) {
@@ -73,9 +51,9 @@ if (in_door_passage != 0) {
   }
 }
 
-var _min_fade = (in_door_passage != 0 || global.inventory.ItemData[ITEM_CLASS.LAMP].Index == -1 ? 0.0 : 0.4 - (global.inventory.ItemData[ITEM_CLASS.LAMP].Index * 0.075));
+var _min_fade = (in_door_passage != 0 ? 0.0 : 0.4 - (global.inventory.ItemData[ITEM_CLASS.LAMP].Index * 0.075));
 
-_link_lamp_strength = link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade);
+_link_lamp_strength = link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_fade, _light_room.heat);
 
 if (house_leaving || castle_entering)
   _link_lamp_strength = 0;

@@ -9,6 +9,7 @@ function menu_description_init() {
   menu_description = ""; // The text that is shown
   menu_description_frames = 0; // How long it has been shown
   menu_description_surface = -1; // Cuts off the text at the sides
+  menu_separator_surface = -1; // One column of the line above the text
 }
 
 /// @function menu_description_free()
@@ -17,6 +18,8 @@ function menu_description_init() {
 function menu_description_free() {
   if (surface_exists(menu_description_surface))
     surface_free(menu_description_surface);
+  if (surface_exists(menu_separator_surface))
+    surface_free(menu_separator_surface);
 }
 
 /// @function menu_draw_description(_row, _spr, _spr_y, _left, _right, _bottom)
@@ -29,9 +32,7 @@ function menu_description_free() {
 /// @param {Real} _right X position where the right border starts
 /// @param {Real} _bottom Y position where the bottom border starts
 function menu_draw_description(_row, _spr, _spr_y, _left, _right, _bottom) {
-  // One column from the middle of the top border, stretched from side to side
-  draw_sprite_part_ext(_spr, 0, sprite_get_width(_spr) div 2, _spr_y, 1, 4, _left, _bottom - MENU_DESCRIPTION_H,
-    _right - _left, 1, c_white, draw_get_alpha());
+  menu_draw_separator(_spr, _spr_y, _left, _right, _bottom - MENU_DESCRIPTION_H);
 
   var _text = menu_row_description(_row, menu_column);
   if (_text != menu_description) {
@@ -40,6 +41,29 @@ function menu_draw_description(_row, _spr, _spr_y, _left, _right, _bottom) {
   }
   if (_text != "")
     menu_draw_ticker(_text, _left + 7, _bottom - 17, _right - _left - 14);
+}
+
+/// @function menu_draw_separator(_spr, _spr_y, _left, _right, _y)
+/// @desc Draws a horizontal line that looks like the border of the window: one column from the middle of its top
+/// border, stretched from side to side.
+/// @self Id.Instance
+/// @param {Asset.GMSprite} _spr Sprite of the window
+/// @param {Real} _spr_y Where the 4 pixels high border starts in the sprite
+/// @param {Real} _left X position of the left side
+/// @param {Real} _right X position of the right side
+/// @param {Real} _y Y position of the top
+function menu_draw_separator(_spr, _spr_y, _left, _right, _y) {
+  if (!surface_exists(menu_separator_surface))
+    menu_separator_surface = surface_create(1, 4);
+
+  // The windows use nine-slice sprites, and draw_sprite_part() crashes with those
+  surface_set_target(menu_separator_surface);
+  draw_clear_alpha(c_black, 0);
+  draw_sprite_ext(_spr, 0, sprite_get_xoffset(_spr) - (sprite_get_width(_spr) div 2),
+    sprite_get_yoffset(_spr) - _spr_y, 1, 1, 0, c_white, 1);
+  surface_reset_target();
+
+  draw_surface_ext(menu_separator_surface, _left, _y, _right - _left, 1, 0, c_white, draw_get_alpha());
 }
 
 /// @function menu_draw_ticker(_text, _x, _y, _w)
