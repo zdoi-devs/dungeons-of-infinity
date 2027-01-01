@@ -569,31 +569,33 @@ async function prepare_discord_notif() {
   // Set author to Sender
   if (event_manifest?.sender) {
     const sender = event_manifest.sender
-    env = await set_author(
-      env,
-      {
-        name: sender?.login,
-        avatar: sender?.avatar_url
+    if (sender?.login) {
+      const member = await get_discord_member(sender.login)
+      // Set author to username and avatar
+      if (member) {
+        env = await set_author(
+          env,
+          {
+            name: member.username,
+            avatar: member.avatar_url
+          }
+        )
+      } else {
+        env = await set_author(
+          env,
+          {
+            name: sender?.login,
+            avatar: sender?.avatar_url
+          }
+        )
       }
-    )
+    }
   }
 
   // Embed Color
   let color = parseInt("0x000000", 16)
   if (colors[env.COMMIT_AUTHOR]) {
     color = colors[env.COMMIT_AUTHOR]
-  }
-
-  const member = await get_discord_member(env.COMMIT_AUTHOR)
-  // Set author to username and avatar
-  if (member) {
-    env = await set_author(
-      env,
-      {
-        name: member.username,
-        avatar: member.avatar_url
-      }
-    )
   }
 
   const eventHandler = GitHubEvent.from(env, event_manifest)
