@@ -24,6 +24,9 @@ function beamos_laser_draw() {
 /// @self Id.Instance
 /// @return {Real} X position in room pixels
 function beamos_eye_x() {
+  if (is_alttp)
+    return x + global.beamos_eye_x[eye_step div 2];
+
   return x + (dcos(-eye_a) * eye_r * 2);
 }
 
@@ -32,7 +35,23 @@ function beamos_eye_x() {
 /// @self Id.Instance
 /// @return {Real} Y position in room pixels
 function beamos_eye_y() {
+  if (is_alttp)
+    return y + global.beamos_eye_y[eye_step div 2];
+
   return y - 19 + (dsin(-eye_a) * eye_r);
+}
+
+/// @function beamos_turn_eye_alttp(_step)
+/// @desc Turns the eye to one of the 64 directions of A Link to the Past.
+/// @self Id.Instance
+/// @param {Real} _step Direction from 0 to 63, counterclockwise. 0 is left, 16 is down
+function beamos_turn_eye_alttp(_step) {
+  eye_step = _step;
+  eye_a = (180 + (_step * 360 / BEAMOS_EYE_STEPS)) mod 360;
+
+  var _place = _step div 2;
+  eye_img_index = global.beamos_eye_images[_place];
+  eye_scale_x = (_place >= 8 && _place < 24 ? -1 : 1);
 }
 
 /// @function beamos_laser_hit(_x, _y)

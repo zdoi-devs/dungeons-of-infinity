@@ -1863,6 +1863,7 @@
     {"id":{"name":"scr_armos_instance_functions","path":"scripts/scr_armos_instance_functions/scr_armos_instance_functions.yy",},},
     {"id":{"name":"scr_array_functions","path":"scripts/scr_array_functions/scr_array_functions.yy",},},
     {"id":{"name":"scr_array_instance_functions","path":"scripts/scr_array_instance_functions/scr_array_instance_functions.yy",},},
+    {"id":{"name":"scr_beamos_data","path":"scripts/scr_beamos_data/scr_beamos_data.yy",},},
     {"id":{"name":"scr_beamos_instance_functions","path":"scripts/scr_beamos_instance_functions/scr_beamos_instance_functions.yy",},},
     {"id":{"name":"scr_bomb_data","path":"scripts/scr_bomb_data/scr_bomb_data.yy",},},
     {"id":{"name":"scr_bomb_functions","path":"scripts/scr_bomb_functions/scr_bomb_functions.yy",},},

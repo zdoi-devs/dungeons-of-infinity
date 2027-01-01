@@ -405,6 +405,7 @@ function settings_save_ini() {
     ini_write_real("Preferences", "ALttPLanmolas", global.alttp_lanmolas ? 1 : 0);
     ini_write_real("Preferences", "ALttPMoldorm", global.alttp_moldorm ? 1 : 0);
     ini_write_real("Preferences", "ALttPMiniMoldorms", global.alttp_mini_moldorms ? 1 : 0);
+    ini_write_real("Preferences", "ALttPBeamos", global.alttp_beamos ? 1 : 0);
     ini_write_real("Preferences", "SaveVersionCheck", global.save_version_check ? 1 : 0);
     ini_write_real("Preferences", "CanSkipTitle", global.can_skip_title ? 1 : 0);
     ini_write_real("Controls", "AnalogueThreshold", round(global.gamepad_analogue_threshold * 100) / 100);

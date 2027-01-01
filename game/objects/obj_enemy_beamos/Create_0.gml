@@ -22,11 +22,17 @@ switch (global.level.Index) {
 floor_level_str = get_floor_level_string(x, y);
 wall_inst = noone;
 
+// Whether the eye turns like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_beamos;
+
 eye_r = 5;
 eye_a = 0;
+eye_img_index = 0;
+eye_scale_x = 1;
+if (is_alttp)
+  beamos_turn_eye_alttp(0);
 eye_x = beamos_eye_x();
 eye_y = beamos_eye_y();
-eye_img_index = 0;
 eye_move = true;
 eye_move_delay = 4;
 eye_light = lighting_create_light(room_index, eye_x, eye_y, 0.18, [0.6, 0.6, 0.6]);

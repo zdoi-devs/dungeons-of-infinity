@@ -104,7 +104,8 @@ global.qol_options = [
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
   { label: "menu.qol.alttp_lanmolas", global_name: "alttp_lanmolas", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_moldorm", global_name: "alttp_moldorm", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_mini_moldorms", global_name: "alttp_mini_moldorms", group: "menu.qol.enemies" }
+  { label: "menu.qol.alttp_mini_moldorms", global_name: "alttp_mini_moldorms", group: "menu.qol.enemies" },
+  { label: "menu.qol.alttp_beamos", global_name: "alttp_beamos", group: "menu.qol.enemies" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

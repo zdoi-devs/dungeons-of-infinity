@@ -42,6 +42,7 @@ global.sword_poke = ini_read_real("Preferences", "SwordPoke", 0) == 1 ? true : f
 global.alttp_lanmolas = ini_read_real("Preferences", "ALttPLanmolas", 0) == 1 ? true : false;
 global.alttp_moldorm = ini_read_real("Preferences", "ALttPMoldorm", 0) == 1 ? true : false;
 global.alttp_mini_moldorms = ini_read_real("Preferences", "ALttPMiniMoldorms", 0) == 1 ? true : false;
+global.alttp_beamos = ini_read_real("Preferences", "ALttPBeamos", 0) == 1 ? true : false;
 global.can_skip_title = ini_read_real("Preferences", "CanSkipTitle", 1) == 1 ? true : false;
 global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_DEFAULT);
 

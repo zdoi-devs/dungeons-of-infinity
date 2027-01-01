@@ -4,7 +4,7 @@ if (eye_a < 180) {
   if (shooting)
     beamos_laser_draw();
   enemy_pixel_render(true, spr_enemy_beamos_palette, Index);
-  draw_sprite(spr_enemy_beamos_eye, eye_img_index, eye_x, eye_y);
+  draw_sprite_ext(spr_enemy_beamos_eye, eye_img_index, eye_x, eye_y, eye_scale_x, 1, 0, c_white, 1);
   shader_reset();
 }
 
@@ -21,7 +21,7 @@ shader_reset();
 
 if (eye_a >= 180) {
   enemy_pixel_render(true, spr_enemy_beamos_palette, Index);
-  draw_sprite(spr_enemy_beamos_eye, eye_img_index, eye_x, eye_y);
+  draw_sprite_ext(spr_enemy_beamos_eye, eye_img_index, eye_x, eye_y, eye_scale_x, 1, 0, c_white, 1);
   shader_reset();
   if (shooting && !stop_watch)
     beamos_laser_draw();
