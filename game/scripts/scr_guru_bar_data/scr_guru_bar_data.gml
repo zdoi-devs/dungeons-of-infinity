@@ -1,4 +1,4 @@
-// Values of the "ALttP Guru Bars" QoL option, taken from A Link to the Past
+// Values of the ALttP Guru Bars QoL options, taken from A Link to the Past
 
 #macro GURU_BAR_ROT_SPEED 1.40625 // Degrees per frame: 2 of the 512 steps of a full turn
 #macro GURU_BAR_RADIUS 64 // Pixels from the center to the outermost fireball

@@ -7,7 +7,7 @@ _inst.energy = obj_boss_lanmola_c.energy[section_index];
 
 ds_list_clear(obj_boss_lanmola_c.section_inst_list[section_index]);
 ds_list_add(obj_boss_lanmola_c.section_inst_list[section_index], _inst);
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_logic) {
   with (_inst) {
     lanmola_spawn_sections();
   }
@@ -19,10 +19,10 @@ sound_restart(SND_SAND1);
 sound_restart(SND_SAND2);
 
 // In ALttP, the rocks are centered, and the diagonal ones are not faster than the others
-var _is_alttp = obj_boss_lanmola_c.is_alttp;
-var _rock_offset = _is_alttp ? 4 : 0;
+var _alttp_logic = obj_boss_lanmola_c.alttp_logic;
+var _rock_offset = _alttp_logic ? 4 : 0;
 var _s = 2.25;
-var _diagonal_s = _is_alttp ? 1.75 : _s;
+var _diagonal_s = _alttp_logic ? 1.75 : _s;
 
 var _rock_speeds = [[_diagonal_s, -_diagonal_s], [-_diagonal_s, -_diagonal_s], [_diagonal_s, _diagonal_s], [-_diagonal_s, _diagonal_s]];
 if (obj_boss_lanmola_c.boss_count == 1)

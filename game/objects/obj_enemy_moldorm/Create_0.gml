@@ -22,9 +22,9 @@ tail_y = y;
 
 enemy_update_state(ENEMY_STATE.WALKING);
 
-// Whether it behaves like in A Link to the Past. Changing the option only affects the next ones that appear
-is_alttp = global.alttp_mini_moldorms;
-if (is_alttp)
-  mini_moldorm_init_alttp();
-else
+// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.MINI_MOLDORMS].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.MINI_MOLDORMS].logic;
+mini_moldorm_init_alttp();
+if (!alttp_logic)
   alarm[0] = irandom_range(20, 40);

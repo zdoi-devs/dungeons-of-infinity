@@ -67,7 +67,9 @@ for (var i = 0; i < menu_count[_page]; i++) {
   draw_set_halign(fa_left);
 
   // Toggles and sliders: value on the right edge, greyed out when off
-  if (menu_row_has_value(_row)) {
+  if (menu_row_has_cells(_row)) {
+    menu_draw_cells(_row, _value_right, _text_y, i == selector_pos);
+  } else if (menu_row_has_value(_row)) {
     if (!_row.slider && !_row.get(_row)) {
       draw_set_font(global.menu_font_innactive);
       draw_set_color(#404040);
@@ -78,6 +80,7 @@ for (var i = 0; i < menu_count[_page]; i++) {
   draw_set_color(#FFFFFF);
 }
 
+menu_draw_column_names(_page, _value_right, frame_y + menu_top_y[_page]);
 menu_draw_scroll_arrows(_page, _value_right - 4, frame_y + menu_row_y(_page, menu_scroll[_page]), _last_row_y + 18);
 
 draw_set_font(global.font_small);

@@ -2,13 +2,13 @@
 
 sound_paused = obj_pause_sound(sound, sound_paused);
 
-if (is_alttp) {
+if (alttp_visuals || alttp_logic) {
   image_speed = 0;
   if (global.paused)
     exit;
-  image_index = min(timer div LANMOLA_DIRT_RISE_FRAME_TIME, image_number - 1);
+  image_index = min(floor(timer / image_time), image_number - 1);
   timer++;
-  if (timer >= LANMOLA_DIRT_RISE_TIME)
+  if (timer >= rise_time)
     event_perform(ev_other, ev_animation_end);
   exit;
 }

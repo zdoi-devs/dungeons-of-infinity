@@ -3,7 +3,7 @@
 if (!draw)
   exit;
 
-enemy_draw_shadow(,, obj_boss_lanmola_c.is_alttp ? LANMOLA_SHADOW_Y : 0);
+enemy_draw_shadow(,, obj_boss_lanmola_c.alttp_visuals ? LANMOLA_SHADOW_Y : 0);
 
 pixel_render(true, true, false, noone, 0, false, 0);
 

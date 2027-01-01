@@ -22,6 +22,14 @@ enum MENU_INDEX {
   FIRST_GENERATED // Pages built from data at runtime, from menu_new_page_index
 }
 
+// States of a toggle on a row that has several of them, see menu_cells_row
+enum MENU_CELL {
+  NONE, // There is nothing to choose in this column
+  OFF,
+  ON,
+  MIXED // Only for rows that control other rows
+}
+
 // Pages of the in-game pause menu (obj_menu_game)
 enum GAME_MENU_PAGE {
   MAIN,
@@ -63,6 +71,8 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_TOP_Y 70 // Y of the first row of a title menu page
 #macro MENU_VISIBLE_ROWS 7 // Rows that fit in a window at 16px spacing; longer pages scroll
 #macro MENU_CHARACTER_COLUMNS 3 // Characters per row on the character page
+#macro MENU_COLUMN_W 60 // Pixels between the columns of a page with several toggles per row
+#macro MENU_COLUMN_NAMES_H 18 // Space above the first row for the names of the columns
 #macro MENU_SLIDER_W 40 // Width of the bar of every slider
 #macro MENU_SLIDER_STEP 0.01
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
@@ -97,22 +107,11 @@ global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
 // Every toggle on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
 // obj_init reads from options.ini and settings_save_ini writes back.
 // Entries with a group go on a page of their own named after it, linked under the ungrouped toggles in the
-// order the groups first appear here.
+// order the groups first appear here. The enemies have a page with columns instead, see global.alttp_enemies.
 global.qol_options = [
   { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
   { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
-  { label: "menu.qol.alttp_lanmolas", global_name: "alttp_lanmolas", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_moldorm", global_name: "alttp_moldorm", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_mini_moldorms", global_name: "alttp_mini_moldorms", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_beamos", global_name: "alttp_beamos", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_bubbles", global_name: "alttp_bubbles", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_keese", global_name: "alttp_keese", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_baris", global_name: "alttp_baris", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_helmasaurs", global_name: "alttp_helmasaurs", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_hardhat_beetles", global_name: "alttp_hardhat_beetles", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_hoarders", global_name: "alttp_hoarders", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_guru_bars", global_name: "alttp_guru_bars", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_boomerang", global_name: "alttp_boomerang", group: "menu.qol.items" },
   { label: "menu.qol.alttp_hookshot", global_name: "alttp_hookshot", group: "menu.qol.items" },
   { label: "menu.qol.hookshot_pull", global_name: "hookshot_pull", group: "menu.qol.items" }

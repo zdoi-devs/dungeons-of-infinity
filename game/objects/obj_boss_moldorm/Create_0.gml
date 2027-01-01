@@ -58,11 +58,13 @@ obj_set_image_speed(image_speed);
 
 enemy_update_state(ENEMY_STATE.SLEEP);
 
-// Whether it behaves like in A Link to the Past. Changing the option only affects the next fight
-is_alttp = global.alttp_moldorm;
-if (is_alttp)
+// What is like in A Link to the Past. Changing the options only affects the next fight
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.MOLDORM].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.MOLDORM].logic;
+if (alttp_logic)
   moldorm_init_alttp();
 else
   alarm[0] = 200;
+moldorm_init_looks();
 
 init = true;

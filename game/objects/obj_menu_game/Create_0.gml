@@ -25,6 +25,7 @@ play_time_y = frame_y + frame_h - 25;
 
 selector_pos = 0;
 menu_hold_frames = 0;
+menu_column = 0;
 menu_last_blip = 0;
 
 #region Menu pages
@@ -73,6 +74,11 @@ menu_create_qol_pages(GAME_MENU_PAGE.QOL, {
   }
 }, {
   tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: settings_save_ini,
+  on_back: function(_sound) {
+    game_menu_open(GAME_MENU_PAGE.QOL, _sound);
+  }
+}, {
+  tile_w: 30, top_y: 28, title_y: 8, y_space: 16, visible_rows: 5, on_save: settings_save_ini,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.QOL, _sound);
   }

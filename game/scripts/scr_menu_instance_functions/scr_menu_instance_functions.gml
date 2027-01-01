@@ -131,6 +131,8 @@ function menu_bind(_fn) {
 ///   - on_back(sound): called by Back and Save if there is no parent; it should play the sound
 ///   - on_save(): called by the Save row to write the values to disk
 ///   - top_y (MENU_TOP_Y): y position of the first row
+///   - columns: names of the columns, for rows made by menu_cells_row. They are drawn above the first row, which
+///     moves down to make room
 ///   Anything else is kept in menu_config for the menu object's own use.
 /// @self Id.Instance
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
@@ -159,6 +161,9 @@ function menu_create(_menu_index, _title, _items, _config = {}) {
   // Unscrolled row positions; menu_row_y applies the scroll
   var _y_space = _config[$ "y_space"] ?? 16;
   var _y = _config[$ "top_y"] ?? MENU_TOP_Y;
+  if (_config[$ "columns"] != undefined)
+    _y += MENU_COLUMN_NAMES_H;
+  menu_top_y[_menu_index] = _y;
   menu_y[_menu_index] = array_create(_count);
   for (var i = 0; i < _count; i++) {
     if (i > 0)
@@ -357,6 +362,7 @@ function menu_try_continue() {
 function menu_draw_options_page(_options_title) {
   var _page = menu_win_options_menu_index;
   var _win_x = menu_win_inst_options.x;
+  var _value_right = _win_x + menu_win_inst_options.W - 16;
   var _changed = menu_has_changes(_page);
   if (_changed)
     _options_title = text_get("menu.unsaved_title", [_options_title]);
@@ -378,12 +384,16 @@ function menu_draw_options_page(_options_title) {
     draw_text(_win_x + 32, _row_y + menu_text_offset_y[_page], _label);
     draw_set_font(global.menu_font);
 
-    if (menu_row_has_value(_row))
-      menu_draw_row_value(_row, _win_x + menu_win_inst_options.W - 16, _row_y);
+    if (menu_row_has_cells(_row))
+      menu_draw_cells(_row, _value_right, _row_y, i == selector_index_options);
+    else if (menu_row_has_value(_row))
+      menu_draw_row_value(_row, _value_right, _row_y);
     if (_row.on_draw != undefined)
       _row.on_draw(_row, _win_x, _row_y);
   }
-  menu_draw_scroll_arrows(_page, _win_x + menu_win_inst_options.W - 16, MENU_TOP_Y, menu_win_inst_options.y + menu_win_inst_options.H - 22);
+  menu_draw_column_names(_page, _value_right, menu_top_y[_page]);
+  menu_draw_scroll_arrows(_page, _value_right, menu_top_y[_page],
+    menu_win_inst_options.y + menu_win_inst_options.H - 22);
 
   var _selected = menu_count[_page] > 0 ? menu[_page][selector_index_options] : undefined;
   if (_selected != undefined && _selected.title != undefined)
@@ -714,17 +724,27 @@ function menu_create_options_pages() {
   ], { tile_w: 10, parent: MENU_INDEX.USER });
 }
 
-/// @function menu_create_qol_pages(_main_page, _main_config, _group_config, _link)
-/// @desc Creates the QoL page from global.qol_options, and a page for each group of options. The title and
-/// pause menus share this, and only differ in their layout and in how they open a page.
+/// @function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies_config, _link)
+/// @desc Creates the QoL page from global.qol_options, a page for the enemies, and a page for each group of options.
+/// The title and pause menus share this, and only differ in their layout and in how they open a page.
 /// @self Id.Instance
 /// @param {Real} _main_page Index of the QoL page
 /// @param {Struct} _main_config Page settings of the QoL page (see menu_create)
 /// @param {Struct} _group_config Page settings of every group page
+/// @param {Struct} _enemies_config Page settings of the enemies page. The columns are added to them
 /// @param {Function} _link Builds a link row, called as link(label, page): menu_link_swap or
 /// game_menu_link
-function menu_create_qol_pages(_main_page, _main_config, _group_config, _link) {
+function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies_config, _link) {
   var _main_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows());
+
+  var _enemies_page = menu_new_page_index();
+  var _enemies_title = text_get("menu.qol.enemies");
+  _enemies_config.columns = [text_get("menu.qol.visuals"), text_get("menu.qol.logic")];
+  var _enemy_rows = array_concat([menu_back_item(), menu_save_item()], menu_alttp_enemy_rows());
+  menu_create(_enemies_page, _enemies_title, _enemy_rows, _enemies_config);
+
+  // Only the first link has space above it, to set the links apart from the toggles
+  array_push(_main_rows, _link("{s}" + _enemies_title, _enemies_page));
 
   var _groups = menu_qol_groups();
   for (var i = 0; i < array_length(_groups); i++) {
@@ -732,9 +752,7 @@ function menu_create_qol_pages(_main_page, _main_config, _group_config, _link) {
     var _group_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows(_groups[i]));
     var _group_page = menu_new_page_index();
     menu_create(_group_page, _title, _group_rows, _group_config);
-
-    // Only the first link has space above it, to set the links apart from the toggles
-    array_push(_main_rows, _link((i == 0 ? "{s}" : "") + _title, _group_page));
+    array_push(_main_rows, _link(_title, _group_page));
   }
 
   menu_create(_main_page, text_get("menu.qol"), _main_rows, _main_config);

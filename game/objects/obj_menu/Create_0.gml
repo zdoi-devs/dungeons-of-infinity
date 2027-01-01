@@ -19,6 +19,7 @@ menu_win_options_active = false;
 selector_index_main = 0;
 selector_index_options = 0;
 menu_hold_frames = 0;
+menu_column = 0;
 menu_last_blip = 0;
 selector_frame = 0;
 alarm[0] = 8;
@@ -65,6 +66,11 @@ menu_create_qol_pages(MENU_INDEX.QOL, {
   tile_w: 26, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini
 }, {
   tile_w: 26, visible_rows: MENU_VISIBLE_ROWS, on_save: settings_save_ini,
+  on_back: function(_sound) {
+    win_options_swap(MENU_INDEX.QOL, _sound);
+  }
+}, {
+  tile_w: 32, visible_rows: MENU_VISIBLE_ROWS - 1, on_save: settings_save_ini,
   on_back: function(_sound) {
     win_options_swap(MENU_INDEX.QOL, _sound);
   }

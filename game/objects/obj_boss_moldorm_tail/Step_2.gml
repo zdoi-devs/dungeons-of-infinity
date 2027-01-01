@@ -3,7 +3,7 @@
 large_body_collision = place_meeting(x, y, obj_boss_moldorm) || place_meeting(x, y, obj_boss_moldorm_body_l);
 
 if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STATE.FALLING && obj_boss_moldorm.state == ENEMY_STATE.WALKING) {
-  if (hit_started && (!large_body_collision || obj_boss_moldorm.is_alttp)) {
+  if (hit_started && (!large_body_collision || obj_boss_moldorm.alttp_logic)) {
     var _hit = false;
 
     switch (hit_link_weapon_class) {
@@ -35,14 +35,14 @@ if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STA
         with (obj_cape) {
           instance_destroy(id);
         }
-        if (!obj_boss_moldorm.is_alttp) { // Otherwise moldorm_step_death() blows up the tail as well
+        if (!obj_boss_moldorm.alttp_logic) { // Otherwise moldorm_step_death() blows up the tail as well
           instance_destroy();
           obj_boss_moldorm.alarm[5] = 120;
         }
       } else {
         obj_boss_moldorm.state = ENEMY_STATE.HIT;
         sound_play(SND_BOSS_HIT);
-        if (obj_boss_moldorm.is_alttp) {
+        if (obj_boss_moldorm.alttp_logic) {
           obj_boss_moldorm.stun_frames = MOLDORM_STUN_TIME;
           obj_boss_moldorm.flash_frames = MOLDORM_FLASH_TIME;
         } else {

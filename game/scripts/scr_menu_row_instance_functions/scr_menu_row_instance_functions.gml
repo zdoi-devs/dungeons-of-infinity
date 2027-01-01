@@ -20,7 +20,9 @@ function menu_item(_label, _on_select = undefined, _fields = undefined) {
     slider: false,
     min_value: 0,
     max_value: 1,
-    blip: false
+    blip: false,
+    cell_count: 0, // Toggles next to each other, see menu_cells_row
+    flips_all: false
   };
   if (_fields != undefined) {
     var _names = variable_struct_get_names(_fields);
@@ -122,6 +124,19 @@ function menu_qol_rows(_group = undefined) {
       array_push(_rows, menu_global_toggle(text_get(_option.label), _option.global_name));
   }
   return _rows;
+}
+
+/// @function menu_alttp_enemy_rows()
+/// @desc Builds the rows of the enemies page: how each one looks and sounds, and how it behaves.
+/// @self Id.Instance
+/// @return {Array<Struct>} The rows
+function menu_alttp_enemy_rows() {
+  var _rows = [];
+  for (var i = 0; i < array_length(global.alttp_enemies); i++) {
+    var _enemy = global.alttp_enemies[i];
+    array_push(_rows, menu_fields_row(text_get(_enemy.label), _enemy, global.alttp_enemy_fields));
+  }
+  return menu_add_bulk_rows(_rows);
 }
 
 /// @function menu_link_main(_label, _menu_index, [_fields])
@@ -259,10 +274,15 @@ function menu_row_change(_row, _dir) {
 }
 
 /// @function menu_row_hold(_row)
-/// @desc Handles left or right being held on a value row. Call it every frame the row is selected.
+/// @desc Handles left or right being held on a row. They change its value, or pick a column if it has several
+/// toggles. Call it every frame the row is selected.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_item
 function menu_row_hold(_row) {
+  var _has_cells = menu_row_has_cells(_row);
+  if (!_has_cells && !menu_row_has_value(_row))
+    return;
+
   var _dir = (input_check("menu_right") ? 1 : 0) - (input_check("menu_left") ? 1 : 0);
   if (_dir == 0) {
     menu_hold_frames = 0;
@@ -270,7 +290,11 @@ function menu_row_hold(_row) {
   }
 
   var _repeat = _row.slider && menu_hold_frames > MENU_SLIDER_REPEAT_DELAY && (menu_hold_frames mod MENU_SLIDER_REPEAT_RATE == 0);
-  if (menu_hold_frames == 0 || _repeat)
-    menu_row_change(_row, _dir);
+  if (menu_hold_frames == 0 || _repeat) {
+    if (_has_cells)
+      menu_move_column(_row, _dir);
+    else
+      menu_row_change(_row, _dir);
+  }
   menu_hold_frames++;
 }

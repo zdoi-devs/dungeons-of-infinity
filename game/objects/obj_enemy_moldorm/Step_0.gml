@@ -2,13 +2,7 @@
 
 event_inherited();
 
-if (is_alttp) {
-  if (!destroyed)
-    mini_moldorm_step_alttp();
-  exit;
-}
-
-if (hit_started) {
+if (hit_started && !alttp_logic) {
   dir = point_direction(0, 0, vx, vy);
 }
 
@@ -27,11 +21,22 @@ if (point_distance(tail_x, tail_y, body_x, body_y) > 7) {
 if (destroyed)
   exit;
 
+if (state == ENEMY_STATE.KNOCK_BACK || state == ENEMY_STATE.PUSH_BACK)
+  mini_moldorm_gather_sections();
+
 if (knock_back_done || stun_done) {
   enemy_update_state(ENEMY_STATE.WALKING);
 }
 
 PAUSE_CHECK;
+
+mini_moldorm_record_place();
+
+if (alttp_logic) {
+  mini_moldorm_step_alttp();
+  dir = enemy_turn_angle_to_dir(angle);
+  exit;
+}
 
 if (wall_collide_x || wall_collide_y)
   dir = point_direction(0, 0, vx, vy);
@@ -46,3 +51,5 @@ switch (state) {
 
     break;
 }
+
+angle = enemy_dir_to_turn_angle(dir);

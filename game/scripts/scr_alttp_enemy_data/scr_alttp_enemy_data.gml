@@ -1,0 +1,37 @@
+// Enemies that can be like in A Link to the Past, in the order of the menu and of global.alttp_enemies
+enum ALTTP_ENEMY {
+  LANMOLAS,
+  MOLDORM,
+  MINI_MOLDORMS,
+  BEAMOS,
+  BUBBLES,
+  KEESE,
+  BARIS,
+  HELMASAURS,
+  HARDHAT_BEETLES,
+  HOARDERS,
+  GURU_BARS
+}
+
+// What is turned on for each enemy. "visuals" is how it looks and sounds, and "logic" is how it moves, attacks and
+// dies. An enemy without one of these fields has nothing to choose there.
+// alttp_enemies_load() and alttp_enemies_save() keep them in options.ini, where the name of the field follows the
+// key, such as ALttPKeeseVisuals. To add an enemy, add it here and to the enum, its label to text.xlsx and its keys
+// to options.ini.
+global.alttp_enemies = [
+  { label: "menu.qol.alttp_lanmolas", key: "ALttPLanmolas", visuals: false, logic: false },
+  { label: "menu.qol.alttp_moldorm", key: "ALttPMoldorm", visuals: false, logic: false },
+  { label: "menu.qol.alttp_mini_moldorms", key: "ALttPMiniMoldorms", visuals: false, logic: false },
+  { label: "menu.qol.alttp_beamos", key: "ALttPBeamos", visuals: false, logic: false },
+  { label: "menu.qol.alttp_bubbles", key: "ALttPBubbles", visuals: false },
+  { label: "menu.qol.alttp_keese", key: "ALttPKeese", visuals: false, logic: false },
+  { label: "menu.qol.alttp_baris", key: "ALttPBaris", visuals: false, logic: false },
+  { label: "menu.qol.alttp_helmasaurs", key: "ALttPHelmasaurs", visuals: false, logic: false },
+  { label: "menu.qol.alttp_hardhat_beetles", key: "ALttPHardhatBeetles", visuals: false, logic: false },
+  { label: "menu.qol.alttp_hoarders", key: "ALttPHoarders", visuals: false, logic: false },
+  { label: "menu.qol.alttp_guru_bars", key: "ALttPGuruBars", visuals: false, logic: false }
+];
+
+// Fields above for each column of the menu, and how their keys in options.ini end
+global.alttp_enemy_fields = ["visuals", "logic"];
+global.alttp_enemy_key_ends = ["Visuals", "Logic"];

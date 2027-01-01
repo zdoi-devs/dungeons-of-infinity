@@ -4,7 +4,7 @@
 /// @desc Hurts Link when he touches this part of Moldorm. In A Link to the Past, only the head hurts him.
 /// @self Id.Instance
 function moldorm_check_link_hit() {
-  if (obj_boss_moldorm.state == ENEMY_STATE.KILLED || obj_boss_moldorm.is_alttp)
+  if (obj_boss_moldorm.state == ENEMY_STATE.KILLED || obj_boss_moldorm.alttp_logic)
     exit;
 
   var _link_inst = instance_place(x, y, obj_link);
@@ -21,11 +21,24 @@ function moldorm_check_link_hit() {
 function moldorm_pixel_render() {
   if (obj_boss_moldorm.state == ENEMY_STATE.HIT || obj_boss_moldorm.state == ENEMY_STATE.KILLED) {
     pixel_render_dim(true, true, false, noone, 0, true, global.knock_back_colors[obj_boss_moldorm.knock_back_color_frame]);
-  } else if (obj_boss_moldorm.energy <= obj_boss_moldorm.low_energy && !obj_boss_moldorm.is_alttp) {
+  } else if (moldorm_is_red()) {
     pixel_render_dim(true, true, false, noone, 0, true, KNOCKBACK_RED);
   } else {
     pixel_render_dim(true, true, false, noone, 0, false, 0);
   }
+}
+
+/// @function moldorm_is_red()
+/// @desc Checks whether Moldorm is drawn in red because it has little energy left. It is not in A Link to the Past.
+/// @self Id.Instance
+/// @return {Bool} True if it is
+function moldorm_is_red() {
+  with (obj_boss_moldorm) {
+    if (alttp_visuals)
+      return false;
+    return alttp_logic ? speed_index == 1 : energy <= low_energy;
+  }
+  return false;
 }
 
 /// @function moldorm_update_skitter()
@@ -44,30 +57,65 @@ function moldorm_update_skitter() {
 /// @desc Prepares the head to move like in A Link to the Past. It does not wait before it starts.
 /// @self Id.Instance
 function moldorm_init_alttp() {
-  angle = 0;
   move_state = MOLDORM_MOVE.STRAIGHT;
   move_frames = 0; // Frames left in this state
   move_count = 0; // Turns since it last charged
   turn_dir = 1;
 
-  frame = 0;
   trail_x = array_create(MOLDORM_TRAIL_SIZE, x);
   trail_y = array_create(MOLDORM_TRAIL_SIZE, y_base);
-  trail_pos = 0; // Also picks the images
 
   flash_frames = 0;
   stun_frames = 0;
   tail_safe_frames = 0;
-  squeeze_frames = 0;
   death_frames = 0;
 
   enemy_update_state(ENEMY_STATE.WALKING);
+}
 
-  // moldorm_place_sections() and moldorm_draw_head_alttp() pick the images
+/// @function moldorm_init_looks()
+/// @desc Prepares what moldorm_step_looks() needs to animate Moldorm.
+/// @self Id.Instance
+function moldorm_init_looks() {
+  angle = (alttp_logic ? 0 : enemy_dir_to_turn_angle(dir));
+  frame = 0;
+  trail_pos = 0; // Place of the head in its trail, which also picks the images
+  squeeze_frames = 0;
+
+  if (!alttp_visuals)
+    exit;
+
+  // moldorm_flip_sections() and moldorm_draw_head_alttp() pick the images
   obj_set_image_speed(0);
   for (var i = 0; i < array_length(body_inst); i++) {
     with (body_inst[i])
       obj_set_image_speed(0);
+  }
+}
+
+/// @function moldorm_step_looks()
+/// @desc Animates Moldorm like in A Link to the Past. Its images change twice as often when it moves faster.
+/// @self Id.Instance
+function moldorm_step_looks() {
+  frame++;
+  if (state == ENEMY_STATE.KILLED)
+    exit;
+
+  squeeze_frames = max(squeeze_frames - 1, 0);
+  trail_pos = (trail_pos + 1 + speed_index) mod MOLDORM_TRAIL_SIZE;
+  if (alttp_visuals)
+    moldorm_flip_sections();
+}
+
+/// @function moldorm_squeeze_head()
+/// @desc Shows that something has hit the head.
+/// @self Id.Instance
+function moldorm_squeeze_head() {
+  if (alttp_visuals) {
+    squeeze_frames = MOLDORM_HEAD_SQUEEZE_TIME;
+  } else {
+    sprite_index = spr_boss_moldorm_head_hit;
+    alarm[4] = 30;
   }
 }
 
@@ -82,9 +130,8 @@ function moldorm_step_alttp() {
   if (global.current_room_index != room_index)
     exit;
 
-  frame++;
-
   if (state == ENEMY_STATE.KILLED) {
+    moldorm_step_looks();
     knock_back_color_frame = (knock_back_color_frame + 1) mod global.knock_back_color_frames;
     moldorm_step_death();
     exit;
@@ -92,13 +139,12 @@ function moldorm_step_alttp() {
 
   move_frames = max(move_frames - 1, 0);
   tail_safe_frames = max(tail_safe_frames - 1, 0);
-  squeeze_frames = max(squeeze_frames - 1, 0);
 
   speed_index = (energy < energy_max * MOLDORM_LOW_ENERGY ? 1 : 0);
   moldorm_update_skitter();
 
   // The sections also catch up with the head while it is stunned
-  trail_pos = (trail_pos + 1 + speed_index) mod MOLDORM_TRAIL_SIZE;
+  moldorm_step_looks();
   trail_x[trail_pos] = x;
   trail_y[trail_pos] = y_base;
   moldorm_place_sections();
@@ -184,11 +230,9 @@ function moldorm_step_stun() {
 }
 
 /// @function moldorm_place_sections()
-/// @desc Moves the sections to where the head has been, and flips their images back and forth.
+/// @desc Moves the sections to where the head has been.
 /// @self Id.Instance
 function moldorm_place_sections() {
-  var _phase = (trail_pos div 2) mod 4;
-
   for (var i = 0; i < array_length(body_inst); i++) {
     if (!instance_exists(body_inst[i]))
       continue;
@@ -197,6 +241,21 @@ function moldorm_place_sections() {
     with (body_inst[i]) {
       x = other.trail_x[_place];
       obj_set_y(other.trail_y[_place]);
+    }
+  }
+}
+
+/// @function moldorm_flip_sections()
+/// @desc Flips the images of the sections back and forth like in A Link to the Past.
+/// @self Id.Instance
+function moldorm_flip_sections() {
+  var _phase = (trail_pos div 2) mod 4;
+
+  for (var i = 0; i < array_length(body_inst); i++) {
+    if (!instance_exists(body_inst[i]))
+      continue;
+
+    with (body_inst[i]) {
       image_index = 1 - (_phase mod 2);
 
       // The small section is turned all the way around: upright, mirrored, upside down and mirrored, upside down
@@ -216,11 +275,12 @@ function moldorm_check_link_bounce() {
     exit;
 
   if (hit_started && hit_link_weapon_class == LINK_WEAPON_CLASS.SWORD) {
-    squeeze_frames = MOLDORM_HEAD_SQUEEZE_TIME;
-    sound_play(SND_THUMP);
+    moldorm_squeeze_head();
+    if (alttp_visuals)
+      sound_play(SND_THUMP);
     with (obj_link) {
       link_throw();
-      link_bounce_back(point_direction(other.x, other.y, x, y), 3, 16, false);
+      link_bounce_back(point_direction(other.x, other.y, x, y), 3, 16, !other.alttp_visuals);
     }
     exit;
   }
@@ -230,7 +290,7 @@ function moldorm_check_link_bounce() {
   if (!obj_collision(x, y, obj_link, floor_level))
     exit;
 
-  squeeze_frames = MOLDORM_HEAD_SQUEEZE_TIME;
+  moldorm_squeeze_head();
   with (obj_link) {
     var _dir = point_direction(other.x, other.y, x, y);
     link_hit(_dir, 2.5, 24, 2.75);
@@ -238,7 +298,7 @@ function moldorm_check_link_bounce() {
     // He is thrown back even if he can't be hurt right now
     if (state != LINK_STATE.HIT && LINK_HEALTH > 0) {
       link_throw();
-      link_bounce_back(_dir, 2.5, 24, false);
+      link_bounce_back(_dir, 2.5, 24, !other.alttp_visuals);
     }
   }
 }
@@ -288,7 +348,7 @@ function moldorm_draw_head_alttp() {
   else
     draw_sprite(spr_boss_moldorm_head, 1 - _phase, x, y);
 
-  var _roll = (state == ENEMY_STATE.WALKING ? 0 : frame);
+  var _roll = (state == ENEMY_STATE.WALKING || state == ENEMY_STATE.SLEEP ? 0 : frame);
   for (var i = -1; i <= 1; i += 2) {
     var _eye_angle = (angle + i + 16) mod 16;
     var _look_angle = (_eye_angle + _roll) mod 16;
@@ -300,10 +360,10 @@ function moldorm_draw_head_alttp() {
 }
 
 /// @function mini_moldorm_init_alttp()
-/// @desc Prepares a Mini Moldorm to move like in A Link to the Past.
+/// @desc Prepares a Mini Moldorm to move and look like in A Link to the Past.
 /// @self Id.Instance
 function mini_moldorm_init_alttp() {
-  angle = 0;
+  angle = (alttp_logic ? 0 : enemy_dir_to_turn_angle(dir));
   move_state = MOLDORM_MOVE.STRAIGHT;
   move_frames = 0; // Frames left in this state
   move_count = 0; // Turns since it last charged
@@ -322,24 +382,21 @@ function mini_moldorm_gather_sections() {
   trail_y = array_create(MINI_MOLDORM_TRAIL_SIZE, y);
 }
 
+/// @function mini_moldorm_record_place()
+/// @desc Remembers where the head is, for the sections that follow it.
+/// @self Id.Instance
+function mini_moldorm_record_place() {
+  trail_pos = (trail_pos + 1) mod MINI_MOLDORM_TRAIL_SIZE;
+  trail_x[trail_pos] = x;
+  trail_y[trail_pos] = y;
+}
+
 /// @function mini_moldorm_step_alttp()
 /// @desc Moves a Mini Moldorm like in A Link to the Past. The parent's Step event has already moved the head.
 /// @self Id.Instance
 function mini_moldorm_step_alttp() {
-  if (state == ENEMY_STATE.KNOCK_BACK || state == ENEMY_STATE.PUSH_BACK)
-    mini_moldorm_gather_sections();
-
-  if (knock_back_done || stun_done)
-    enemy_update_state(ENEMY_STATE.WALKING);
-
-  PAUSE_CHECK;
-
   frame++;
   move_frames = max(move_frames - 1, 0);
-
-  trail_pos = (trail_pos + 1) mod MINI_MOLDORM_TRAIL_SIZE;
-  trail_x[trail_pos] = x;
-  trail_y[trail_pos] = y;
 
   if (wall_collide_x || wall_collide_y) {
     angle = (angle + 8) mod 16;

@@ -8,18 +8,23 @@ PAUSE_CHECK;
 
 sound_update_pan(sound);
 
-if (is_alttp) {
+if (alttp_logic) {
   moldorm_step_alttp();
+  dir = enemy_turn_angle_to_dir(angle);
+  eye_a = (state == ENEMY_STATE.WALKING ? dir : (eye_a + 30) mod 360);
   exit;
 }
 
+moldorm_step_looks();
+
 if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STATE.FALLING && state != ENEMY_STATE.KILLED) {
   if ((hit_started && hit_link_weapon_class == LINK_WEAPON_CLASS.SWORD) || obj_collision(x, y, obj_link, floor_level)) {
-    sprite_index = spr_boss_moldorm_head_hit;
-    alarm[4] = 30;
+    moldorm_squeeze_head();
+    if (alttp_visuals)
+      sound_play(SND_THUMP);
     with (obj_link) {
       link_throw();
-      link_bounce_back(point_direction(other.x, other.y, x, y), 3, 14);
+      link_bounce_back(point_direction(other.x, other.y, x, y), 3, 14, !other.alttp_visuals);
     }
   }
 }
@@ -92,3 +97,5 @@ switch (state) {
     }
     break;
 }
+
+angle = enemy_dir_to_turn_angle(dir);

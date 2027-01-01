@@ -7,7 +7,7 @@ function lanmola_spawn(_id) {
   var _x = global.current_room.x + 64 + irandom(global.current_room.width - 128);
   var _y = global.current_room.y + 64 + irandom(global.current_room.height - 128);
 
-  if (obj_boss_lanmola_c.is_alttp) {
+  if (obj_boss_lanmola_c.alttp_logic) {
     var _spot = obj_boss_lanmola_c.has_appeared[_id] ? lanmola_random_spot() : lanmola_start_spot(_id);
     _x = _spot.x;
     _y = _spot.y;

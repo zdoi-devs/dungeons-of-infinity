@@ -14,7 +14,7 @@ if (global.paused) {
   exit;
 }
 
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_logic) {
   lanmola_follow_leap();
   exit;
 }

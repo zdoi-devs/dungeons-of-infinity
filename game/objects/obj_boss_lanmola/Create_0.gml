@@ -8,8 +8,9 @@ knock_back_ignore_z_rule = true;
 knock_back_ignore_destroy = true;
 start_x = x;
 start_y = y;
+turn_angle = 0; // The angle as one of the 16 of A Link to the Past
 
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_logic) {
   lanmola_leap_init();
   enemy_update_state(ENEMY_STATE.JUMPING);
   exit;

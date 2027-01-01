@@ -2,7 +2,7 @@
 
 enemy_pixel_render();
 
-if (is_alttp) {
+if (alttp_visuals) {
   mini_moldorm_draw_alttp();
   shader_reset();
   exit;

@@ -402,17 +402,7 @@ function settings_save_ini() {
     ini_write_real("Preferences", "StairPause", global.stair_pause ? 1 : 0);
     ini_write_real("Preferences", "PegasusBoots", global.pegasus_boots ? 1 : 0);
     ini_write_real("Preferences", "SwordPoke", global.sword_poke ? 1 : 0);
-    ini_write_real("Preferences", "ALttPLanmolas", global.alttp_lanmolas ? 1 : 0);
-    ini_write_real("Preferences", "ALttPMoldorm", global.alttp_moldorm ? 1 : 0);
-    ini_write_real("Preferences", "ALttPMiniMoldorms", global.alttp_mini_moldorms ? 1 : 0);
-    ini_write_real("Preferences", "ALttPBeamos", global.alttp_beamos ? 1 : 0);
-    ini_write_real("Preferences", "ALttPBubbles", global.alttp_bubbles ? 1 : 0);
-    ini_write_real("Preferences", "ALttPKeese", global.alttp_keese ? 1 : 0);
-    ini_write_real("Preferences", "ALttPBaris", global.alttp_baris ? 1 : 0);
-    ini_write_real("Preferences", "ALttPHelmasaurs", global.alttp_helmasaurs ? 1 : 0);
-    ini_write_real("Preferences", "ALttPHardhatBeetles", global.alttp_hardhat_beetles ? 1 : 0);
-    ini_write_real("Preferences", "ALttPHoarders", global.alttp_hoarders ? 1 : 0);
-    ini_write_real("Preferences", "ALttPGuruBars", global.alttp_guru_bars ? 1 : 0);
+    alttp_enemies_save();
     ini_write_real("Preferences", "ALttPBoomerang", global.alttp_boomerang ? 1 : 0);
     ini_write_real("Preferences", "ALttPHookshot", global.alttp_hookshot ? 1 : 0);
     ini_write_real("Preferences", "HookshotPull", global.hookshot_pull ? 1 : 0);

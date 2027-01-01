@@ -9,11 +9,12 @@ travel_speed = 0.5;
 check_for_water = true;
 in_water_spr_w = sprite_width + 4;
 
-// Whether it moves like in A Link to the Past. Changing the option only affects the next ones that appear
-is_alttp = global.alttp_hardhat_beetles;
-if (is_alttp) {
-  enemy_slide_start();
+// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.HARDHAT_BEETLES].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.HARDHAT_BEETLES].logic;
+if (alttp_visuals)
   obj_set_image_speed(HARDHAT_BEETLE_IMAGE_SPEED);
-}
+if (alttp_logic)
+  enemy_slide_start();
 
 enemy_update_state(ENEMY_STATE.WALKING);

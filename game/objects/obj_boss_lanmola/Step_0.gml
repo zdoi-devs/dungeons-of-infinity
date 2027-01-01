@@ -16,7 +16,7 @@ if (hit_started && hit_link_weapon_effect > 0 && !obj_boss_lanmola_c.hit[section
   obj_boss_lanmola_c.energy[section_index] = energy;
 
   if (energy <= ENEMY_ENERGY_CONSIDERED_DEAD) {
-    if (obj_boss_lanmola_c.is_alttp) {
+    if (obj_boss_lanmola_c.alttp_logic) {
       // The sections start to explode while it still flashes
       obj_boss_lanmola_c.alarm[section_index + 3] = LANMOLA_DEATH_FLASH_TIME;
       obj_boss_lanmola_c.alarm[section_index + 7] = LANMOLA_DEATH_EXPLODE_TIME;
@@ -56,7 +56,7 @@ image_index = (obj_boss_lanmola_c.hit[section_index] ? obj_boss_lanmola_c.flash_
 if (obj_boss_lanmola_c.destroyed[section_index])
   exit;
 
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_logic) {
   lanmola_leap_step();
   exit;
 }
@@ -67,8 +67,4 @@ vx = start_vx;
 vy = start_vy;
 
 lanmola_update();
-
-var _vy = vy - vz;
-if (_vy == 0)
-  _vy = (0.01 * sign(vy)); // sometimes YComp can be 0 causing the HeadAngle to be 0 since all arguments are 0. In that case, just make VY a small number with the same sign as vy;
-angle = point_direction(0, 0, vx, _vy);
+lanmola_update_angle();

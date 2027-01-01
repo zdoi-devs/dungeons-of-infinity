@@ -1,14 +1,17 @@
 /// @description obj_boss_lanmola_dirt_splash Step Event
 
-if (is_alttp) {
-  image_speed = 0;
-  if (global.paused)
-    exit;
-  timer--;
-  image_index = 3 - ((timer div LANMOLA_SPLASH_FRAME_TIME) mod 4);
-  if (timer <= 0)
-    instance_destroy(id);
+image_speed = (global.paused || alttp_visuals ? 0 : 1);
+if (global.paused)
   exit;
-}
 
-image_speed = (global.paused ? 0 : 1);
+timer--;
+if (alttp_visuals)
+  image_index = 3 - ((timer div LANMOLA_SPLASH_FRAME_TIME) mod 4);
+
+if (timer <= 0) {
+  // Without the logic, the Lanmola removes it, so show the images again until then
+  if (alttp_logic)
+    instance_destroy(id);
+  else
+    timer = 4 * LANMOLA_SPLASH_FRAME_TIME;
+}

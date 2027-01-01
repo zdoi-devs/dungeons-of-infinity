@@ -1,4 +1,4 @@
-// Values of the "ALttP Lanmolas" QoL option, taken from A Link to the Past. Times are in frames. Speeds are in
+// Values of the ALttP Lanmolas QoL options, taken from A Link to the Past. Times are in frames. Speeds are in
 // 1/16 pixels per frame, like on the Super Nintendo.
 
 enum LANMOLA_LEAP {

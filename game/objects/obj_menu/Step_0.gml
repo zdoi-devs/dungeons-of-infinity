@@ -41,7 +41,8 @@ var _input_menu_input = input_check_pressed("menu_input");
 var _input_menu_back = input_check_pressed("menu_back");
 
 switch (menu_active_index) {
-  // Any page built from rows: up/down moves the selector (scrolling if needed), left/right changes toggles and sliders
+  // Any page built from rows: up/down moves the selector (scrolling if needed), left/right changes
+  // toggles and sliders, or picks a column
   default:
     var _win_main = menu_win_main_active;
     if (!_win_main && !(menu_win_options_active && menu_selector[menu_win_options_menu_index]))
@@ -57,7 +58,7 @@ switch (menu_active_index) {
     }
 
     var _row = menu_selected_row();
-    if (_row != undefined && menu_row_has_value(_row))
+    if (_row != undefined)
       menu_row_hold(_row);
     break;
 

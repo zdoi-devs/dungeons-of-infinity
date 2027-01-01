@@ -5,7 +5,7 @@ if (!show_head)
 
 moldorm_pixel_render();
 
-if (is_alttp) {
+if (alttp_visuals) {
   moldorm_draw_head_alttp();
   shader_reset();
   exit;

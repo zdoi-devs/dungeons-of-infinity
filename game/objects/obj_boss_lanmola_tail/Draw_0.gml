@@ -3,7 +3,7 @@
 if (!draw)
   exit;
 
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_visuals) {
   lanmola_draw_turned(spr_boss_lanmola_tail_turned);
   exit;
 }

@@ -1,4 +1,4 @@
-// Values of the "ALttP Beamos" QoL option, taken from A Link to the Past. The eye looks in 64 directions, starting
+// Values of the ALttP Beamos QoL options, taken from A Link to the Past. The eye looks in 64 directions, starting
 // at the left and going counterclockwise, but there is only one place to draw it for every two of them.
 
 #macro BEAMOS_EYE_STEPS 64

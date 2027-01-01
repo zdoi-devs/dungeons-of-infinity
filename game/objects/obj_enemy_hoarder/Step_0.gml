@@ -11,7 +11,7 @@ PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.WALKING:
-    if (is_alttp) {
+    if (alttp_logic) {
       hoarder_step_alttp();
       break;
     }

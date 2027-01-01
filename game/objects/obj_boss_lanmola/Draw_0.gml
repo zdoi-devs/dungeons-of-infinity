@@ -1,6 +1,6 @@
 /// @description obj_boss_lanmola Draw Event
 
-if (obj_boss_lanmola_c.is_alttp) {
+if (obj_boss_lanmola_c.alttp_visuals) {
   lanmola_draw_turned(spr_boss_lanmola_head_turned);
   exit;
 }

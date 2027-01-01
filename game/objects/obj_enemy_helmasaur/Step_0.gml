@@ -4,7 +4,7 @@ event_inherited();
 
 if (knock_back_done || pushback_done || stun_done) {
   enemy_update_state(ENEMY_STATE.WALKING);
-  if (!is_alttp)
+  if (!alttp_logic)
     alarm[1] = 1;
 }
 
@@ -12,7 +12,7 @@ PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.WALKING:
-    if (is_alttp) {
+    if (alttp_logic) {
       helmasaur_step_alttp();
       break;
     }

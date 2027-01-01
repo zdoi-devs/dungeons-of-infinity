@@ -22,7 +22,7 @@ PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.WALKING:
-    if (is_alttp) {
+    if (alttp_logic) {
       enemy_slide_to_link(y - 6, HARDHAT_BEETLE_MAX_SPEED, HARDHAT_BEETLE_ACCEL_DELAY);
       break;
     }

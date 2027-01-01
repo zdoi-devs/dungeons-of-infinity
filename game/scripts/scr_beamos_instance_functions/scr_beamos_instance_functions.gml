@@ -24,8 +24,8 @@ function beamos_laser_draw() {
 /// @self Id.Instance
 /// @return {Real} X position in room pixels
 function beamos_eye_x() {
-  if (is_alttp)
-    return x + global.beamos_eye_x[eye_step div 2];
+  if (alttp_visuals)
+    return x + global.beamos_eye_x[beamos_eye_place()];
 
   return x + (dcos(-eye_a) * eye_r * 2);
 }
@@ -35,21 +35,31 @@ function beamos_eye_x() {
 /// @self Id.Instance
 /// @return {Real} Y position in room pixels
 function beamos_eye_y() {
-  if (is_alttp)
-    return y + global.beamos_eye_y[eye_step div 2];
+  if (alttp_visuals)
+    return y + global.beamos_eye_y[beamos_eye_place()];
 
   return y - 19 + (dsin(-eye_a) * eye_r);
 }
 
-/// @function beamos_turn_eye_alttp(_step)
-/// @desc Turns the eye to one of the 64 directions of A Link to the Past.
+/// @function beamos_eye_place()
+/// @desc Returns which of the 32 places of A Link to the Past is the closest to the direction of the eye.
 /// @self Id.Instance
-/// @param {Real} _step Direction from 0 to 63, counterclockwise. 0 is left, 16 is down
-function beamos_turn_eye_alttp(_step) {
-  eye_step = _step;
-  eye_a = (180 + (_step * 360 / BEAMOS_EYE_STEPS)) mod 360;
+/// @return {Real} Place from 0 to 31, counterclockwise. 0 is left, 8 is down
+function beamos_eye_place() {
+  var _step = round(((eye_a + 180) mod 360) * BEAMOS_EYE_STEPS / 360) mod BEAMOS_EYE_STEPS;
+  return _step div 2;
+}
 
-  var _place = _step div 2;
+/// @function beamos_update_eye_image()
+/// @desc Picks the image of the eye for its direction.
+/// @self Id.Instance
+function beamos_update_eye_image() {
+  if (!alttp_visuals) {
+    eye_img_index = (eye_a + 15) / 30;
+    exit;
+  }
+
+  var _place = beamos_eye_place();
   eye_img_index = global.beamos_eye_images[_place];
   eye_scale_x = (_place >= 8 && _place < 24 ? -1 : 1);
 }

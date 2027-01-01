@@ -22,15 +22,15 @@ switch (global.level.Index) {
 floor_level_str = get_floor_level_string(x, y);
 wall_inst = noone;
 
-// Whether the eye turns like in A Link to the Past. Changing the option only affects the next ones that appear
-is_alttp = global.alttp_beamos;
+// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.BEAMOS].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.BEAMOS].logic;
 
 eye_r = 5;
-eye_a = 0;
+eye_a = (alttp_logic ? 180 : 0);
 eye_img_index = 0;
 eye_scale_x = 1;
-if (is_alttp)
-  beamos_turn_eye_alttp(0);
+beamos_update_eye_image();
 eye_x = beamos_eye_x();
 eye_y = beamos_eye_y();
 eye_move = true;

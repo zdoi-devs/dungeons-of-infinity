@@ -1,4 +1,4 @@
-// Values of the "ALttP Baris" QoL option, taken from A Link to the Past. Times are in frames.
+// Values of the ALttP Baris QoL options, taken from A Link to the Past. Times are in frames.
 
 #macro BARI_TURN_DELAY 16 // Frames until it turns by another angle
 #macro BARI_MOVE_DELAY 4 // It only moves in one of this many frames

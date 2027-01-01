@@ -328,3 +328,19 @@ function enemy_get_turn_angle(_vx, _vy) {
 
   return (_angle + 16) mod 16;
 }
+
+/// @function enemy_dir_to_turn_angle(_dir)
+/// @desc Returns which of the 16 angles of A Link to the Past is the closest to a direction.
+/// @param {Real} _dir Direction in degrees
+/// @return {Real} Angle from 0 to 15, clockwise. 0 is right, 4 is down
+function enemy_dir_to_turn_angle(_dir) {
+  return ((-round(_dir / 22.5) mod 16) + 16) mod 16;
+}
+
+/// @function enemy_turn_angle_to_dir(_angle)
+/// @desc Returns the direction of one of the 16 angles of A Link to the Past.
+/// @param {Real} _angle Angle from 0 to 15, clockwise. 0 is right, 4 is down
+/// @return {Real} Direction in degrees
+function enemy_turn_angle_to_dir(_angle) {
+  return ((16 - _angle) mod 16) * 22.5;
+}

@@ -5,7 +5,7 @@ enum MOLDORM_SECTION {
   TAIL
 }
 
-// Values of the "ALttP Moldorm" and "ALttP Mini Moldorms" QoL options, taken from A Link to the Past. Times are in
+// Values of the ALttP Moldorm and ALttP Mini Moldorms QoL options, taken from A Link to the Past. Times are in
 // frames. Angles go from 0 to 15, clockwise. 0 is right, 4 is down.
 
 enum MOLDORM_MOVE {

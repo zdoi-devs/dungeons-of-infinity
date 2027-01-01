@@ -35,6 +35,19 @@ function lanmola_update() {
   }
 }
 
+/// @function lanmola_update_angle()
+/// @desc Turns the head or the tail to where it is moving on the screen.
+/// @self Id.Instance
+function lanmola_update_angle() {
+  // Without any speed, the angle would be 0, so use a small one in the same direction
+  var _vy = vy - vz;
+  if (_vy == 0)
+    _vy = 0.01 * sign(vy);
+
+  angle = point_direction(0, 0, vx, _vy);
+  turn_angle = enemy_dir_to_turn_angle(angle);
+}
+
 /// @function lanmola_section_destroy(_id)
 /// @desc Destroys the last body section of a dying Lanmola.
 /// @self Id.Instance
@@ -67,6 +80,7 @@ function lanmola_leap_init() {
   leap_is_rising = true;
   leap_wiggle_dir = 1; // 1 while it speeds up upwards, -1 downwards
   angle = 0;
+  turn_angle = 0;
   z = -1;
 
   obj_boss_lanmola_c.leap_log[section_index] = [];
@@ -112,10 +126,11 @@ function lanmola_leap_step() {
   // The parent's Step event moves it. It also stops enemies that were hit, so set the speed every frame
   vx = leap_vx / ENEMY_SUBPIXELS;
   vy = leap_vy / ENEMY_SUBPIXELS;
-  angle = enemy_get_turn_angle(leap_vx, leap_vy - leap_vz);
+  angle = point_direction(0, 0, leap_vx, leap_vy - leap_vz);
+  turn_angle = enemy_get_turn_angle(leap_vx, leap_vy - leap_vz);
   obj_set_y(y_base);
 
-  array_push(_log, { x: floor(x), y_base: floor(y_base), z: floor(z), angle: angle });
+  array_push(_log, { x: floor(x), y_base: floor(y_base), z: floor(z), angle: angle, turn_angle: turn_angle });
 
   if (leap_state == LANMOLA_LEAP.DIVE && z < 0) {
     instance_create_layer(x, y_base, "ObjsFloor_Upper", obj_boss_lanmola_dirt_splash);
@@ -162,6 +177,7 @@ function lanmola_follow_leap() {
   x = _place.x;
   z = _place.z;
   angle = _place.angle;
+  turn_angle = _place.turn_angle;
   obj_set_y(_place.y_base);
   draw = z >= 0;
 }
@@ -175,12 +191,12 @@ function lanmola_draw_turned(_spr) {
   enemy_draw_shadow(,, LANMOLA_SHADOW_Y);
 
   // The frames point from left (0) to up (4), and are mirrored for the other angles
-  var _step = angle mod 8;
+  var _step = turn_angle mod 8;
   var _frame = min(_step, 8 - _step);
   if (obj_boss_lanmola_c.hit[section_index])
     _frame += obj_boss_lanmola_c.flash_frame * LANMOLA_TURN_FRAMES;
-  var _flip_x = (angle < 4 || angle >= 12) ? -1 : 1;
-  var _flip_y = angle < 8 ? -1 : 1;
+  var _flip_x = (turn_angle < 4 || turn_angle >= 12) ? -1 : 1;
+  var _flip_y = turn_angle < 8 ? -1 : 1;
 
   pixel_render(true, true, false, noone, 0, false, 0);
 

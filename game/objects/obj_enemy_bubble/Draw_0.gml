@@ -2,7 +2,7 @@
 
 enemy_pixel_render(,,, state != ENEMY_STATE.WALKING);
 
-if (is_alttp) {
+if (alttp_visuals) {
   var _pose = spark_frame div BUBBLE_POSE_TIME;
   for (var i = 0; i < 4; i++) {
     draw_sprite(sprite_index, 1, x + global.bubble_spark_x[_pose][i], y + global.bubble_spark_y[_pose][i]);

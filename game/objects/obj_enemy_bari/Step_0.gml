@@ -6,13 +6,13 @@ var _knock_back_or_stun = (knock_back_done || stun_done);
 if (_knock_back_or_stun || shock_done) {
   can_shock = false;
   enemy_update_state(ENEMY_STATE.WALKING);
-  if (_knock_back_or_stun && !is_alttp)
+  if (_knock_back_or_stun && !alttp_logic)
     alarm[0] = 25;
 }
 
 PAUSE_CHECK;
 
-if (is_alttp) {
+if (alttp_logic) {
   bari_step_alttp();
   exit;
 }

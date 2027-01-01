@@ -1,6 +1,6 @@
 /// @description obj_boss_lanmola_rock Draw Event
 
-if (!is_alttp) {
+if (!alttp_visuals) {
   pixel_render_normal();
   exit;
 }

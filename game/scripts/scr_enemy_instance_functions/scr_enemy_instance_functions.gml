@@ -673,7 +673,7 @@ function enemy_state_stand() {
 
     case obj_enemy_keese:
       can_fly = false;
-      alarm[0] = (is_alttp ? KEESE_REST_TIME : 60);
+      alarm[0] = (alttp_logic ? KEESE_REST_TIME : 60);
       alarm[2] = -1;
 
       layer = global.layer_id_objs_highest;
@@ -833,7 +833,7 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_bari:
-      alarm[0] = (is_alttp ? BARI_SHOCK_DELAY : irandom_range(120, 300));
+      alarm[0] = (alttp_logic ? BARI_SHOCK_DELAY : irandom_range(120, 300));
       break;
 
     case obj_enemy_buzz:
@@ -888,7 +888,7 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_helmasaur:
-      if (is_alttp)
+      if (alttp_logic)
         break;
 
       helmasaur_update_dir();
@@ -914,7 +914,7 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_hoarder:
-      if (!is_alttp)
+      if (!alttp_logic)
         hoarder_update_dir();
       break;
 
@@ -928,7 +928,7 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_keese:
-      if (is_alttp) {
+      if (alttp_logic) {
         keese_start_flight();
       } else {
         dir = point_direction(x, y, obj_link.x, obj_link.y) + irandom_range(-30, 30);

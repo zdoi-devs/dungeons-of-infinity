@@ -1,4 +1,4 @@
-// Values of the "ALttP Keese" QoL option, taken from A Link to the Past. Times are in frames.
+// Values of the ALttP Keese QoL options, taken from A Link to the Past. Times are in frames.
 
 #macro KEESE_SIGHT_DISTANCE 40 // How close Link has to be on both axes
 #macro KEESE_FLIGHT_TIME 64

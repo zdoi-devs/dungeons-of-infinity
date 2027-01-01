@@ -1,4 +1,4 @@
-// Values of the "ALttP Bubbles" QoL option, taken from A Link to the Past.
+// Values of the ALttP Bubbles QoL options, taken from A Link to the Past.
 
 #macro BUBBLE_POSE_TIME 2 // Frames until the sparks jump to the next places
 

@@ -2,5 +2,6 @@
 
 floor_level = get_floor_level_id(x, y);
 
-is_alttp = obj_boss_lanmola_c.is_alttp;
+alttp_visuals = obj_boss_lanmola_c.alttp_visuals;
+alttp_logic = obj_boss_lanmola_c.alttp_logic;
 timer = LANMOLA_SPLASH_TIME;
