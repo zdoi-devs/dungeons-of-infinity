@@ -87,6 +87,10 @@ global.fade_radius_v = 0;
 global.room_fade_surface = surface_create(256, 224);
 global.room_fade_black_out = false;
 
+// Fade between levels, from 0 (visible) to LEVEL_FADE_FRAMES (black)
+global.level_fade = 0;
+global.level_fade_speed = 0;
+
 instance_create_layer(0, 0, "ObjsHighest", obj_depth_draw_objs);
 instance_create_layer(0, 0, "ObjsHigher_Upper", obj_depth_draw_objs);
 instance_create_layer(0, 0, "Objs_Upper", obj_depth_draw_objs);
@@ -108,6 +112,18 @@ function fade_out() {
   global.fade_radius = global.fade_out_radius_start;
   global.fade_radius_v = 16;
   global.fade_out = true;
+}
+
+/// @function level_fade_out()
+/// @desc Fades to black in steps, before the next level loads.
+function level_fade_out() {
+  global.level_fade_speed = 1;
+}
+
+/// @function level_fade_in()
+/// @desc Fades back from black in steps, after the next level has loaded.
+function level_fade_in() {
+  global.level_fade_speed = -1;
 }
 
 // Cheat watermark

@@ -593,7 +593,12 @@ function link_step_locked_states(_exit) {
     case LINK_STATE.DESCENDING:
       switch (descending_phase) {
         case 1:
-          if (image_index > image_number - 1) {
+          // Start early enough for the screen to be black once Link is down the stairs
+          var _frames_left = (image_number - 1 - image_index) * game_get_speed(gamespeed_fps) / sprite_get_speed(sprite_index);
+          if (_frames_left <= LEVEL_FADE_FRAMES)
+            obj_render.level_fade_out();
+
+          if (image_index > image_number - 1 && global.level_fade == LEVEL_FADE_FRAMES) {
             instance_activate_all(); // We need to activate everything this event in order to clear everything in the End Step event, activation takes 1 event to process
 
             init_new_dungeon = true;
@@ -1233,6 +1238,7 @@ function link_end_step_new_dungeon() {
     }
 
     obj_camera.cam_start_level();
+    obj_render.level_fade_in();
 
     if (descending_phase == 2) {
       alarm[9] = 4; // Play sound delayed as it's not in sync

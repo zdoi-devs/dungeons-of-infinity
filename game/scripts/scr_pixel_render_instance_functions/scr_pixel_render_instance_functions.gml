@@ -350,6 +350,22 @@ function render_draw_fade() {
   }
 }
 
+/// @function render_draw_level_fade()
+/// @desc Darkens the screen for the fade between levels. Like on the SNES, the brightness changes in visible steps.
+/// @self Id.Instance
+function render_draw_level_fade() {
+  if (global.level_fade == 0)
+    exit;
+
+  var _step = ceil(global.level_fade * LEVEL_FADE_STEPS / LEVEL_FADE_FRAMES);
+
+  surface_set_target(application_surface);
+  gpu_set_colorwriteenable(true, true, true, false); // The screen has to stay opaque
+  lighting_fill_area({ x1: view1_x, y1: view1_y, x2: view1_x + view1_w, y2: view1_y + view1_h }, c_black, _step / LEVEL_FADE_STEPS);
+  gpu_set_colorwriteenable(true, true, true, true);
+  surface_reset_target();
+}
+
 /// @function render_draw_shake()
 /// @desc Draws the screen shake.
 function render_draw_shake() {

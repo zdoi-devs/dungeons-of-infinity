@@ -6,6 +6,8 @@ render_draw_heat();
 
 render_draw_fade();
 
+render_draw_level_fade();
+
 render_draw_shake();
 
 render_draw_bonk_shake();

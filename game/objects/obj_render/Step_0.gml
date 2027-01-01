@@ -56,5 +56,7 @@ if (global.fade_out) { // Circle starting large and getting smaller, full reveal
   }
 }
 
+global.level_fade = clamp(global.level_fade + global.level_fade_speed, 0, LEVEL_FADE_FRAMES);
+
 global.in_water_frame = (global.in_water_frame + 1) mod 24;
 global.in_water_img_index = floor(global.in_water_frame / 8);
