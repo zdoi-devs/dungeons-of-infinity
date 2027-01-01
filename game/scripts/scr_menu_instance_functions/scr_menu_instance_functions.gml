@@ -350,6 +350,7 @@ function menu_select_user(_row) {
   menu_title[MENU_INDEX.CONTINUE_GAME] = global.users[global.user_index].Name;
   menu_title[MENU_INDEX.NEW_GAME] = global.users[global.user_index].Name;
   input_profile_import(global.users[global.user_index].InputProfile_Gamepad, "gamepad");
+  bindings_restore_letters();
   input_profile_import(global.users[global.user_index].InputProfile_Keyboard, "keyboard");
   bindings_restore_menu_keys();
 }
@@ -390,9 +391,15 @@ function menu_draw_options_page(_options_title) {
     var _row = menu[_page][i];
     var _row_y = menu_row_y(_page, i);
 
+    // The first visible row has nothing above it to be set apart from
+    if (_row.has_separator && i > menu_scroll[_page])
+      menu_draw_separator(menu_win_inst_options.sprite_index, 1, _win_x + 5, _win_x + menu_win_inst_options.W - 5, _row_y - 7);
+
     var _label = menu_row_label(_row, _changed);
     draw_set_font(menu_font[_page]);
+    draw_set_color(_row.color);
     draw_text(_win_x + 32, _row_y + menu_text_offset_y[_page], _label);
+    draw_set_color(c_white);
     draw_set_font(global.menu_font);
 
     if (menu_row_is_binding(_row))
@@ -834,24 +841,34 @@ function menu_close_unsaved_warning(_is_discarding) {
 
 /// @function menu_create_controls_page(_menu_index, _title, _input_index)
 /// @desc Creates the page that remaps one device. Save keeps the changes, and Back puts the old buttons back
-/// after a warning.
+/// after a warning. These rows are below the ones with buttons, in another color, because they can't be remapped.
 /// @self Id.Instance
 /// @param {Enum.MENU_INDEX} _menu_index Index of the menu page
 /// @param {String} _title Title of the page
 /// @param {Enum.INPUT_INDEX} _input_index Device to remap
 function menu_create_controls_page(_menu_index, _title, _input_index) {
-  var _rows = [
-    menu_back_item(),
-    menu_save_item(),
-    menu_item(text_get("menu.controls.default"), menu_reset_controls, { input_index: _input_index })
-  ];
+  var _rows = [];
   var _verbs = global.binding_verbs[_input_index];
   for (var i = 0; i < array_length(_verbs); i++) {
-    array_push(_rows, menu_binding_row(_input_index, _verbs[i]));
+    var _row = menu_binding_row(_input_index, _verbs[i]);
+    if (_verbs[i] == INPUT_VERB.MENU_INPUT)
+      menu_add_separator(_row); // The verbs of the menus start here
+    array_push(_rows, _row);
+  }
+
+  var _commands = [
+    menu_item(text_get("menu.controls.default"), menu_reset_controls, { input_index: _input_index }),
+    menu_save_item(),
+    menu_back_item()
+  ];
+  menu_add_separator(_commands[0]);
+  for (var i = 0; i < array_length(_commands); i++) {
+    _commands[i].color = MENU_COMMAND_COLOR;
+    array_push(_rows, _commands[i]);
   }
 
   menu_create(_menu_index, _title, _rows, {
-    tile_w: 32, y_space: 15, visible_rows: MENU_VISIBLE_ROWS - 1, shows_description: true, parent: MENU_INDEX.CONTROLS,
+    tile_w: 32, y_space: 15, visible_rows: MENU_BINDING_VISIBLE_ROWS, shows_description: true, parent: MENU_INDEX.CONTROLS,
     columns: [text_get("menu.controls.slot", [1]), text_get("menu.controls.slot", [2])], column_w: MENU_BINDING_COLUMN_W,
     warns_unsaved: true, on_save: user_save_controls
   });

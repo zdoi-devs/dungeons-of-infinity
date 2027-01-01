@@ -4,10 +4,12 @@
 
 frames = 0;
 is_done = false;
+done_frames = 0;
 
-// Button that was pressed last. The menu stays off until it is let go
-pressed_gamepad = -1;
-pressed_button = gp_face1;
+// A press only counts after all buttons were up for BINDING_RELEASE_FRAMES. This goes for the button that opened the
+// prompt, and for the new one before the menu comes back. Some systems list a gamepad twice, and one is late
+release_frames = 0;
+is_listening = false;
 
 // The D-pad and the left stick always move Link and the menu selector
 gamepad_buttons = [gp_face1, gp_face2, gp_face3, gp_face4, gp_select, gp_start, gp_shoulderl, gp_shoulderr, gp_shoulderlb, gp_shoulderrb, gp_stickl, gp_stickr, gp_paddle1, gp_paddle2, gp_paddle3, gp_paddle4];
@@ -21,6 +23,26 @@ finish = function(_is_changed, _sound = SND_TEXT_DONE) {
   sound_play(_is_changed ? _sound : SND_ERROR);
 };
 
+/// @function gamepad_is_held()
+/// @desc Checks whether a button is held on any gamepad, including one that is listed twice. Triggers are left out,
+/// because they do not rest at 0 on every gamepad.
+/// @return {Bool} True if so
+gamepad_is_held = function() {
+  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+    if (!input_gamepad_is_connected(i))
+      continue;
+    if (input_gamepad_check(i, gp_padu) || input_gamepad_check(i, gp_padd))
+      return true;
+
+    for (var j = 0; j < array_length(gamepad_buttons); j++) {
+      var _button = gamepad_buttons[j];
+      if (_button != gp_shoulderlb && _button != gp_shoulderrb && input_gamepad_check(i, _button))
+        return true;
+    }
+  }
+  return false;
+};
+
 /// @function step_gamepad()
 /// @desc Looks for a button that was just pressed on any gamepad.
 step_gamepad = function() {
@@ -29,14 +51,11 @@ step_gamepad = function() {
     if (i == _duplicate || !input_gamepad_is_connected(i))
       continue;
 
-    pressed_gamepad = i;
     if (input_gamepad_check_pressed(i, gp_padu)) {
-      pressed_button = gp_padu;
       finish(true, SND_THROW);
       return;
     }
     if (input_gamepad_check_pressed(i, gp_padd)) {
-      pressed_button = gp_padd;
       finish(binding_clear(input_index, verb_index, slot), SND_THROW);
       return;
     }
@@ -45,8 +64,7 @@ step_gamepad = function() {
       if (!input_gamepad_check_pressed(i, gamepad_buttons[j]))
         continue;
 
-      pressed_button = gamepad_buttons[j];
-      finish(binding_assign(input_index, verb_index, slot, input_binding_gamepad_button(pressed_button)));
+      finish(binding_assign(input_index, verb_index, slot, input_binding_gamepad_button(gamepad_buttons[j])));
       return;
     }
   }

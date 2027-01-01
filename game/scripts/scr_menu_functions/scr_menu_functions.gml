@@ -52,6 +52,8 @@ function menu_draw_character_preview(_row, _win_x, _y) {
 /// @param {Struct} _row Menu row struct, as made by menu_item
 function menu_reset_controls(_row) {
   input_profile_reset_bindings(get_input_index_str(_row.input_index));
+  if (_row.input_index == INPUT_INDEX.GAMEPAD)
+    bindings_restore_letters();
   sound_play(SND_THROW);
 }
 

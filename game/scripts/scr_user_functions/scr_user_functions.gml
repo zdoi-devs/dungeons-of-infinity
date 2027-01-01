@@ -16,7 +16,7 @@ function user_create() constructor {
   DungeonSeq = array_create(DUNGEON_CLASSES - 1);
   DungeonSeqIndex = array_create(DUNGEON_CLASSES - 1);
 
-  InputProfile_Gamepad = input_profile_export("gamepad",, false);
+  InputProfile_Gamepad = bindings_export_gamepad();
   InputProfile_Keyboard = input_profile_export("keyboard",, false);
 
   UsedFortuneTellerReadings = [];
@@ -41,7 +41,7 @@ function user_verify_integrity() {
     _error_code = 1;
   }
   if (!input_profile_verify(global.users[global.user_index].InputProfile_Gamepad, "gamepad")) {
-    global.users[global.user_index].InputProfile_Gamepad = input_profile_export("gamepad",, false);
+    global.users[global.user_index].InputProfile_Gamepad = bindings_export_gamepad();
     _error_code = 2;
   }
 
@@ -161,7 +161,7 @@ function user_verify_integrity() {
     variable_struct_set(_user, "DungeonSeqIndex", array_create(DUNGEON_CLASSES - 1));
 
   if (!variable_struct_exists(_user, "InputProfile_Gamepad"))
-    variable_struct_set(_user, "InputProfile_Gamepad", input_profile_export("gamepad",, false));
+    variable_struct_set(_user, "InputProfile_Gamepad", bindings_export_gamepad());
   if (!variable_struct_exists(_user, "InputProfile_Keyboard"))
     variable_struct_set(_user, "InputProfile_Keyboard", input_profile_export("keyboard",, false));
 
@@ -371,7 +371,7 @@ function user_save_stats() {
 /// @function user_save_controls()
 /// @desc Saves the user's controls.
 function user_save_controls() {
-  global.users[global.user_index].InputProfile_Gamepad = input_profile_export("gamepad",, false);
+  global.users[global.user_index].InputProfile_Gamepad = bindings_export_gamepad();
   global.users[global.user_index].InputProfile_Keyboard = input_profile_export("keyboard",, false);
 
   user_save();

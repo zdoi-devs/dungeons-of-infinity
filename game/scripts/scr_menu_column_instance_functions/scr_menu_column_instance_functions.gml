@@ -123,7 +123,8 @@ function menu_draw_cells(_row, _right, _y, _is_selected) {
 }
 
 /// @function menu_draw_bindings(_row, _right, _y, _is_selected)
-/// @desc Draws the buttons of a row below the names of their columns, with a box behind the picked one.
+/// @desc Draws the buttons of a row below the names of their columns, with a box behind the picked one. The others
+/// have a color that shows that they can be changed.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_binding_row
 /// @param {Real} _right X position where the values of the page end
@@ -151,10 +152,13 @@ function menu_draw_bindings(_row, _right, _y, _is_selected) {
       draw_set_color(MENU_PICKED_COLOR);
       draw_rectangle(_x - _half_w, _y - 2, _x + _half_w, _y + _h, false);
       draw_set_color(c_white);
+    } else {
+      draw_set_color(MENU_BINDING_COLOR);
     }
     draw_text(_x, _text_y, _text);
   }
 
+  draw_set_color(c_white);
   draw_set_halign(fa_left);
   draw_set_font(global.menu_font);
 }

@@ -189,6 +189,84 @@ function binding_assign(_input_index, _verb_index, _slot, _binding) {
   return true;
 }
 
+/// @function binding_text_swap_letters(_text)
+/// @desc Swaps the bottom and the right face button in a text made by binding_to_text() or menu_get_bindings().
+/// @param {String} _text The text
+/// @return {String} The new text
+function binding_text_swap_letters(_text) {
+  var _bottom = binding_to_text(input_binding_gamepad_button(gp_face1));
+  var _right = binding_to_text(input_binding_gamepad_button(gp_face2));
+  var _parts = string_split(_text, "|");
+  for (var i = 0; i < array_length(_parts); i++) {
+    if (_parts[i] == _bottom)
+      _parts[i] = _right;
+    else if (_parts[i] == _right)
+      _parts[i] = _bottom;
+  }
+  return string_join_ext("|", _parts);
+}
+
+/// @function bindings_swap_letters()
+/// @desc Swaps A and B for Menu Confirm and Menu Cancel on the gamepad.
+function bindings_swap_letters() {
+  var _verbs = [INPUT_VERB.MENU_INPUT, INPUT_VERB.MENU_BACK];
+  for (var i = 0; i < array_length(_verbs); i++) {
+    for (var j = 0; j < INPUT_MAX_ALTERNATE_BINDINGS; j++) {
+      var _text = binding_to_text(binding_read(INPUT_INDEX.GAMEPAD, _verbs[i], j));
+      binding_write(INPUT_INDEX.GAMEPAD, _verbs[i], j, binding_from_text(binding_text_swap_letters(_text)));
+    }
+  }
+  global.binding_letters_swapped = !global.binding_letters_swapped;
+}
+
+/// @function bindings_update_letters()
+/// @desc Keeps Menu Confirm and Menu Cancel on the same letters when the player changes the gamepad. Nintendo has A on
+/// the right and B at the bottom, and the others have them the other way around. The verbs of the game stay in place.
+function bindings_update_letters() {
+  var _index = controller_find_shown();
+  if (_index == -1)
+    exit;
+
+  var _is_nintendo = input_gamepad_get_type(_index) == INPUT_GAMEPAD_TYPE_SWITCH;
+  if (_is_nintendo == global.binding_letters_swapped)
+    exit;
+  bindings_swap_letters();
+
+  // The controls page can be open, and has to compare with the same buttons as before
+  with (obj_menu) {
+    var _snapshot = menu_snapshot[MENU_INDEX.CONTROLS_GAMEPAD];
+    if (_snapshot == undefined)
+      continue;
+    for (var i = 0; i < array_length(_snapshot); i++) {
+      var _row = menu[MENU_INDEX.CONTROLS_GAMEPAD][i];
+      if (menu_row_is_binding(_row) && array_contains(global.binding_menu_verbs, _row.verb_index))
+        _snapshot[@ i] = binding_text_swap_letters(_snapshot[i]);
+    }
+  }
+}
+
+/// @function bindings_restore_letters()
+/// @desc Call this after the bindings of the gamepad were loaded or reset. They never have A and B swapped then.
+function bindings_restore_letters() {
+  if (!global.binding_letters_swapped)
+    exit;
+  global.binding_letters_swapped = false;
+  bindings_swap_letters();
+}
+
+/// @function bindings_export_gamepad()
+/// @desc Returns the bindings of the gamepad for the user data, where A and B are never swapped.
+/// @return {Struct} Profile of the Input library
+function bindings_export_gamepad() {
+  var _is_swapped = global.binding_letters_swapped;
+  if (_is_swapped)
+    bindings_swap_letters();
+  var _profile = input_profile_export("gamepad",, false);
+  if (_is_swapped)
+    bindings_swap_letters();
+  return _profile;
+}
+
 /// @function bindings_restore_menu_keys()
 /// @desc Gives the menu verbs of the keyboard their default keys, whatever the user data says. They are the way out if
 /// the gamepad can't be used.
@@ -215,35 +293,47 @@ function controller_apply_thresholds() {
 
 /// @function controller_find_shown()
 /// @desc Returns the gamepad that the controls page shows the button names of.
-/// @return {Real} Index of the player's gamepad, or of any connected one while the player uses the keyboard. -1 if
-/// there is none
+/// @return {Real} Index of the player's gamepad. While the player uses the keyboard, the last one or any connected one.
+/// -1 if there is none
 function controller_find_shown() {
-  var _index = input_player_get_gamepad();
-  if (input_gamepad_is_connected(_index))
-    return _index;
-
   var _duplicate = controller_find_duplicate();
-  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
-    if (i != _duplicate && input_gamepad_is_connected(i))
-      return i;
+  var _index = input_player_get_gamepad();
+  if (_index == _duplicate || !input_gamepad_is_connected(_index))
+    _index = global.controller_shown;
+
+  if (_index == _duplicate || !input_gamepad_is_connected(_index)) {
+    _index = -1;
+    for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+      if (i != _duplicate && input_gamepad_is_connected(i)) {
+        _index = i;
+        break;
+      }
+    }
   }
-  return -1;
+
+  global.controller_shown = _index;
+  return _index;
 }
 
 /// @function controller_start_updates()
-/// @desc Keeps checking for controllers that the system lists twice from now on, in every room. Only macOS does that.
+/// @desc Keeps checking the connected controllers from now on, in every room.
 function controller_start_updates() {
-  if (os_type != os_macosx)
-    exit;
-
   // The old one is gone if the game was restarted
   if (!is_undefined(global.controller_time_source) && time_source_exists(global.controller_time_source))
     exit;
 
   global.controller_time_source = time_source_create(
-    time_source_global, 1, time_source_units_frames, controller_update_source, [], -1
+    time_source_global, 1, time_source_units_frames, controller_update, [], -1
   );
   time_source_start(global.controller_time_source);
+}
+
+/// @function controller_update()
+/// @desc Ignores controllers that the system lists twice, which only macOS does, and adapts A and B to the controller.
+function controller_update() {
+  if (os_type == os_macosx)
+    controller_update_source();
+  bindings_update_letters();
 }
 
 /// @function controller_update_source()

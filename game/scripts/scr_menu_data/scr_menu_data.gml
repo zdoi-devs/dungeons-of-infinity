@@ -76,6 +76,9 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_BINDING_COLUMN_W 66 // The same for the controls pages, which need space for the names of the buttons
 #macro MENU_BINDING_PROMPT_W 200 // Size of the box that asks for a button
 #macro MENU_BINDING_PROMPT_H 64
+#macro MENU_BINDING_COLOR #F8C800 // Buttons and keys on the controls pages, which can be changed
+#macro MENU_COMMAND_COLOR #A0C8F8 // Rows of the controls pages that do something else, such as Back and Save
+#macro MENU_BINDING_VISIBLE_ROWS 5 // Leaves space for the separators of the controls pages
 #macro MENU_PICKED_COLOR #588058 // Box behind the toggle in the picked column. Has to stand out in both menus
 #macro MENU_COLUMN_NAMES_H 18 // Space above the first row for the names of the columns
 #macro MENU_DESCRIPTION_H 23 // Space at the bottom of a page for the separator and the description

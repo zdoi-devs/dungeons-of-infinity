@@ -11,6 +11,8 @@ function menu_item(_label, _on_select = undefined, _fields = undefined) {
   var _item = {
     label: _gap ? string_delete(_label, 1, 3) : _label,
     gap: _gap,
+    has_separator: false, // Line above the row. Needs a gap, and only the options window of the title menu draws it
+    color: c_white, // Color of the label, also only for the options window
     on_select: menu_bind(_on_select),
     on_draw: undefined,
     title: undefined,
@@ -135,6 +137,17 @@ function menu_scaling_row() {
     on_set: undefined,
     value_names: [text_get("menu.settings.scaling.integer"), text_get("menu.settings.scaling.full")]
   });
+}
+
+/// @function menu_add_separator(_row)
+/// @desc Sets a row apart from the ones above it, with a line and some space.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_item
+/// @return {Struct} The row
+function menu_add_separator(_row) {
+  _row.gap = true;
+  _row.has_separator = true;
+  return _row;
 }
 
 /// @function menu_binding_row(_input_index, _verb_index)
