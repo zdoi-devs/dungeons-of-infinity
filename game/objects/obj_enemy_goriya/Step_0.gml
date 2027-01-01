@@ -8,11 +8,12 @@ if (knock_back_done || stun_done) {
   switch (Type) {
     case 0:
       enemy_update_state(ENEMY_STATE.WALKING);
-      goriya_update_dir(opposite_dir(_face_link_dir));
+      if (!alttp_logic)
+        goriya_update_dir(opposite_dir(_face_link_dir));
       break;
 
     case 1:
-      enemy_update_state(ENEMY_STATE.STANDING);
+      enemy_update_state(alttp_logic ? ENEMY_STATE.WALKING : ENEMY_STATE.STANDING);
       dir = _face_link_dir;
       enemy_update_sprite(state);
       open_mouth = true;
@@ -27,7 +28,9 @@ PAUSE_CHECK;
 
 var _link_active = (!obj_link.cape && obj_link.state != LINK_STATE.FALLING);
 
-if (state == ENEMY_STATE.WALKING) {
+if (alttp_logic) {
+  goriya_step_alttp();
+} else if (state == ENEMY_STATE.WALKING) {
   link_pull_vx = 0;
   link_pull_vy = 0;
 
@@ -63,7 +66,8 @@ if (Type == 1 && _link_active) {
   var _link_in_sight = enemy_link_in_sight(dir, sight_offset, sight_dist);
 
   if (!open_mouth && can_shoot && _link_in_sight) {
-    enemy_update_state(ENEMY_STATE.STANDING);
+    if (!alttp_logic)
+      enemy_update_state(ENEMY_STATE.STANDING);
     open_mouth = true;
     alarm[0] = 30;
     alarm[1] = 20;

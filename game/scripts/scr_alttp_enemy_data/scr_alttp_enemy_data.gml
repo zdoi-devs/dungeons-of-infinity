@@ -15,7 +15,8 @@ enum ALTTP_ENEMY {
   CANNONS,
   CRABS,
   ARMOS,
-  POPOS
+  POPOS,
+  MIMICS
 }
 
 // What is turned on for each enemy. "visuals" is how it looks and sounds, and "logic" is how it moves, attacks and
@@ -39,7 +40,8 @@ global.alttp_enemies = [
   { label: "menu.qol.alttp_cannons", key: "ALttPCannons", logic: false },
   { label: "menu.qol.alttp_crabs", key: "ALttPCrabs", visuals: false, logic: false },
   { label: "menu.qol.alttp_armos", key: "ALttPArmos", visuals: false, logic: false },
-  { label: "menu.qol.alttp_popos", key: "ALttPPopos", visuals: false, logic: false }
+  { label: "menu.qol.alttp_popos", key: "ALttPPopos", visuals: false, logic: false },
+  { label: "menu.qol.alttp_mimics", key: "ALttPMimics", logic: false }
 ];
 
 // Fields above for each column of the menu, and how their keys in options.ini end

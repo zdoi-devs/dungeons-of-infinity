@@ -547,6 +547,43 @@ function goriya_update_dir(_dir) {
   alarm[3] = irandom_range(30, 120);
 }
 
+/// @function goriya_step_alttp()
+/// @desc Makes the Goriya mirror the directions that the player holds, like the Mimics of A Link to the Past. The
+/// green one (Type 0) goes the other way up and down, and the red one (Type 1) also to the sides. Both stand still
+/// while Link does or pushes against something.
+/// @self Id.Instance
+function goriya_step_alttp() {
+  var _pad = 0;
+  if (!obj_link.pushing_wall) {
+    // Two opposite directions at once cancel each other out
+    var _hold_x = input_check("right") - input_check("left");
+    var _hold_y = input_check("down") - input_check("up");
+    _pad += (_hold_x > 0 ? 1 : 0);
+    _pad += (_hold_x < 0 ? 2 : 0);
+    _pad += (_hold_y > 0 ? 4 : 0);
+    _pad += (_hold_y < 0 ? 8 : 0);
+  }
+
+  vx = global.mimic_speed_x[Type][_pad] / ENEMY_SUBPIXELS;
+  vy = global.mimic_speed_y[Type][_pad] / ENEMY_SUBPIXELS;
+
+  if (vx == 0 && vy == 0) {
+    image_speed = 0;
+    exit;
+  }
+
+  var _dir;
+  if (vy != 0)
+    _dir = (vy < 0 ? DIR_UP : DIR_DOWN);
+  else
+    _dir = (vx < 0 ? DIR_LEFT : DIR_RIGHT);
+
+  if (dir != _dir) {
+    dir = _dir;
+    enemy_update_sprite(state);
+  }
+}
+
 /// @function kodongo_update_dir(_dir)
 /// @desc Turns the Kodongo and updates its sprite and velocity.
 /// @self Id.Instance

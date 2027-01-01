@@ -2,4 +2,5 @@
 
 can_shoot = true;
 
-enemy_update_state(ENEMY_STATE.WALKING);
+if (!alttp_logic)
+  enemy_update_state(ENEMY_STATE.WALKING);

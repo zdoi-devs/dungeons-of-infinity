@@ -67,6 +67,17 @@ enum ENEMY_TRANSFORMATION {
 global.enemy_circle_speed_x = [16, 14, 11, 8, 0, -8, -11, -14, -16, -14, -11, -8, 0, 8, 11, 14];
 global.enemy_circle_speed_y = [0, 8, 11, 14, 16, 14, 11, 8, 0, -9, -11, -14, -16, -14, -11, -8];
 
+// How green ([0]) and red ([1]) Mimics move while the player holds a direction. The index is the sum of 1 for right,
+// 2 for left, 4 for down and 8 for up. The slow -5 of the green one is in the original
+global.mimic_speed_x = [
+  [0, 16, -16, 0, 0, 13, -13, 0, 0, 13, -13],
+  [0, -24, 24, 0, 0, -16, 16, 0, 0, -16, 16]
+];
+global.mimic_speed_y = [
+  [0, 0, 0, 0, -16, -5, -5, 0, 16, 13, 13],
+  [0, 0, 0, 0, -24, -16, -16, 0, 24, 16, 16]
+];
+
 #macro CANNON_SHOOT_FRAMES 32 // Frames between two shots of a cannon while Link runs
 
 // Cannons with the option to be like in A Link to the Past, with its numbers

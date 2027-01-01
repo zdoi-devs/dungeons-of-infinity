@@ -917,8 +917,11 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_goriya:
-      goriya_update_dir(random_dir());
       open_mouth = false;
+      if (alttp_logic)
+        break;
+
+      goriya_update_dir(random_dir());
       break;
 
     case obj_enemy_helmasaur:

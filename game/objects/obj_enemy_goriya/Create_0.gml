@@ -8,7 +8,10 @@ Type = flip_coin_bin();
 
 travel_speed = 1;
 
-enemy_update_state(choose(ENEMY_STATE.STANDING, ENEMY_STATE.WALKING, ENEMY_STATE.WALKING));
+// What is like in A Link to the Past. Changing the option only affects the next ones that appear
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.MIMICS].logic;
+
+enemy_update_state(alttp_logic ? ENEMY_STATE.WALKING : choose(ENEMY_STATE.STANDING, ENEMY_STATE.WALKING, ENEMY_STATE.WALKING));
 
 link_pull_vx = 0;
 link_pull_vy = 0;
