@@ -81,14 +81,26 @@ for (var i = 0; i < menu_count[_page]; i++) {
 }
 
 menu_draw_column_names(_page, _value_right, frame_y + menu_top_y[_page]);
-menu_draw_scroll_arrows(_page, _value_right - 4, frame_y + menu_row_y(_page, menu_scroll[_page]), _last_row_y + 18);
 
-draw_set_font(global.font_small);
-draw_set_halign(fa_center);
-draw_set_color(#AAAAAA);
-draw_text(frame_centre, play_time_y, text_get("menu.pause.playing_time"));
-draw_text(frame_centre, play_time_y + 8, TimePlayed);
-draw_set_halign(fa_left);
+var _shows_description = _config[$ "shows_description"] ?? false;
+var _arrow_y = _last_row_y + 18;
+if (_shows_description) {
+  // The sides of the frame are 8 pixels wide, and the lines of its border start at the third one
+  var _bottom = frame_y + frame_h - 8;
+  _arrow_y = _bottom - MENU_DESCRIPTION_H - 8;
+  menu_draw_description(menu[_page][selector_pos], sprite_index, 2, frame_x + 8, frame_x + frame_w - 8, _bottom);
+}
+menu_draw_scroll_arrows(_page, _value_right - 4, frame_y + menu_row_y(_page, menu_scroll[_page]), _arrow_y);
+
+// The description takes the place of the playing time
+if (!_shows_description) {
+  draw_set_font(global.font_small);
+  draw_set_halign(fa_center);
+  draw_set_color(#AAAAAA);
+  draw_text(frame_centre, play_time_y, text_get("menu.pause.playing_time"));
+  draw_text(frame_centre, play_time_y + 8, TimePlayed);
+  draw_set_halign(fa_left);
+}
 
 draw_set_color(#FFFFFF);
 

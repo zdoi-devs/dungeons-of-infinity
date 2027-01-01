@@ -52,6 +52,18 @@ function menu_row_label(_row, _has_changes) {
   return (_row.is_back && _has_changes) ? text_get("menu.discard") : _row.label;
 }
 
+/// @function menu_row_description(_row, _column)
+/// @desc Returns the text that explains a row.
+/// @param {Struct} _row Menu row struct, as made by menu_item
+/// @param {Real} _column Index of the picked column, for rows that have a description for each one
+/// @return {String} The description, or an empty text if it has none
+function menu_row_description(_row, _column) {
+  var _description = _row.description;
+  if (is_array(_description))
+    _description = _description[min(_column, array_length(_description) - 1)];
+  return _description ?? "";
+}
+
 /// @function menu_draw_row_value(_row, _right, _y)
 /// @desc Draws the value of a row, aligned to the right. Sliders also get a bar to the left of the value. It is
 /// always MENU_SLIDER_W wide, so the page has to be wide enough for it and the label.

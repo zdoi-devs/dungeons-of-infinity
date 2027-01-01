@@ -21,8 +21,9 @@ function menu_item(_label, _on_select = undefined, _fields = undefined) {
     min_value: 0,
     max_value: 1,
     blip: false,
+    description: undefined, // Text, or an array with one for each column
     cell_count: 0, // Toggles next to each other, see menu_cells_row
-    flips_all: false
+    has_tickboxes: false // Draw them as tickboxes instead of On and Off
   };
   if (_fields != undefined) {
     var _names = variable_struct_get_names(_fields);
@@ -120,8 +121,12 @@ function menu_qol_rows(_group = undefined) {
   var _rows = [];
   for (var i = 0; i < array_length(global.qol_options); i++) {
     var _option = global.qol_options[i];
-    if (_option[$ "group"] == _group)
-      array_push(_rows, menu_global_toggle(text_get(_option.label), _option.global_name));
+    if (_option[$ "group"] != _group)
+      continue;
+
+    var _row = menu_global_toggle(text_get(_option.label), _option.global_name);
+    _row.description = text_get_or(_option.label + ".info", undefined);
+    array_push(_rows, _row);
   }
   return _rows;
 }
@@ -134,9 +139,13 @@ function menu_alttp_enemy_rows() {
   var _rows = [];
   for (var i = 0; i < array_length(global.alttp_enemies); i++) {
     var _enemy = global.alttp_enemies[i];
-    array_push(_rows, menu_fields_row(text_get(_enemy.label), _enemy, global.alttp_enemy_fields));
+    var _description = [];
+    for (var j = 0; j < array_length(global.alttp_enemy_fields); j++) {
+      array_push(_description, text_get_or(_enemy.label + "." + global.alttp_enemy_fields[j] + ".info", undefined));
+    }
+    array_push(_rows, menu_fields_row(text_get(_enemy.label), _enemy, global.alttp_enemy_fields, _description));
   }
-  return menu_add_bulk_rows(_rows);
+  return array_concat([menu_enable_all_row(_rows)], _rows);
 }
 
 /// @function menu_link_main(_label, _menu_index, [_fields])

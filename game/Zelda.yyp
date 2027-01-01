@@ -2006,6 +2006,7 @@
     {"id":{"name":"scr_menu_column_functions","path":"scripts/scr_menu_column_functions/scr_menu_column_functions.yy",},},
     {"id":{"name":"scr_menu_column_instance_functions","path":"scripts/scr_menu_column_instance_functions/scr_menu_column_instance_functions.yy",},},
     {"id":{"name":"scr_menu_data","path":"scripts/scr_menu_data/scr_menu_data.yy",},},
+    {"id":{"name":"scr_menu_description_instance_functions","path":"scripts/scr_menu_description_instance_functions/scr_menu_description_instance_functions.yy",},},
     {"id":{"name":"scr_menu_functions","path":"scripts/scr_menu_functions/scr_menu_functions.yy",},},
     {"id":{"name":"scr_menu_gear_functions","path":"scripts/scr_menu_gear_functions/scr_menu_gear_functions.yy",},},
     {"id":{"name":"scr_menu_gear_instance_functions","path":"scripts/scr_menu_gear_instance_functions/scr_menu_gear_instance_functions.yy",},},

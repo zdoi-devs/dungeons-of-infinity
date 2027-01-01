@@ -20,29 +20,29 @@ function menu_cells_row(_label, _cell_count, _get_cell, _set_cell, _fields = und
   return _item;
 }
 
-/// @function menu_fields_row(_label, _source, _fields)
+/// @function menu_fields_row(_label, _source, _fields, [_description])
 /// @desc Builds a row with toggles that are stored in the fields of a struct. If the struct does not have one of
 /// the fields, that column stays empty.
 /// @self Id.Instance
 /// @param {String} _label Text shown on the menu row
 /// @param {Struct} _source Struct that holds the values
 /// @param {Array<String>} _fields Name of the field for each column
+/// @param {Array<String>} [_description] Description of each column
 /// @return {Struct} The row
-function menu_fields_row(_label, _source, _fields) {
+function menu_fields_row(_label, _source, _fields, _description = undefined) {
   return menu_cells_row(_label, array_length(_fields), menu_get_field_cell, menu_set_field_cell,
-    { source: _source, fields: _fields });
+    { source: _source, fields: _fields, description: _description });
 }
 
-/// @function menu_bulk_row(_label, _rows, _flips_all)
-/// @desc Builds a row that turns the toggles of other rows on or off together.
+/// @function menu_enable_all_row(_rows)
+/// @desc Builds a row with a tickbox for each column, which turns that column of other rows on or off.
 /// @self Id.Instance
-/// @param {String} _label Text shown on the menu row
 /// @param {Array<Struct>} _rows Rows to control, as made by menu_cells_row
-/// @param {Bool} _flips_all True to change all columns at once, false to change only the picked one
 /// @return {Struct} The row
-function menu_bulk_row(_label, _rows, _flips_all) {
-  var _item = menu_cells_row(_label, _rows[0].cell_count, menu_get_bulk_cell, menu_set_bulk_cell,
-    { rows: _rows, flips_all: _flips_all });
+function menu_enable_all_row(_rows) {
+  var _item = menu_cells_row(text_get("menu.enable_all"), _rows[0].cell_count, menu_get_bulk_cell, menu_set_bulk_cell, {
+    rows: _rows, has_tickboxes: true, description: text_get("menu.enable_all.info")
+  });
 
   // The rows it controls already keep track of their changes
   _item.get = undefined;
@@ -50,53 +50,28 @@ function menu_bulk_row(_label, _rows, _flips_all) {
   return _item;
 }
 
-/// @function menu_add_bulk_rows(_rows)
-/// @desc Puts the rows that turn everything, or a whole column, on or off in front of other rows.
-/// @self Id.Instance
-/// @param {Array<Struct>} _rows Rows to control, as made by menu_cells_row
-/// @return {Array<Struct>} All rows
-function menu_add_bulk_rows(_rows) {
-  return array_concat([
-    menu_bulk_row(text_get("menu.everything"), _rows, true),
-    menu_bulk_row(text_get("menu.whole_column"), _rows, false)
-  ], _rows);
-}
-
-/// @function menu_cell_is_picked(_row, _cell)
-/// @desc Checks whether confirm would flip a toggle of the selected row.
+/// @function menu_picked_column(_row)
+/// @desc Returns the column that confirm would flip.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_cells_row
-/// @param {Real} _cell Index of the column
-/// @return {Bool} True if it would
-function menu_cell_is_picked(_row, _cell) {
-  return _row.flips_all || _cell == min(menu_column, _row.cell_count - 1);
+/// @return {Real} Index of the column
+function menu_picked_column(_row) {
+  return min(menu_column, _row.cell_count - 1);
 }
 
 /// @function menu_flip_cells(_row)
-/// @desc Flips the picked toggles of a row. If only some of them are on, they are all turned on.
+/// @desc Flips the toggle of a row in the picked column. A mixed one is turned on.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_cells_row
 function menu_flip_cells(_row) {
-  var _has_cell = false;
-  var _value = false;
-  for (var i = 0; i < _row.cell_count; i++) {
-    var _state = _row.get_cell(_row, i);
-    if (!menu_cell_is_picked(_row, i) || _state == MENU_CELL.NONE)
-      continue;
-    _has_cell = true;
-    if (_state != MENU_CELL.ON)
-      _value = true;
-  }
-
-  if (!_has_cell) {
+  var _column = menu_picked_column(_row);
+  var _state = _row.get_cell(_row, _column);
+  if (_state == MENU_CELL.NONE) {
     sound_play(SND_ERROR);
     return;
   }
 
-  for (var i = 0; i < _row.cell_count; i++) {
-    if (menu_cell_is_picked(_row, i) && _row.get_cell(_row, i) != MENU_CELL.NONE)
-      _row.set_cell(_value, _row, i);
-  }
+  _row.set_cell(_state != MENU_CELL.ON, _row, _column);
   sound_play(SND_TEXT);
 }
 
@@ -106,18 +81,14 @@ function menu_flip_cells(_row) {
 /// @param {Struct} _row Menu row struct, as made by menu_cells_row
 /// @param {Real} _dir Columns to move (-1 or 1)
 function menu_move_column(_row, _dir) {
-  if (_row.flips_all)
-    return;
-
-  var _last = _row.cell_count - 1;
-  var _column = clamp(min(menu_column, _last) + _dir, 0, _last);
+  var _column = clamp(menu_picked_column(_row) + _dir, 0, _row.cell_count - 1);
   if (_column != menu_column)
     sound_play(SND_TEXT);
   menu_column = _column;
 }
 
 /// @function menu_draw_cells(_row, _right, _y, _is_selected)
-/// @desc Draws the toggles of a row below the names of their columns, with a box behind the picked ones.
+/// @desc Draws the toggles of a row below the names of their columns, with a box behind the picked one.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_cells_row
 /// @param {Real} _right X position where the values of the page end
@@ -128,19 +99,22 @@ function menu_draw_cells(_row, _right, _y, _is_selected) {
 
   for (var i = 0; i < _row.cell_count; i++) {
     var _state = _row.get_cell(_row, i);
-    var _is_lit = (_state == MENU_CELL.ON || _state == MENU_CELL.MIXED);
     var _text = menu_cell_text(_state);
     var _x = menu_column_x(i, _row.cell_count, _right);
 
-    draw_set_font(_is_lit ? global.menu_font : global.menu_font_innactive);
-    if (_is_selected && menu_cell_is_picked(_row, i)) {
-      var _half_w = (string_width(_text) / 2) + 3;
-      draw_set_color(#284028);
+    draw_set_font(_state == MENU_CELL.ON ? global.menu_font : global.menu_font_innactive);
+    if (_is_selected && i == menu_picked_column(_row)) {
+      var _half_w = (_row.has_tickboxes ? 4 : string_width(_text) / 2) + 3;
+      draw_set_color(MENU_PICKED_COLOR);
       draw_rectangle(_x - _half_w, _y - 2, _x + _half_w, _y + string_height(_text), false);
     }
 
-    draw_set_color(_is_lit ? c_white : c_gray);
-    draw_text(_x, _y, _text);
+    if (_row.has_tickboxes) {
+      menu_draw_tickbox(_x, _y, _state);
+    } else {
+      draw_set_color(_state == MENU_CELL.ON ? c_white : c_gray);
+      draw_text(_x, _y, _text);
+    }
   }
 
   draw_set_halign(fa_left);

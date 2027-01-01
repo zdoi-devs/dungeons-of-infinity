@@ -71,8 +71,13 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_TOP_Y 70 // Y of the first row of a title menu page
 #macro MENU_VISIBLE_ROWS 7 // Rows that fit in a window at 16px spacing; longer pages scroll
 #macro MENU_CHARACTER_COLUMNS 3 // Characters per row on the character page
-#macro MENU_COLUMN_W 60 // Pixels between the columns of a page with several toggles per row
+#macro MENU_COLUMN_W 50 // Pixels between the columns of a page with several toggles per row
+#macro MENU_PICKED_COLOR #588058 // Box behind the toggle in the picked column. Has to stand out in both menus
 #macro MENU_COLUMN_NAMES_H 18 // Space above the first row for the names of the columns
+#macro MENU_DESCRIPTION_H 23 // Space at the bottom of a page for the separator and the description
+#macro MENU_TICKER_DELAY 90 // Frames until a description that does not fit starts to scroll
+#macro MENU_TICKER_SPEED 0.75 // Pixels per frame
+#macro MENU_TICKER_GAP 48 // Pixels between the end of the description and its next start
 #macro MENU_SLIDER_W 40 // Width of the bar of every slider
 #macro MENU_SLIDER_STEP 0.01
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
@@ -105,7 +110,8 @@ global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
 ];
 
 // Every toggle on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
-// obj_init reads from options.ini and settings_save_ini writes back.
+// obj_init reads from options.ini and settings_save_ini writes back. The text with ".info" after the label is the
+// description at the bottom of the page.
 // Entries with a group go on a page of their own named after it, linked under the ungrouped toggles in the
 // order the groups first appear here. The enemies have a page with columns instead, see global.alttp_enemies.
 global.qol_options = [

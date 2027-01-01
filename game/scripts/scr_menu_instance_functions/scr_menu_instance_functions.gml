@@ -122,7 +122,8 @@ function menu_bind(_fn) {
 
 /// @function menu_create(_menu_index, _title, _items, [_config])
 /// @desc Creates a menu page and lays out its rows. The settings in _config, with their defaults:
-///   - tile_w (20): width of the options window, in tiles
+///   - tile_w (20): width of the options window, in tiles. Pages opened by menu_link_swap keep the width of the
+///     page before them
 ///   - selector (true): draws the selector arrow and allows moving it
 ///   - y_space (16): pixels between rows
 ///   - visible_rows (all): rows shown at once; the rest scroll
@@ -133,6 +134,8 @@ function menu_bind(_fn) {
 ///   - top_y (MENU_TOP_Y): y position of the first row
 ///   - columns: names of the columns, for rows made by menu_cells_row. They are drawn above the first row, which
 ///     moves down to make room
+///   - shows_description: true to explain the selected row at the bottom, see menu_draw_description. Leave
+///     MENU_DESCRIPTION_H pixels for it below the rows
 ///   Anything else is kept in menu_config for the menu object's own use.
 /// @self Id.Instance
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
@@ -392,10 +395,19 @@ function menu_draw_options_page(_options_title) {
       _row.on_draw(_row, _win_x, _row_y);
   }
   menu_draw_column_names(_page, _value_right, menu_top_y[_page]);
-  menu_draw_scroll_arrows(_page, _value_right, menu_top_y[_page],
-    menu_win_inst_options.y + menu_win_inst_options.H - 22);
 
   var _selected = menu_count[_page] > 0 ? menu[_page][selector_index_options] : undefined;
+  var _bottom = menu_win_inst_options.y + menu_win_inst_options.H;
+  var _arrow_y = _bottom - 22;
+  if (_selected != undefined && (menu_config[_page][$ "shows_description"] ?? false)) {
+    // The border of the window is 5 pixels wide, and the first one is the same color as the background
+    _bottom -= 5;
+    _arrow_y = _bottom - MENU_DESCRIPTION_H - 9;
+    menu_draw_description(_selected, menu_win_inst_options.sprite_index, 1, _win_x + 5,
+      _win_x + menu_win_inst_options.W - 5, _bottom);
+  }
+  menu_draw_scroll_arrows(_page, _value_right, menu_top_y[_page], _arrow_y);
+
   if (_selected != undefined && _selected.title != undefined)
     _options_title = _selected.title(_selected);
 
@@ -732,7 +744,7 @@ function menu_create_options_pages() {
 /// @param {Struct} _main_config Page settings of the QoL page (see menu_create)
 /// @param {Struct} _group_config Page settings of every group page
 /// @param {Struct} _enemies_config Page settings of the enemies page. The columns are added to them
-/// @param {Function} _link Builds a link row, called as link(label, page): menu_link_swap or
+/// @param {Function} _link Builds a link row, called as link(label, page, fields): menu_link_swap or
 /// game_menu_link
 function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies_config, _link) {
   var _main_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows());
@@ -744,7 +756,9 @@ function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies
   menu_create(_enemies_page, _enemies_title, _enemy_rows, _enemies_config);
 
   // Only the first link has space above it, to set the links apart from the toggles
-  array_push(_main_rows, _link("{s}" + _enemies_title, _enemies_page));
+  array_push(_main_rows, _link("{s}" + _enemies_title, _enemies_page, {
+    description: text_get("menu.qol.enemies.info")
+  }));
 
   var _groups = menu_qol_groups();
   for (var i = 0; i < array_length(_groups); i++) {
@@ -752,10 +766,10 @@ function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies
     var _group_rows = array_concat([menu_back_item(), menu_save_item()], menu_qol_rows(_groups[i]));
     var _group_page = menu_new_page_index();
     menu_create(_group_page, _title, _group_rows, _group_config);
-    array_push(_main_rows, _link(_title, _group_page));
+    array_push(_main_rows, _link(_title, _group_page, { description: text_get_or(_groups[i] + ".info", undefined) }));
   }
 
-  menu_create(_main_page, text_get("menu.qol"), _main_rows, _main_config);
+  menu_create(_main_page, text_get("menu.qol.title"), _main_rows, _main_config);
 }
 
 /// @function menu_create_controls_page(_menu_index, _title, _input_index)

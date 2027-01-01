@@ -56,7 +56,7 @@ function menu_set_field_cell(_value, _row, _cell) {
 
 /// @function menu_get_bulk_cell(_row, _cell)
 /// @desc Sums up one column of all rows that a bulk row controls.
-/// @param {Struct} _row Menu row struct, as made by menu_bulk_row
+/// @param {Struct} _row Menu row struct, as made by menu_enable_all_row
 /// @param {Real} _cell Index of the column
 /// @return {Enum.MENU_CELL} The state. MIXED if some are on and some are off
 function menu_get_bulk_cell(_row, _cell) {
@@ -76,7 +76,7 @@ function menu_get_bulk_cell(_row, _cell) {
 /// @function menu_set_bulk_cell(_value, _row, _cell)
 /// @desc Changes one column of all rows that a bulk row controls.
 /// @param {Bool} _value Value to use
-/// @param {Struct} _row Menu row struct, as made by menu_bulk_row
+/// @param {Struct} _row Menu row struct, as made by menu_enable_all_row
 /// @param {Real} _cell Index of the column
 function menu_set_bulk_cell(_value, _row, _cell) {
   for (var i = 0; i < array_length(_row.rows); i++) {
@@ -96,10 +96,28 @@ function menu_cell_text(_state) {
       return text_get("menu.on");
     case MENU_CELL.OFF:
       return text_get("menu.off");
-    case MENU_CELL.MIXED:
-      return text_get("menu.mixed");
   }
   return "-";
+}
+
+/// @function menu_draw_tickbox(_x, _y, _state)
+/// @desc Draws a tickbox: filled for on, empty for off, and with a line for mixed.
+/// @param {Real} _x X position of its middle
+/// @param {Real} _y Y position of its row
+/// @param {Enum.MENU_CELL} _state The state
+function menu_draw_tickbox(_x, _y, _state) {
+  _x -= 4;
+  _y += 4;
+
+  if (_state == MENU_CELL.OFF)
+    draw_sprite(spr_check_box_innactive, 0, _x, _y);
+  else
+    draw_sprite(spr_checkbox, _state == MENU_CELL.ON ? 1 : 0, _x, _y);
+
+  if (_state == MENU_CELL.MIXED) {
+    draw_set_color(c_white);
+    draw_rectangle(_x + 2, _y + 3, _x + 5, _y + 4, false);
+  }
 }
 
 /// @function menu_column_x(_column, _column_count, _right)

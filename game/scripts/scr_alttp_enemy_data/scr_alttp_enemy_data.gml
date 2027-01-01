@@ -17,8 +17,8 @@ enum ALTTP_ENEMY {
 // What is turned on for each enemy. "visuals" is how it looks and sounds, and "logic" is how it moves, attacks and
 // dies. An enemy without one of these fields has nothing to choose there.
 // alttp_enemies_load() and alttp_enemies_save() keep them in options.ini, where the name of the field follows the
-// key, such as ALttPKeeseVisuals. To add an enemy, add it here and to the enum, its label to text.xlsx and its keys
-// to options.ini.
+// key, such as ALttPKeeseVisuals. To add an enemy, add it here and to the enum, and its keys to options.ini.
+// text.xlsx needs its label, and the descriptions as <label>.visuals.info and <label>.logic.info.
 global.alttp_enemies = [
   { label: "menu.qol.alttp_lanmolas", key: "ALttPLanmolas", visuals: false, logic: false },
   { label: "menu.qol.alttp_moldorm", key: "ALttPMoldorm", visuals: false, logic: false },

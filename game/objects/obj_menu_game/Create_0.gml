@@ -26,6 +26,7 @@ play_time_y = frame_y + frame_h - 25;
 selector_pos = 0;
 menu_hold_frames = 0;
 menu_column = 0;
+menu_description_init();
 menu_last_blip = 0;
 
 #region Menu pages
@@ -56,7 +57,7 @@ menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), array_concat([
   menu_toggle(text_get("menu.pause.hud"), menu_get_pref, menu_set_pref, { pref: PREF.HUD }),
   menu_toggle(text_get("menu.pause.crt_effect"), menu_get_pref, menu_set_pref, { pref: PREF.CRT }),
   menu_toggle(text_get("menu.pause.item_msgs"), menu_get_pref, menu_set_pref, { pref: PREF.ITEM_MSG }),
-  game_menu_link("{s}" + text_get("menu.qol"), GAME_MENU_PAGE.QOL),
+  game_menu_link("{s}" + text_get("menu.qol.title"), GAME_MENU_PAGE.QOL),
   game_menu_link(text_get("menu.cheats"), GAME_MENU_PAGE.CHEATS)
 ]), {
   tile_w: 20, top_y: 28, title_y: 8, y_space: 18, visible_rows: 5, on_back: _back_to_main,
@@ -68,17 +69,20 @@ menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), array_concat([
 
 // The same options and groups as in the title menu
 menu_create_qol_pages(GAME_MENU_PAGE.QOL, {
-  tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: settings_save_ini,
+  tile_w: 30, top_y: 28, title_y: 8, y_space: 15, visible_rows: 5, shows_description: true,
+  on_save: settings_save_ini,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.OPTIONS, _sound);
   }
 }, {
-  tile_w: 26, top_y: 28, title_y: 8, y_space: 19, visible_rows: 5, on_save: settings_save_ini,
+  tile_w: 30, top_y: 28, title_y: 8, y_space: 15, visible_rows: 5, shows_description: true,
+  on_save: settings_save_ini,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.QOL, _sound);
   }
 }, {
-  tile_w: 30, top_y: 28, title_y: 8, y_space: 16, visible_rows: 5, on_save: settings_save_ini,
+  tile_w: 30, top_y: 26, title_y: 8, y_space: 15, visible_rows: 5, shows_description: true,
+  on_save: settings_save_ini,
   on_back: function(_sound) {
     game_menu_open(GAME_MENU_PAGE.QOL, _sound);
   }
