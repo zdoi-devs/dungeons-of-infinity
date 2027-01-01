@@ -347,6 +347,62 @@ function buzz_update_dir(_dir) {
   enemy_update_v(travel_speed);
 }
 
+/// @function buzz_step_alttp()
+/// @desc Makes the Buzz run and rest like in A Link to the Past. At a wall, it turns clockwise.
+/// @self Id.Instance
+function buzz_step_alttp() {
+  move_frames--;
+  if (move_frames <= 0) {
+    is_running = !is_running;
+    if (is_running) {
+      move_frames = irandom_range(BUZZ_MOVE_TIME_MIN, BUZZ_MOVE_TIME_MAX);
+      travel_speed = BUZZ_MOVE_SPEED;
+      enemy_update_state(ENEMY_STATE.WALKING);
+      buzz_update_dir(random_dir());
+    } else {
+      move_frames = BUZZ_REST_TIME;
+      enemy_update_state(ENEMY_STATE.STANDING);
+    }
+    exit;
+  }
+
+  if (!is_running)
+    exit;
+
+  // The parent's Step event changes the speed at walls and after hits, so set it every frame
+  buzz_update_dir(wall_collide_x || wall_collide_y ? buzz_get_next_dir() : dir);
+}
+
+/// @function buzz_get_next_dir()
+/// @desc Returns the direction to the right of where the Buzz is going.
+/// @self Id.Instance
+/// @return {Real} Direction macro
+function buzz_get_next_dir() {
+  switch (dir) {
+    case DIR_RIGHT:
+      return DIR_DOWN;
+    case DIR_DOWN:
+      return DIR_LEFT;
+    case DIR_LEFT:
+      return DIR_UP;
+  }
+  return DIR_RIGHT;
+}
+
+/// @function buzz_update_image()
+/// @desc Picks the image of the Buzz like in A Link to the Past: it wags its body while it moves, and is still
+/// otherwise.
+/// @self Id.Instance
+function buzz_update_image() {
+  frame++;
+
+  // Images 1 and 3 have the body to one side and the other
+  if (state == ENEMY_STATE.WALKING)
+    image_index = ((frame div BUZZ_IMAGE_TIME) mod 2 == 0 ? 1 : 3);
+  else
+    image_index = 0;
+}
+
 /// @function buzz_blob_update_dir()
 /// @desc Sends the Buzz Blob in a random direction and starts the timer for its next turn.
 /// @self Id.Instance

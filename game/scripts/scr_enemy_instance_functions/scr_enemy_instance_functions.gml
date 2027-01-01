@@ -648,6 +648,9 @@ function enemy_state_stand() {
 
   switch (object_index) {
     case obj_enemy_buzz:
+      if (alttp_logic)
+        break;
+
       alarm[0] = (chance_roll(0.3) ? 1 : irandom_range(30, 90));
       break;
 
@@ -837,6 +840,9 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_buzz:
+      if (alttp_logic)
+        break;
+
       gravity_status = true;
       if (choose(0, 1) == 0) {
         hops = irandom_range(1, 4);

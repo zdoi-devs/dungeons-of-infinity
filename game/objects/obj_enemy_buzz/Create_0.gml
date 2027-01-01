@@ -20,4 +20,17 @@ wall_collide_bounce = true;
 
 hops = 0;
 dir = random_dir();
-enemy_update_state(choose(ENEMY_STATE.STANDING, ENEMY_STATE.STANDING, ENEMY_STATE.WALKING));
+
+// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.BUZZ].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.BUZZ].logic;
+frame = 0;
+move_frames = 0; // Frames left until it starts or stops running
+is_running = false;
+if (alttp_visuals)
+  obj_set_image_speed(0);
+
+if (alttp_logic)
+  enemy_update_state(ENEMY_STATE.STANDING);
+else
+  enemy_update_state(choose(ENEMY_STATE.STANDING, ENEMY_STATE.STANDING, ENEMY_STATE.WALKING));

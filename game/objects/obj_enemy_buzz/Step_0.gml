@@ -2,13 +2,16 @@
 
 event_inherited();
 
+// In A Link to the Past, it goes on with what it did before it was hit
 if (knock_back_done || stun_done) {
-  enemy_update_state(ENEMY_STATE.STANDING);
+  enemy_update_state(alttp_logic && is_running ? ENEMY_STATE.WALKING : ENEMY_STATE.STANDING);
 }
 
 PAUSE_CHECK;
 
-if (wall_collide_x) {
+if (alttp_logic) {
+  buzz_step_alttp();
+} else if (wall_collide_x) {
   buzz_update_dir(dir == DIR_LEFT ? choose(DIR_RIGHT, DIR_UP, DIR_DOWN) : choose(DIR_LEFT, DIR_UP, DIR_DOWN));
 } else if (wall_collide_y) {
   buzz_update_dir(dir == DIR_UP ? choose(DIR_DOWN, DIR_LEFT, DIR_RIGHT) : choose(DIR_UP, DIR_LEFT, DIR_RIGHT));
@@ -17,7 +20,7 @@ if (wall_collide_x) {
 switch (state) {
   case ENEMY_STATE.WALKING:
 
-    if (jump_landed) {
+    if (jump_landed && !alttp_logic) {
       hops--;
 
       if (hops <= 0) {
@@ -29,6 +32,9 @@ switch (state) {
     }
     break;
 }
+
+if (alttp_visuals)
+  buzz_update_image();
 
 switch (dir) {
   case DIR_LEFT:

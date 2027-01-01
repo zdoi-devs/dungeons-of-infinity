@@ -10,7 +10,8 @@ enum ALTTP_ENEMY {
   HELMASAURS,
   HARDHAT_BEETLES,
   HOARDERS,
-  GURU_BARS
+  GURU_BARS,
+  BUZZ
 }
 
 // What is turned on for each enemy. "visuals" is how it looks and sounds, and "logic" is how it moves, attacks and
@@ -29,7 +30,8 @@ global.alttp_enemies = [
   { label: "menu.qol.alttp_helmasaurs", key: "ALttPHelmasaurs", visuals: false, logic: false },
   { label: "menu.qol.alttp_hardhat_beetles", key: "ALttPHardhatBeetles", visuals: false, logic: false },
   { label: "menu.qol.alttp_hoarders", key: "ALttPHoarders", visuals: false, logic: false },
-  { label: "menu.qol.alttp_guru_bars", key: "ALttPGuruBars", visuals: false, logic: false }
+  { label: "menu.qol.alttp_guru_bars", key: "ALttPGuruBars", visuals: false, logic: false },
+  { label: "menu.qol.alttp_buzz", key: "ALttPBuzz", visuals: false, logic: false }
 ];
 
 // Fields above for each column of the menu, and how their keys in options.ini end
