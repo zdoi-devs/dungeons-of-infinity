@@ -24,6 +24,15 @@ light_index = lighting_create_light(room_index, x, y, 0.8, [0.8, 0.8, 0.8], fals
 z = 8;
 obj_set_y(y_base);
 
-bari_update_dir(irandom(360), choose(-1, 1));
+// Whether it moves like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_baris;
+if (is_alttp) {
+  angle = 12; // Up
+  turn_dir = 1;
+  frame = irandom(BARI_TURN_DELAY - 1);
+  obj_set_image_speed(BARI_IMAGE_SPEED);
+} else {
+  bari_update_dir(irandom(360), choose(-1, 1));
+}
 
 enemy_update_state(ENEMY_STATE.WALKING);

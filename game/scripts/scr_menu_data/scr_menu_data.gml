@@ -107,7 +107,8 @@ global.qol_options = [
   { label: "menu.qol.alttp_mini_moldorms", global_name: "alttp_mini_moldorms", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_beamos", global_name: "alttp_beamos", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_bubbles", global_name: "alttp_bubbles", group: "menu.qol.enemies" },
-  { label: "menu.qol.alttp_keese", global_name: "alttp_keese", group: "menu.qol.enemies" }
+  { label: "menu.qol.alttp_keese", global_name: "alttp_keese", group: "menu.qol.enemies" },
+  { label: "menu.qol.alttp_baris", global_name: "alttp_baris", group: "menu.qol.enemies" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

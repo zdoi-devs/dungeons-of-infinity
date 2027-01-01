@@ -45,6 +45,7 @@ global.alttp_mini_moldorms = ini_read_real("Preferences", "ALttPMiniMoldorms", 0
 global.alttp_beamos = ini_read_real("Preferences", "ALttPBeamos", 0) == 1 ? true : false;
 global.alttp_bubbles = ini_read_real("Preferences", "ALttPBubbles", 0) == 1 ? true : false;
 global.alttp_keese = ini_read_real("Preferences", "ALttPKeese", 0) == 1 ? true : false;
+global.alttp_baris = ini_read_real("Preferences", "ALttPBaris", 0) == 1 ? true : false;
 global.can_skip_title = ini_read_real("Preferences", "CanSkipTitle", 1) == 1 ? true : false;
 global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_DEFAULT);
 

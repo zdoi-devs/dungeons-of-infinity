@@ -6,11 +6,16 @@ var _knock_back_or_stun = (knock_back_done || stun_done);
 if (_knock_back_or_stun || shock_done) {
   can_shock = false;
   enemy_update_state(ENEMY_STATE.WALKING);
-  if (_knock_back_or_stun)
+  if (_knock_back_or_stun && !is_alttp)
     alarm[0] = 25;
 }
 
 PAUSE_CHECK;
+
+if (is_alttp) {
+  bari_step_alttp();
+  exit;
+}
 
 if (!can_shock) {
   circle_a = (circle_a + (circle_dir * circle_v)) mod 360;

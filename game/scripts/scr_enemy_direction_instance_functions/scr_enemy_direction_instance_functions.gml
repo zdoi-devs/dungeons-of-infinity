@@ -220,6 +220,23 @@ function bari_update_dir(_new_a, _new_dir) {
   alarm[1] = irandom_range(20, 120);
 }
 
+/// @function bari_step_alttp()
+/// @desc Makes the Bari drift in curves like in A Link to the Past. It goes on turning while it gives off shocks.
+/// @self Id.Instance
+function bari_step_alttp() {
+  frame++;
+
+  if (frame mod BARI_TURN_DELAY == 0) {
+    angle = (angle + turn_dir + 16) mod 16;
+    if (irandom(3) == 0)
+      turn_dir = -turn_dir;
+  }
+
+  var _moves = (!can_shock && frame mod BARI_MOVE_DELAY == 0);
+  vx = (_moves ? global.enemy_circle_speed_x[angle] / ENEMY_SUBPIXELS : 0);
+  vy = (_moves ? global.enemy_circle_speed_y[angle] / ENEMY_SUBPIXELS : 0);
+}
+
 /// @function buzz_update_dir(_dir)
 /// @desc Turns the Buzz and updates its sprite and velocity.
 /// @self Id.Instance

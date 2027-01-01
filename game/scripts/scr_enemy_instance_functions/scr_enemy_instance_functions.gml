@@ -833,7 +833,7 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_bari:
-      alarm[0] = irandom_range(120, 300);
+      alarm[0] = (is_alttp ? BARI_SHOCK_DELAY : irandom_range(120, 300));
       break;
 
     case obj_enemy_buzz:
