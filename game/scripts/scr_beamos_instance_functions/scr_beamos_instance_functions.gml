@@ -25,7 +25,7 @@ function beamos_laser_draw() {
 /// @return {Real} X position in room pixels
 function beamos_eye_x() {
   if (alttp_visuals)
-    return x + global.beamos_eye_x[beamos_eye_place()];
+    return x + global.beamos_eye_places_x[beamos_eye_place()];
 
   return x + (dcos(-eye_a) * eye_r * 2);
 }
@@ -36,7 +36,7 @@ function beamos_eye_x() {
 /// @return {Real} Y position in room pixels
 function beamos_eye_y() {
   if (alttp_visuals)
-    return y + global.beamos_eye_y[beamos_eye_place()];
+    return y + global.beamos_eye_places_y[beamos_eye_place()];
 
   return y - 19 + (dsin(-eye_a) * eye_r);
 }

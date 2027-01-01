@@ -4,9 +4,9 @@
 #macro BEAMOS_EYE_STEPS 64
 
 // Where the middle of the eye is, from the position of the Beamos
-global.beamos_eye_x = [-8, -7, -6, -5, -4, -3, -2, 0, 1, 3, 4, 5, 6, 7, 8, 9,
+global.beamos_eye_places_x = [-8, -7, -6, -5, -4, -3, -2, 0, 1, 3, 4, 5, 6, 7, 8, 9,
   10, 8, 7, 6, 5, 4, 3, 1, 0, -2, -3, -4, -5, -6, -7, -9];
-global.beamos_eye_y = [-19, -18, -17, -16, -16, -15, -15, -15, -15, -15, -15, -16, -16, -17, -18, -19,
+global.beamos_eye_places_y = [-19, -18, -17, -16, -16, -15, -15, -15, -15, -15, -15, -16, -16, -17, -18, -19,
   -20, -21, -22, -23, -23, -24, -24, -24, -24, -24, -24, -23, -23, -22, -21, -20];
 
 // Image of the eye. The ones on the right half are mirrored
