@@ -205,6 +205,10 @@ function link_check_room_transition() {
   if (obj_camera.room_transition == DIR_NONE) {
     var _door_inst = instance_place(x, y, obj_door);
 
+    // A dash can take Link out of the doorway before he gets to the edge, so check where he came from as well
+    if (_door_inst == noone && state == LINK_STATE.DASH)
+      _door_inst = instance_place(x - vx, y - vy, obj_door);
+
     if (_door_inst != noone) {
       if (house_inside) {
         if (vy > 0 && y > global.current_room.y + global.current_room.height - 30 + (floor_level * 24)) {
