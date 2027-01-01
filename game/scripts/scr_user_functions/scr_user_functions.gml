@@ -402,6 +402,7 @@ function settings_save_ini() {
     ini_write_real("Preferences", "StairPause", global.stair_pause ? 1 : 0);
     ini_write_real("Preferences", "PegasusBoots", global.pegasus_boots ? 1 : 0);
     ini_write_real("Preferences", "SwordPoke", global.sword_poke ? 1 : 0);
+    ini_write_real("Preferences", "ALttPHitbox", global.alttp_hitbox ? 1 : 0);
     alttp_enemies_save();
     ini_write_real("Preferences", "ALttPBoomerang", global.alttp_boomerang ? 1 : 0);
     ini_write_real("Preferences", "ALttPHookshot", global.alttp_hookshot ? 1 : 0);

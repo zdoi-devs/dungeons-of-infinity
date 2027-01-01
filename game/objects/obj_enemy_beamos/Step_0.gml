@@ -63,7 +63,7 @@ if (shooting) {
     lighting_update_light_visible(room_index, laser_lights[i], false);
   }
 
-  if (collision_point(_new_point_x, _new_point_y, obj_link, false, true) != noone) {
+  if (collision_point(_new_point_x, _new_point_y, link_get_hurt_inst(), false, true) != noone) {
     with (obj_link) {
       if (!shield_hit(other.id, _new_point_x, _new_point_y)) {
         link_hit(other.angle_to_link, 4, 16, other.attack);

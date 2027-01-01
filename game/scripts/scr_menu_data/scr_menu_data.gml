@@ -118,6 +118,7 @@ global.qol_options = [
   { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
   { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
+  { label: "menu.qol.alttp_hitbox", global_name: "alttp_hitbox" },
   { label: "menu.qol.alttp_boomerang", global_name: "alttp_boomerang", group: "menu.qol.items" },
   { label: "menu.qol.alttp_hookshot", global_name: "alttp_hookshot", group: "menu.qol.items" },
   { label: "menu.qol.hookshot_pull", global_name: "hookshot_pull", group: "menu.qol.items" },

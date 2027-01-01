@@ -2707,6 +2707,7 @@
     {"id":{"name":"spr_link_character_wolf","path":"sprites/spr_link_character_wolf/spr_link_character_wolf.yy",},},
     {"id":{"name":"spr_link_dead_fall_hit","path":"sprites/spr_link_dead_fall_hit/spr_link_dead_fall_hit.yy",},},
     {"id":{"name":"spr_link_hit_box","path":"sprites/spr_link_hit_box/spr_link_hit_box.yy",},},
+    {"id":{"name":"spr_link_hit_box_alttp","path":"sprites/spr_link_hit_box_alttp/spr_link_hit_box_alttp.yy",},},
     {"id":{"name":"spr_link_map","path":"sprites/spr_link_map/spr_link_map.yy",},},
     {"id":{"name":"spr_map","path":"sprites/spr_map/spr_map.yy",},},
     {"id":{"name":"spr_menu_bg","path":"sprites/spr_menu_bg/spr_menu_bg.yy",},},

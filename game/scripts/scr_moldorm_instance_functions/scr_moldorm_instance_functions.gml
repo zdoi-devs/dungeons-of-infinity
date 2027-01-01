@@ -7,7 +7,7 @@ function moldorm_check_link_hit() {
   if (obj_boss_moldorm.state == ENEMY_STATE.KILLED || obj_boss_moldorm.alttp_logic)
     exit;
 
-  var _link_inst = instance_place(x, y, obj_link);
+  var _link_inst = instance_place(x, y, link_get_hurt_inst());
   if (_link_inst != noone) {
     with (obj_link) {
       link_hit(point_direction(other.x, other.y, x, y), 2, 12, 2.75);
@@ -287,7 +287,7 @@ function moldorm_check_link_bounce() {
 
   if (stun_frames > 0 || obj_link.bounce_back || obj_link.state == LINK_STATE.HIT)
     exit;
-  if (!obj_collision(x, y, obj_link, floor_level))
+  if (!obj_collision(x, y, link_get_hurt_inst(), floor_level))
     exit;
 
   moldorm_squeeze_head();

@@ -40,12 +40,37 @@ function link_unblock_stairs() {
   }
 }
 
+/// @function link_update_hit_box(_x, _y)
+/// @desc Moves the area in which enemies hurt Link, and gives it the size that the "ALttP Hitbox" option asks for.
+/// @self Id.Instance
+/// @param {Real} _x X position of Link
+/// @param {Real} _y Y position of Link
+function link_update_hit_box(_x, _y) {
+  hit_box.x = _x;
+  hit_box.y = _y;
+  hit_box.floor_level = floor_level;
+  hit_box.mask_index = global.alttp_hitbox ? spr_link_hit_box_alttp : spr_link_hit_box;
+}
+
+/// @function link_get_hurt_inst()
+/// @desc Returns what attacks with a collision check of their own have to touch to hurt Link. A Link to the Past
+/// uses the same small area for all of them, while this game uses all of Link without the option.
+/// @return {Id.Instance} Link or his hit box
+function link_get_hurt_inst() {
+  if (!global.alttp_hitbox)
+    return obj_link.id;
+
+  with (obj_link)
+    link_update_hit_box(x, y);
+
+  return obj_link.hit_box;
+}
+
 /// @function link_check_enemies()
 /// @desc Checks whether Link is touching an enemy and applies its attack.
 /// @self Id.Instance
 function link_check_enemies() {
-  hit_box.x = x + vx;
-  hit_box.y = y + vy;
+  link_update_hit_box(x + vx, y + vy);
 
   if (cape)
     exit;
@@ -110,7 +135,9 @@ function link_check_enemies() {
     }
   }
 
-  _inst = instance_place(x, y, obj_projectile);
+  with (link_get_hurt_inst()) {
+    _inst = instance_place(x, y, obj_projectile);
+  }
   if (_inst != noone) {
     if (_inst.enemy && _inst.floor_level == floor_level) {
       var _shield_hit = shield_hit(_inst, _inst.x, _inst.y);
