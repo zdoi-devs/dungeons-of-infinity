@@ -574,6 +574,7 @@ function link_check_items() {
           var _amount = global.item_data[_item_inst.class].Type == ITEM_TYPE.INV_CHRG ? _item_inst.Amount : max(_item_inst.Amount, 1);
           var _get_dialogue = _item_inst.get_show_dialogue && item_get_dialogue_class(_item_inst.class) && _item_inst.from != ITEM_FROM.INVENTORY && state != LINK_STATE.STAR && state != LINK_STATE.SWORD_SPIN;
 
+          dash_item_dialogue = true; // item_get() can already open a dialogue box
           var _item_got = item_get(_item_inst.class, _item_inst.Index, _amount);
 
           if (_item_got) {
@@ -582,6 +583,7 @@ function link_check_items() {
             }
 
             curse_get_item_uncurse_msg(_item_inst.class, _item_inst.Index);
+            dash_item_dialogue = (global.db_inst != noone);
 
             if (_item_inst.get_sound != noone && !_playing_get_sound && !sound_is_playing(SND_ANTIDOTE)) {
               sound_play(_item_inst.get_sound);
@@ -589,6 +591,8 @@ function link_check_items() {
             }
             instance_destroy(_item_inst);
           } else {
+            dash_item_dialogue = false;
+
             if (_picked_with_sword) {
               switch (_item_inst.class) {
                 case ITEM_CLASS.MAP:

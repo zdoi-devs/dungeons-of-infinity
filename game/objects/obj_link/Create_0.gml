@@ -195,6 +195,7 @@ dash_progress = -infinity; // Farthest position that Link reached in this dash, 
 dash_stuck_frames = 0; // Frames since then
 dash_was_diagonal = false; // Two directions were pressed in the last frame
 dash_resume = false; // He goes on running in the next room
+dash_item_dialogue = false; // The open dialogue box is about an item he picked up, so he goes on running after it
 dash_dust = noone;
 dash_bonk_z = 0; // Height above the floor after running into a wall
 dash_bonk_z_speed = 0;

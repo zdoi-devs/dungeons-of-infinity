@@ -222,8 +222,11 @@ function dialogue_box_update_question() {
 function dialogue_box_close() {
   if (!instance_exists(obj_inventory)) {
     global.paused = false;
-    with (obj_link)
-      link_update_state(LINK_STATE.STANDING);
+    with (obj_link) {
+      link_close_menu();
+      if (ds_queue_empty(global.db_msg_box_queue))
+        dash_item_dialogue = false; // Otherwise the next message opens right away
+    }
   } else {
     // The game stays paused, because the inventory is still open
     with (obj_link)

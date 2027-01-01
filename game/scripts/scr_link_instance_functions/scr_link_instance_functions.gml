@@ -1348,15 +1348,16 @@ function link_open_menu() {
 }
 
 /// @function link_open_dialogue()
-/// @desc Stops Link while a dialogue box is open. The info of an item in the inventory does not end his dash.
+/// @desc Stops Link while a dialogue box is open. The info of an item in the inventory, or of one he just picked
+/// up, does not end his dash.
 /// @self Id.Instance
 function link_open_dialogue() {
-  if (state != LINK_STATE.DASH || !instance_exists(obj_inventory))
+  if (state != LINK_STATE.DASH || bounce_back || (!instance_exists(obj_inventory) && !dash_item_dialogue))
     link_update_state(LINK_STATE.DIALOGUE);
 }
 
 /// @function link_close_menu()
-/// @desc Gives the player control over Link again after a menu. If he was dashing, he goes on.
+/// @desc Gives the player control over Link again after a menu or a dialogue box. If he was dashing, he goes on.
 /// @self Id.Instance
 function link_close_menu() {
   if (state != LINK_STATE.DASH) {
@@ -1372,6 +1373,10 @@ function link_close_menu() {
   }
   if (!global.pegasus_boots)
     link_update_state(LINK_STATE.STANDING);
+
+  // He can have a different sword now
+  with (obj_sword)
+    sprite_index = asset_get_index("spr_sword" + string(global.inventory.ItemData[ITEM_CLASS.SWORD].Index));
 }
 
 /// @function link_end_room_transition()
