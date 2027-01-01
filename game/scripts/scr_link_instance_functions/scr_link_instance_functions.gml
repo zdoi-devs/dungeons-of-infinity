@@ -871,8 +871,8 @@ function link_step_wall_poke() {
 }
 
 /// @function link_hit_wall_with_sword()
-/// @desc Shows a spark at the tip of Link's sword, and plays how the wall sounds. Closed doors sound hollow, even
-/// if they are hidden.
+/// @desc Shows a spark at the tip of Link's sword, and plays how the wall sounds. Closed doors sound hollow, and so do
+/// hidden ones with the Pendant of Secrets.
 /// @self Id.Instance
 function link_hit_wall_with_sword() {
   var _spark_inst = instance_create_layer(x + global.wall_poke_spark_x[facing], y + global.wall_poke_spark_y[facing],

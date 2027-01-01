@@ -626,7 +626,8 @@ function link_can_push_block() {
 }
 
 /// @function link_touches_door_wall()
-/// @desc Checks whether the wall in front of Link's center closes a door. Call it after the wall checks.
+/// @desc Checks whether the wall in front of Link's center closes a door. Hidden doors, which bombs open, only count
+/// with the Pendant of Secrets. Call it after the wall checks.
 /// @self Id.Instance
 /// @return {Bool} True if it does
 function link_touches_door_wall() {
@@ -638,12 +639,28 @@ function link_touches_door_wall() {
     if (!_wall_inst.is_door_entrance)
       continue;
 
+    if (wall_closes_hidden_door(_wall_inst) && !pendant_check(PENDANT.SECRETS))
+      continue;
+
     if (dir_to_x(facing) == 0) {
       if (_center_x >= _wall_inst.bbox_left && _center_x <= _wall_inst.bbox_right)
         return true;
     } else if (_center_y >= _wall_inst.bbox_top && _center_y <= _wall_inst.bbox_bottom) {
       return true;
     }
+  }
+
+  return false;
+}
+
+/// @function wall_closes_hidden_door(_wall_inst)
+/// @desc Checks whether a wall belongs to a hidden door that is still closed, cracked or not.
+/// @param {Id.Instance} _wall_inst Wall to check
+/// @return {Bool} True if it does
+function wall_closes_hidden_door(_wall_inst) {
+  with (obj_door) {
+    if (wall_inst == _wall_inst)
+      return Status == DOOR_STATUS.SECRET_CLOSED;
   }
 
   return false;
