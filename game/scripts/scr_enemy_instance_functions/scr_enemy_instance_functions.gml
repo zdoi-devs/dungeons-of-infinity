@@ -217,6 +217,28 @@ function enemy_hit_push_back(_weapon) {
   enemy_update_state(ENEMY_STATE.PUSH_BACK);
 }
 
+/// @function enemy_recoil_link()
+/// @desc Knocks Link away from an enemy that he just hit with his sword, like heavy enemies do in A Link to the Past.
+/// Call it every frame, after the Step event of obj_enemy.
+/// @self Id.Instance
+function enemy_recoil_link() {
+  if (!hit_started || hit_link_weapon_class != LINK_WEAPON_CLASS.SWORD || stop_watch || state == ENEMY_STATE.FROZEN || state == ENEMY_STATE.STONE)
+    exit;
+
+  var _dir = point_direction(x, y, obj_link.x, obj_link.y);
+  with (obj_link) {
+    switch (state) {
+      case LINK_STATE.STAR:
+      case LINK_STATE.HIT:
+      case LINK_STATE.FALLING:
+      case LINK_STATE.FALLING_OVER_EDGE:
+        break;
+      default:
+        link_bounce_back(_dir, ENEMY_RECOIL_LINK_SPEED, ENEMY_RECOIL_LINK_FRAMES, false);
+    }
+  }
+}
+
 /// @function enemy_hit_shock_link()
 /// @desc Shocks Link for touching an electric enemy. Call it with Link as other.
 /// @self Id.Instance

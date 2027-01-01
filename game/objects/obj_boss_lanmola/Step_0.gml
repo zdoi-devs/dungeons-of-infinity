@@ -11,6 +11,9 @@ if (global.paused) {
   exit;
 }
 
+if (obj_boss_lanmola_c.alttp_logic && !obj_boss_lanmola_c.hit[section_index] && !obj_boss_lanmola_c.destroyed[section_index])
+  enemy_recoil_link();
+
 if (hit_started && hit_link_weapon_effect > 0 && !obj_boss_lanmola_c.hit[section_index] && !obj_boss_lanmola_c.destroyed[section_index]) {
   obj_boss_lanmola_c.hit[section_index] = true;
   obj_boss_lanmola_c.energy[section_index] = energy;

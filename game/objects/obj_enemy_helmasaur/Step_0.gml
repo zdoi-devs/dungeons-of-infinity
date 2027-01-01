@@ -2,6 +2,9 @@
 
 event_inherited();
 
+if (alttp_logic)
+  enemy_recoil_link();
+
 if (knock_back_done || pushback_done || stun_done) {
   enemy_update_state(ENEMY_STATE.WALKING);
   if (!alttp_logic)
