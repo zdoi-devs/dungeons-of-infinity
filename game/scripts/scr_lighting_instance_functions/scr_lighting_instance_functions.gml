@@ -137,6 +137,7 @@ function lighting_update_light_pos(_room_index, _light_index, _x, _y) {
 
   CURRENT_ROOM.lights_pos[_array_pos] = _x;
   CURRENT_ROOM.lights_pos[_array_pos + 1] = _y;
+  CURRENT_ROOM.lights_changed = true;
 }
 
 /// @function lighting_update_light_rgb(_room_index, _light_index, _rgb)
@@ -158,6 +159,8 @@ function lighting_update_light_rgb(_room_index, _light_index, _rgb) {
   CURRENT_ROOM.lights_rgb_old[_array_pos] = _rgb[0];
   CURRENT_ROOM.lights_rgb_old[_array_pos + 1] = _rgb[1];
   CURRENT_ROOM.lights_rgb_old[_array_pos + 2] = _rgb[2];
+
+  CURRENT_ROOM.lights_changed = true;
 }
 
 /// @function lighting_update_light_radius(_room_index, _light_index, _radius)
@@ -172,6 +175,7 @@ function lighting_update_light_radius(_room_index, _light_index, _radius) {
 
   var _array_pos = _light_index * 3;
   CURRENT_ROOM.lights_pos[_array_pos + 2] = _radius;
+  CURRENT_ROOM.lights_changed = true;
 }
 
 /// @function lighting_update_light_visible(_room_index, _light_index, _status)
@@ -195,4 +199,6 @@ function lighting_update_light_visible(_room_index, _light_index, _status) {
     CURRENT_ROOM.lights_rgb[_array_pos + 1] = 0.0;
     CURRENT_ROOM.lights_rgb[_array_pos + 2] = 0.0;
   }
+
+  CURRENT_ROOM.lights_changed = true;
 }

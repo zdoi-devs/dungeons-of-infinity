@@ -102,6 +102,7 @@ if (room_transition != DIR_NONE) {
 }
 
 cam_set_pos(X, Y);
+lighting_start_frame(X, Y);
 
 bonk_shake_x = 0;
 bonk_shake_y = 0;

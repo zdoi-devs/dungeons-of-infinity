@@ -2,7 +2,6 @@
 //precision lowp int;
 
 #define BaseLightIntensity 0.0185
-#define e 2.71828
 
 #define MaxLights 48
 
@@ -27,6 +26,10 @@ uniform vec3 Lighting_LightArray_Pos0[MaxLights];	//x, y, radius
 uniform vec3 Lighting_LightArray_Pos1[MaxLights];
 uniform vec3 Lighting_LightArray_RGB0[MaxLights];
 uniform vec3 Lighting_LightArray_RGB1[MaxLights];
+uniform int Lighting_LightCount0;	//only this many lights of the arrays are used
+uniform int Lighting_LightCount1;
+uniform vec3 Lighting_Ambient0;		//all lights that are too far away to be more than their minimum
+uniform vec3 Lighting_Ambient1;
 uniform vec3 Lighting_Link_Pos;
 uniform vec3 Lighting_Link_RGB;
 
@@ -44,6 +47,11 @@ uniform bool Color_Status;
 uniform vec4 Color_Tint;
 
 
+float GetIntensity(vec3 LightPos){
+	float Distance = length(LightPos.xy - v_vPosition) / LightPos.z;
+	return max(2.2 / (1.0 + exp((Distance / 9.0) - 2.0)), BaseLightIntensity);
+}
+
 vec4 DoLighting_Room0(vec4 Pixel){ //main room, always visible
 		
 	if(!Lighting_Status.x) return Pixel;
@@ -57,20 +65,16 @@ vec4 DoLighting_Room0(vec4 Pixel){ //main room, always visible
 	
 	if(!Lighting_Status.y) return Light;
 	
-	float Distance;
-	float Intensity;	
-	
+	Light.rgb += Lighting_Ambient0;
+
     for(int i = 0; i < MaxLights; i++){
-		Distance = length(Lighting_LightArray_Pos0[i].xy - v_vPosition) / Lighting_LightArray_Pos0[i].z;
-		Intensity = max(2.2 / (1.0 + pow(e, (Distance / 9.0) - 2.0)), BaseLightIntensity);
-		Light.rgb += (Intensity * Lighting_LightArray_RGB0[i]);		
+		if(i >= Lighting_LightCount0) break;
+		Light.rgb += GetIntensity(Lighting_LightArray_Pos0[i]) * Lighting_LightArray_RGB0[i];
     }
-	
+
 	//Link's light
-	Distance = length(Lighting_Link_Pos.xy - v_vPosition) / Lighting_Link_Pos.z;
-	Intensity = max(2.2 / (1.0 + pow(e, (Distance / 9.0) - 2.0)), BaseLightIntensity);
-	Light.rgb += (Intensity * Lighting_Link_RGB);		
-		
+	Light.rgb += GetIntensity(Lighting_Link_Pos) * Lighting_Link_RGB;
+
 	return Light * Pixel;
 	
 }
@@ -88,20 +92,16 @@ vec4 DoLighting_Room1(vec4 Pixel){ //transitioning room
 	
 	if(!Lighting_Status.y) return Light;
 	
-	float Distance;
-	float Intensity;	
-	
+	Light.rgb += Lighting_Ambient1;
+
     for(int i = 0; i < MaxLights; i++){
-		Distance = length(Lighting_LightArray_Pos1[i].xy - v_vPosition) / Lighting_LightArray_Pos1[i].z;
-		Intensity = max(2.2 / (1.0 + pow(e, (Distance / 9.0) - 2.0)), BaseLightIntensity);
-		Light.rgb += (Intensity * Lighting_LightArray_RGB1[i]);		
+		if(i >= Lighting_LightCount1) break;
+		Light.rgb += GetIntensity(Lighting_LightArray_Pos1[i]) * Lighting_LightArray_RGB1[i];
     }
 
 	//Link's light
-	Distance = length(Lighting_Link_Pos.xy - v_vPosition) / Lighting_Link_Pos.z;
-	Intensity = max(2.2 / (1.0 + pow(e, (Distance / 9.0) - 2.0)), BaseLightIntensity);
-	Light.rgb += (Intensity * Lighting_Link_RGB);	
-	
+	Light.rgb += GetIntensity(Lighting_Link_Pos) * Lighting_Link_RGB;
+
 	return Light * Pixel;
 	
 }
@@ -169,7 +169,13 @@ vec4 DoPalette(vec4 Pixel){
 void main(){
 	
 	vec4 TexColor = texture2D( gm_BaseTexture, v_vTexcoord);
-	gl_FragColor = vec4(DoLighting_Room0(DoLighting_Room1(DoColor(DoPalette(TexColor)))).rgb, TexColor.a * Alpha);
+
+	vec4 Pixel = DoColor(DoPalette(TexColor));
+
+	//most of the upper tile layers is empty, so don't light what can't be seen
+	if(TexColor.a > 0.0) Pixel = DoLighting_Room0(DoLighting_Room1(Pixel));
+
+	gl_FragColor = vec4(Pixel.rgb, TexColor.a * Alpha);
 	
 }
 

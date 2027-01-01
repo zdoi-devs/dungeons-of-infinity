@@ -178,6 +178,12 @@ function dungeon_create_struct_room(_room_index) constructor {
   lights_rgb_old = array_create(MAX_ROOM_LIGHTS * 3);
   lights_unused_indexes = [];
   lights_last_index = -1;
+  lights_changed = true; // True if the lists for the shader below are out of date
+  lights_shader_frame = -1; // Value of global.lighting_frame when they were made
+  lights_shader_count = 0;
+  lights_shader_pos = [];
+  lights_shader_rgb = [];
+  lights_shader_ambient = [0, 0, 0];
 
   obstacle = -1;
 

@@ -31,7 +31,7 @@ function pixel_render_dim(_do_lighting, _do_lighting_lights, _do_palette, _palet
 /// @desc Layer script: starts the shader for the ceiling tiles.
 /// @self Id.Instance
 function pixel_render_tiles_ceiling() {
-  if (event_type == ev_draw && event_number == 0) {
+  if (event_type == ev_draw && event_number == 0 && lighting_needs_shader()) {
     pixel_render(true, false, false, noone, 0, false, 0, [0.15, 0.15, 0.15]);
   }
 }
@@ -40,7 +40,7 @@ function pixel_render_tiles_ceiling() {
 /// @desc Layer script: starts the shader for tiles that door lights should not reach.
 /// @self Id.Instance
 function pixel_render_tiles_simple() {
-  if (event_type == ev_draw && event_number == 0) {
+  if (event_type == ev_draw && event_number == 0 && lighting_needs_shader()) {
     with (obj_door) {
       if (floor_light == -1)
         continue;
@@ -63,7 +63,7 @@ function pixel_render_tiles_simple() {
 /// floor.
 /// @self Id.Instance
 function pixel_render_tiles_floor_upper() {
-  if (event_type == ev_draw && event_number == 0) {
+  if (event_type == ev_draw && event_number == 0 && lighting_needs_shader()) {
     with (obj_door) {
       if (floor_light == -1)
         continue;
@@ -136,7 +136,7 @@ function pixel_render_tiles_floor_upper() {
 /// @desc Layer script: starts the shader for the lower floor tiles, without the lights of the doors.
 /// @self Id.Instance
 function pixel_render_tiles_floor_lower() {
-  if (event_type == ev_draw && event_number == 0) {
+  if (event_type == ev_draw && event_number == 0 && lighting_needs_shader()) {
     with (obj_door) {
       if (floor_light == -1)
         continue;
