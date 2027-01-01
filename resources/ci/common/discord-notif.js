@@ -396,26 +396,44 @@ class PullRequestEvent extends GitHubEvent {
     // Requested Reviewers
     let reviewers = []
     if (event?.requested_reviewer) {
-      let reviewer_name = event.requested_reviewer.login
-      let reviewer_link = ""
-      const member = await get_discord_member(reviewer_name)
-      if (member && member?.id) {
-        reviewer_link = `<@${member.id}>`
-        reviewer_name = "*"
-      }
-      reviewer_link += `[\`${reviewer_name}\`](https://github.com/${event.requested_reviewer.login})`
-      reviewers.push(reviewer_link)
-    }
-    if (pr?.requested_reviewers) {
-      for (let reviewer of pr.requested_reviewers) {
-        let reviewer_name = reviewer.login
+      let reviewer_name = event.requested_reviewer?.login
+      if (reviewer_name) {
         let reviewer_link = ""
         const member = await get_discord_member(reviewer_name)
         if (member && member?.id) {
           reviewer_link = `<@${member.id}>`
           reviewer_name = "*"
         }
-        reviewer_link += `[\`${reviewer_name}\`](https://github.com/${reviewer.login})`
+        reviewer_link += `[\`${reviewer_name}\`](https://github.com/${event.requested_reviewer.login})`
+        reviewers.push(reviewer_link)
+      }
+    }
+    if (pr?.requested_reviewers) {
+      for (let reviewer of pr.requested_reviewers) {
+        let reviewer_name = reviewer?.login
+        if (reviewer_name) {
+          let reviewer_link = ""
+          const member = await get_discord_member(reviewer_name)
+          if (member && member?.id) {
+            reviewer_link = `<@${member.id}>`
+            reviewer_name = "*"
+          }
+          reviewer_link += `[\`${reviewer_name}\`](https://github.com/${reviewer.login})`
+          reviewers.push(reviewer_link)
+        }
+      }
+    }
+    if (event?.requested_team && event?.organization) {
+      let reviewer_org = event.organization.login
+      let reviewer_name = event.requested_team?.slug ?? event.requested_team?.name
+      if (reviewer_name) {
+        let reviewer_link = ""
+        const member = await get_discord_member(reviewer_name)
+        if (member && member?.id) {
+          reviewer_link = `<@${member.id}>`
+          reviewer_name = "*"
+        }
+        reviewer_link += `[\`${reviewer_org}/${reviewer_name}\`](https://github.com/orgs/${reviewer_org}/teams/${reviewer_name})`
         reviewers.push(reviewer_link)
       }
     }
