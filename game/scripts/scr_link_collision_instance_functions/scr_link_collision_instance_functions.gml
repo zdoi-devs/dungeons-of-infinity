@@ -291,19 +291,7 @@ function link_check_doors() {
   if (_door_inst != noone) {
     last_door_id = _door_inst;
 
-    // Check for locked doors
-    if (_door_inst.Status == DOOR_STATUS.LOCKED) {
-      if (global.level.Index == DUNGEON_LEVEL.VILLAGE && obj_camera.dungeon_grid_x == 3 && obj_camera.dungeon_grid_y == 2) {
-        if (inventory_item_exists(ITEM_CLASS.SPECIAL_KEY))
-          link_unlock_door(_door_inst, ITEM_CLASS.SPECIAL_KEY);
-      } else {
-        if (global.inventory.ItemData[ITEM_CLASS.MASTER_KEY].Owns[0]) {
-          link_unlock_door(_door_inst, ITEM_CLASS.MASTER_KEY);
-        } else if (global.inventory.ItemData[ITEM_CLASS.KEY].Amount > 0) {
-          link_unlock_door(_door_inst);
-        }
-      }
-    }
+    link_try_unlock_door(_door_inst);
 
     if (_door_inst.Status == DOOR_STATUS.EXIT) {
       if (_door_inst.Location == "Top" && y < _door_inst.y + 24) {
@@ -400,6 +388,24 @@ function link_check_doors() {
         }
       }
     }
+  }
+}
+
+/// @function link_try_unlock_door(_door_inst)
+/// @desc Unlocks a door if it is locked and Link has a key for it.
+/// @self Id.Instance
+/// @param {Id.Instance} _door_inst Door to work on
+function link_try_unlock_door(_door_inst) {
+  if (_door_inst.Status != DOOR_STATUS.LOCKED || _door_inst.unlock)
+    exit;
+
+  if (global.level.Index == DUNGEON_LEVEL.VILLAGE && obj_camera.dungeon_grid_x == 3 && obj_camera.dungeon_grid_y == 2) {
+    if (inventory_item_exists(ITEM_CLASS.SPECIAL_KEY))
+      link_unlock_door(_door_inst, ITEM_CLASS.SPECIAL_KEY);
+  } else if (global.inventory.ItemData[ITEM_CLASS.MASTER_KEY].Owns[0]) {
+    link_unlock_door(_door_inst, ITEM_CLASS.MASTER_KEY);
+  } else if (global.inventory.ItemData[ITEM_CLASS.KEY].Amount > 0) {
+    link_unlock_door(_door_inst);
   }
 }
 
@@ -756,6 +762,29 @@ function link_dash_find_slide() {
   return undefined;
 }
 
+/// @function link_dash_waits_for_door()
+/// @desc Checks whether Link runs into a door that is being unlocked, and unlocks it if he has a key. He has to be
+/// exactly in front of it, like in A Link to the Past.
+/// @self Id.Instance
+/// @return {Bool} True if he can go on running once it is open
+function link_dash_waits_for_door() {
+  // wall_collision() looks this far ahead at full speed, so it can stop him before link_check_doors() finds the door
+  var _ahead_x = dir_to_x(facing) * (DASH_SPEED + 1);
+  var _ahead_y = dir_to_y(facing) * (DASH_SPEED + 1);
+  var _door_inst = instance_place(x + _ahead_x, y + _ahead_y, obj_door);
+  if (_door_inst == noone || _door_inst.wall_inst == noone)
+    return false;
+
+  link_try_unlock_door(_door_inst);
+  if (!_door_inst.unlock)
+    return false;
+
+  // The doorway is exactly as wide as Link
+  if (_ahead_x == 0)
+    return round(bbox_left) == round(_door_inst.wall_inst.bbox_left);
+  return round(bbox_top) == round(_door_inst.wall_inst.bbox_top);
+}
+
 /// @function link_step_dash_walls()
 /// @desc Ends a dash at a wall. If only a corner of Link hits it, he slides around it instead. Call it after
 /// the wall checks, which stop him.
@@ -767,6 +796,12 @@ function link_step_dash_walls() {
 
   if (dash_charge >= 0)
     exit;
+
+  var _stopped = ((dir_to_x(facing) != 0 ? vx : vy) == 0);
+  if (_stopped && link_dash_waits_for_door()) {
+    dash_stuck_frames = 0;
+    exit;
+  }
 
   // Whatever holds Link back, he never runs on the spot for longer than it takes to slide around a corner
   var _progress = (x * dir_to_x(facing)) + (y * dir_to_y(facing));
@@ -781,7 +816,7 @@ function link_step_dash_walls() {
     }
   }
 
-  if ((dir_to_x(facing) != 0 ? vx : vy) != 0)
+  if (!_stopped)
     exit;
 
   // Walking leaves Link between two pixels, but doors are exactly as wide as he is, and walls are on whole pixels
