@@ -102,7 +102,8 @@ global.qol_options = [
   { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
   { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
-  { label: "menu.qol.alttp_lanmolas", global_name: "alttp_lanmolas", group: "menu.qol.enemies" }
+  { label: "menu.qol.alttp_lanmolas", global_name: "alttp_lanmolas", group: "menu.qol.enemies" },
+  { label: "menu.qol.alttp_moldorm", global_name: "alttp_moldorm", group: "menu.qol.enemies" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

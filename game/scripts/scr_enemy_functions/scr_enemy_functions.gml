@@ -285,3 +285,46 @@ function item_from_enemy_size(_size) {
       return ITEM_FROM.ENEMY_LARGE;
   }
 }
+
+/// @function enemy_steer(_distance_x, _distance_y, _speed)
+/// @desc Returns the speed towards a point like A Link to the Past does: full speed along the longer axis,
+/// and a whole number along the other. This is why its enemies do not move in perfectly straight lines.
+/// @param {Real} _distance_x Whole pixels to the target
+/// @param {Real} _distance_y Whole pixels to the target
+/// @param {Real} _speed Full speed in 1/16 pixels per frame
+/// @return {Struct} Speed in 1/16 pixels per frame, as vx and vy
+function enemy_steer(_distance_x, _distance_y, _speed) {
+  var _w = abs(_distance_x);
+  var _h = abs(_distance_y);
+  var _longer = max(_w, _h);
+
+  // On the exact spot, the original moves at full speed along both axes
+  var _slower = _longer == 0 ? _speed : (_speed * min(_w, _h)) div _longer;
+
+  return {
+    vx: (_w >= _h ? _speed : _slower) * (_distance_x < 0 ? -1 : 1),
+    vy: (_w >= _h ? _slower : _speed) * (_distance_y < 0 ? -1 : 1)
+  };
+}
+
+/// @function enemy_get_turn_angle(_vx, _vy)
+/// @desc Returns which of the 16 angles of A Link to the Past belongs to a speed. The steps are uneven, as in
+/// the original.
+/// @param {Real} _vx Horizontal speed in 1/16 pixels per frame
+/// @param {Real} _vy Vertical speed on the screen in 1/16 pixels per frame
+/// @return {Real} Angle from 0 to 15, clockwise. 0 is right, 4 is down
+function enemy_get_turn_angle(_vx, _vy) {
+  static _steps = [0, 0, 1, 1, 1, 2, 2, 2];
+
+  var _is_horizontal = abs(_vx) >= abs(_vy);
+  var _step = _steps[min(min(abs(_vx), abs(_vy)) div 4, 7)];
+
+  // Turn from the closest straight direction towards the other axis
+  var _angle;
+  if (_is_horizontal)
+    _angle = (_vx < 0 ? 8 : 0) + ((_vx < 0) == (_vy < 0) ? _step : -_step);
+  else
+    _angle = (_vy < 0 ? 12 : 4) - ((_vx < 0) == (_vy < 0) ? _step : -_step);
+
+  return (_angle + 16) mod 16;
+}

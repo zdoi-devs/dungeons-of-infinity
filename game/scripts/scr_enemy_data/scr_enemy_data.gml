@@ -53,6 +53,9 @@ enum ENEMY_TRANSFORMATION {
 
 #macro PAUSE_CHECK if(global.paused || state == ENEMY_STATE.KNOCK_BACK || state == ENEMY_STATE.PUSH_BACK || state == ENEMY_STATE.STUNNED || state == ENEMY_STATE.FROZEN || state == ENEMY_STATE.ON_FIRE || state == ENEMY_STATE.STONE) { obj_pause(); exit; } else image_speed = last_image_speed
 
+// Speeds taken from A Link to the Past are in 1/16 pixels per frame, like on the Super Nintendo
+#macro ENEMY_SUBPIXELS 16
+
 // Knockback colors
 #macro KNOCKBACK_RED [1.0,0.0,0.0]
 #macro KNOCKBACK_GREEN [0.0,1.0,0.0]

@@ -5,6 +5,12 @@ if (!show_head)
 
 moldorm_pixel_render();
 
+if (is_alttp) {
+  moldorm_draw_head_alttp();
+  shader_reset();
+  exit;
+}
+
 draw_self();
 
 var _a1 = dir + 20;

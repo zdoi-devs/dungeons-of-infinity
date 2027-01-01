@@ -6,7 +6,6 @@ enum LANMOLA_LEAP {
   DIVE // Past the target, falling until it is underground
 }
 
-#macro LANMOLA_SUBPIXELS 16
 #macro LANMOLA_LEAP_SPEED 10
 #macro LANMOLA_LEAP_VZ 24 // Upwards speed when it comes out of the ground
 #macro LANMOLA_WIGGLE_VZ 16 // Fastest it moves up and down in the air

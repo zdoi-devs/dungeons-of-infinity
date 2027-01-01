@@ -79,7 +79,7 @@ function lanmola_leap_init() {
 function lanmola_leap_step() {
   var _log = obj_boss_lanmola_c.leap_log[section_index];
 
-  z += leap_vz / LANMOLA_SUBPIXELS;
+  z += leap_vz / ENEMY_SUBPIXELS;
 
   switch (leap_state) {
     case LANMOLA_LEAP.WIGGLE:
@@ -98,7 +98,7 @@ function lanmola_leap_step() {
         leap_state = LANMOLA_LEAP.DIVE;
 
       // Also in the frame it arrives, so the last pixels decide which way it dives
-      var _speed = lanmola_steer(_distance_x, _distance_y);
+      var _speed = enemy_steer(_distance_x, _distance_y, LANMOLA_LEAP_SPEED);
       leap_vx = _speed.vx;
       leap_vy = _speed.vy;
       break;
@@ -110,9 +110,9 @@ function lanmola_leap_step() {
   }
 
   // The parent's Step event moves it. It also stops enemies that were hit, so set the speed every frame
-  vx = leap_vx / LANMOLA_SUBPIXELS;
-  vy = leap_vy / LANMOLA_SUBPIXELS;
-  angle = lanmola_get_angle(leap_vx, leap_vy - leap_vz);
+  vx = leap_vx / ENEMY_SUBPIXELS;
+  vy = leap_vy / ENEMY_SUBPIXELS;
+  angle = enemy_get_turn_angle(leap_vx, leap_vy - leap_vz);
   obj_set_y(y_base);
 
   array_push(_log, { x: floor(x), y_base: floor(y_base), z: floor(z), angle: angle });
