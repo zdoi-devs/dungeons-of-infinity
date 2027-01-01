@@ -1307,8 +1307,7 @@ function item_drop(_x, _y, _item_class, _item_index, _amount, _spawn_from) {
 
   switch (_item_class) {
     case ITEM_CLASS.SHIELD:
-      // Fix shadows here. since upgradeable items have their index increased in the create event, and here it resets it back to the original index after drop, some shadows are the wrong ones.
-      // A solution would be to have a function that sets the shadow for any object with any index
+      // The create event picks the shadow for a higher index than the one the dropped item ends up with, so pick it again
       _dropped_inst.shadow_spr = (_dropped_inst.Index == 0 ? spr_shadow_medium : spr_shadow_large);
       break;
   }

@@ -68,7 +68,7 @@ if (!_key_left && !_key_right && !_key_up && !_key_down) {
   var _x_dir = _key_right - _key_left;
   var _y_dir = _key_down - _key_up;
   var _dir = point_direction(x, y_base, x + _x_dir, y_base + _y_dir);
-  // Not sure why, when 45 degrees, the Speed seems much less. vx & vy are calculated properly. So add more speed when going diagonal
+  // Diagonal throws look slower than straight ones at the same speed, so make them faster
   var _adjusted_speed = travel_speed + (_x_dir != 0 && _y_dir != 0 ? 1.5 : 0);
   vx = lengthdir_x(_adjusted_speed, _dir);
   vy = lengthdir_y(_adjusted_speed, _dir);

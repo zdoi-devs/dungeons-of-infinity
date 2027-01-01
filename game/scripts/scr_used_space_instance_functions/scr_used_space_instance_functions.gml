@@ -10,8 +10,7 @@
 /// @param {Real} [_max_tile_w] Maximum width in tiles
 /// @return {Bool} True if one fits
 function platform_verify(_room_index, _in_section, _unused_zone, _max_tile_w = 14) {
-  // Altars are now part of the Platform family. Platforms can be altars, floor shops, etc.
-  // Code below still says Altar for everything, but think of the following as Platforms
+  // Platforms can be altars, floor shops, etc. The code below calls all of them altars
   // Check all altars in template and set dimensions into global.altar_data if valid
 
   var _altars_array = CURRENT_ROOM.Template[$ "Sections"][CURRENT_ROOM.Section_ID][$ "Altars"];

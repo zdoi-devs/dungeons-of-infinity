@@ -7,7 +7,7 @@ if (uses_alttp_lighting != global.alttp_lighting) {
     lighting_set_torch(!uses_alttp_lighting);
 }
 
-// Link was too far away, see lighting_clear_far_torches(). Torches of a puzzle never go out
+// Torches without any burning time left go out, except for those of a puzzle
 if (lit && !is_switch && uses_alttp_lighting && lighting_get_burning_index() == -1)
   lighting_set_torch(false);
 

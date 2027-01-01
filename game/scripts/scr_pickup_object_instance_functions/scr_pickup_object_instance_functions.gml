@@ -27,7 +27,7 @@ function pickup_obj_init_throw() {
   z = 18;
   vz = vz_init;
 
-  mask_index = sprite_index; // It was set to empty mask when Link picked up item, so set it back
+  mask_index = sprite_index; // It has no mask while Link holds it
 
   state = PICKUP_OBJ_STATE.TRAVELLING;
 }

@@ -5,7 +5,7 @@ event_inherited();
 collision_list = ds_list_create();
 
 if (room_index == -1) {
-  instance_destroy(id); // fail-safe, sometimes effect would be located out of room index map and return -1, which would cause the game to crash
+  instance_destroy(id); // It can appear outside of the room index map, where the code below would crash
   exit;
 }
 

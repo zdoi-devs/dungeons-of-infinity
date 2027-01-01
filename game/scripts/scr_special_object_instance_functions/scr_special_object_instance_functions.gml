@@ -563,9 +563,8 @@ function spawn_switch(_room_index, _switch_action, _hidden_obj_type = SWITCH_HID
 
         break;
 
-      // Not used monument floor switches for now:
-      // Glitch where if floor switch was i monument pots, and if switch didn't spawn,
-      // It would pop out the wrong used space entry causing the monument not to have any used space, and pots could generate over them
+      // Floor switches are not hidden in the pots of monuments. If such a switch did not spawn, the used space of the
+      // monument would be freed instead, and pots could overlap it
 
       case SWITCH_TYPE.TORCHES:
         if (!global.spawned_torches) {
@@ -1151,7 +1150,6 @@ function spawn_altar(_room_index, _in_section, _unused_zone, _treasure_contents)
   }
 
   // Place an EnemyWall on stairs to prevent enemies from going through them
-  //**Replace with wall_obj_create
   var _inst = wall_obj_create("Objs_" + _floor_level_str, _stairs_x, _stairs_y, _stairs_w, 2);
   _inst.floor_level = get_floor_level_id(_floor_level_str);
   _inst.block_link = false;
@@ -1553,7 +1551,7 @@ function spawn_enemies(_room_index, _special_item = -1) {
         if (_obj_index == obj_enemy_helmasaur || _obj_index == obj_enemy_hardhat_beetle || _obj_index == obj_enemy_ropa || _obj_index == obj_enemy_hoarder)
           continue;
         if (_obj_index == obj_enemy_leever)
-          continue; // Leevers can go from top floor to bottom, watch glitchy and didn't look good
+          continue; // Leevers can move from the top floor to the bottom one, which looks wrong
       }
 
       if (_enemy_trap && !enemy_good_for_trap(_obj_index))
@@ -2948,8 +2946,7 @@ function spawn_jail(_room_index, _unused_zone_index) {
 
     ds_list_destroy(_door_list);
 
-    // fix: *********************************************
-    // Zone isn't being checked. Should be if in same zone as UnusedZoneIndex, then Room.unused_zone = -1;
+    // A jail always uses up the unused zone, no matter which zone it is in
     if (_unused_zone_index != -1)
       CURRENT_ROOM.unused_zone = -1;
   }

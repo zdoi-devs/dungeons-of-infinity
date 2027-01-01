@@ -1,7 +1,7 @@
 /// @description obj_enemy_buzz Create Event - Buzz, which hops around and bounces off walls
 
-// Mask shouldn't be full image, it was 16x16, but in some rare cases buzz could slip through walls when in 16 wide cracks next to monuments.
-// Setting the mask to 14x14 solved this. Not sure what the issue is, something with collision
+// The collision masks of its sprites are 14x14 instead of 16x16. With the full size, it can slip through walls in
+// gaps that are 16 pixels wide, such as those next to monuments
 
 event_inherited();
 

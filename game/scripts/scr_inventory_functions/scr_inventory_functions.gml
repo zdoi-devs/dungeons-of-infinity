@@ -88,7 +88,6 @@ function inventory_add(_item_class, _item_index, _amount = 1, _slot = [-1, -1]) 
   var _inventory_item_data = global.inventory.ItemData[_item_class];
 
   // An amount below 0 would make items disappear: adding 1 to -1 gives 0, which deletes the slot below.
-  // Coupons were once lost, probably because of this
   _inventory_slot.Amount = max(_inventory_slot.Amount, 0);
 
   var _max_amount = inventory_max_amount(_item_class, _item_index);

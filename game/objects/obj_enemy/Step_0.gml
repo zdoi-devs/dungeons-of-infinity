@@ -77,7 +77,7 @@ if (obj_camera.room_transition == DIR_NONE && contain_in_room) {
 obj_set_y(y_base + vy);
 
 if (!_collision_success) {
-  // Got stuck in the wall, very rare case. Set obj to old position and kill it
+  // It is stuck in a wall, so move it back to its last position and destroy it
   x = old_pos_x;
   obj_set_y(old_pos_y);
   var _inst = instance_create_layer(obj_center_x(), obj_center_y(), "ObjsHighest", obj_enemy_destroy);

@@ -379,8 +379,8 @@ function enemy_stopwatch_item_allowed() {
 /// @param {Enum.ENEMY_STATE} _new_state State to switch to
 /// @param {Any} [_variable] Extra value for states that need one
 function enemy_update_state(_new_state, _variable = 0) {
-  // Fix for rare stopwatch bug. Sometimes enemies' alarms would be right at 0 when they were transformed, causing their alarm code to run anyways(usually switching states), so the stone state would cancel itself.
-  // This only lets certain states relating to hitting/destroying, etc to be updated if they are stoned. This might apply to other states like fire, etc, but I haven't witnessed this yet
+  // An alarm that is already at 0 still runs after the enemy was frozen, and would switch it to another state. So only
+  // the states for hitting and destroying it can replace the frozen state
   if (state == ENEMY_STATE.FROZEN) {
     switch (_new_state) {
       default:
@@ -1190,7 +1190,7 @@ function enemy_state_jump() {
       dir = vx >= 0 ? 1 : -1;
       wall_collide_bounce = true;
       wall_collide_bounce_new_v_factor = 0.25;
-      mask_index = spr_enemy_chicken; // MI was empty while Link was holding, so have to reset it;
+      mask_index = spr_enemy_chicken; // It has no mask while Link holds it
       obj_set_image_speed(1);
       sound_play(SND_CHICKEN);
       sound_play(SND_CHICKEN_FLY);

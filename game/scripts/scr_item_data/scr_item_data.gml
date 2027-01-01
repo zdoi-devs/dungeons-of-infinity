@@ -165,7 +165,7 @@ function items_init_data() {
   item_data_init(ITEM_CLASS.BOMBS,       ITEM_TYPE.INV_STK,    1, 1, 1, 5, 0);
   item_data_init(ITEM_CLASS.BOOMERANG,   ITEM_TYPE.INV_BOOL,   1, 0, 1, 0, 0);
   item_data_init(ITEM_CLASS.BOW,         ITEM_TYPE.INV_UPG,    1, 0, 1, 8, 5);
-  item_data_init(ITEM_CLASS.CANE,        ITEM_TYPE.INV_CHRG,   1, 0, 1, 8, 6); // Not used anymore, but keeping it there and all code relating to cane in case it gets added in the future
+  item_data_init(ITEM_CLASS.CANE,        ITEM_TYPE.INV_CHRG,   1, 0, 1, 8, 6); // Not used in the game. It and its code are kept so that it can be added
   item_data_init(ITEM_CLASS.CAPE,        ITEM_TYPE.INV_BOOL,   1, 1, 1, 0, 8);
   item_data_init(ITEM_CLASS.COMPASS,     ITEM_TYPE.INV_BOOL,   0, 0, 1, 4, 0);
   item_data_init(ITEM_CLASS.COUPON,      ITEM_TYPE.INV_STK,    1, 0, 1, 6, 2);

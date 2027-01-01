@@ -66,7 +66,7 @@ function user_verify_integrity() {
   } else {
     variable_struct_set(_user, "Stats", array_create(global.stat_count));
   }
-  // Runs that were continued from a save could store an incomplete personal best
+  // The save can hold an incomplete personal best, which nothing can be compared with
   if (is_array(_user.Stats[STAT.PERSONAL_BEST_SPLITS]) && array_length(_user.Stats[STAT.PERSONAL_BEST_SPLITS]) != SPLIT_COUNT) {
     _user.Stats[STAT.PERSONAL_BEST_SPLITS] = 0;
   }

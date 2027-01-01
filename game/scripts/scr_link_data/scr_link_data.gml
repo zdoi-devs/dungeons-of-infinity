@@ -72,7 +72,7 @@ enum LINK_WEAPON_CLASS {
 #macro DASH_SOUND_FRAMES 8
 #macro DASH_SPEED 4
 #macro DASH_SPEED_WATER 3
-#macro DASH_CORNER_SIZE 10 // How much of Link's 16 pixels may hit a wall for him to slide around it. Originally 7
+#macro DASH_CORNER_SIZE 10 // How much of Link's 16 pixels may hit a wall for him to slide around it. 7 in A Link to the Past
 #macro DASH_STUCK_FRAMES 16 // Frames without getting ahead until Link bounces off. More than DASH_CORNER_SIZE
 #macro DASH_BONK_SPEED 1.5
 #macro DASH_BONK_Z_SPEED 2.25

@@ -1,7 +1,7 @@
 /// @function alt_tab_check()
 /// @desc Works around vsync turning off after switching to another window and back.
 function alt_tab_check() {
-  // Fix for alt-tab vsync bug. If alt-tab then back in game, vsync gets turned off causing unsmooth scrolling
+  // Switching to another window and back turns vsync off, which makes the scrolling uneven, so turn it on again
   var _current_win_focus = window_has_focus();
   if (!global.old_win_focus && _current_win_focus) {
     display_reset(0, true);

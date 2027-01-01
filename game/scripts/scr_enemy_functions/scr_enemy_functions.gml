@@ -70,7 +70,7 @@ function enemy_link_weapon_hit(_weapon_class, _weapon_index, _enemy_inst, _x, _y
         break;
     }
 
-    if (_weapon_class == LINK_WEAPON_CLASS.SWORD && obj_link.state == LINK_STATE.STAR) { // Sloppy fix for gurus, when hitting them while star, they would misallign themselves
+    if (_weapon_class == LINK_WEAPON_CLASS.SWORD && obj_link.state == LINK_STATE.STAR) { // Defeat enemies at once during the star power-up, because Gurus lose their alignment if they survive the hit
       energy = 1;
       hit_link_weapon_effect = 100;
     } else {

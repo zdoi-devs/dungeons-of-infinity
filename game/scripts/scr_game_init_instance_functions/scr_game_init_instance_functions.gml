@@ -2,7 +2,7 @@
 /// @desc Starts the game: loads the templates, fills the data tables and reads the user data.
 /// @self Id.Instance
 function init_game() {
-  math_set_epsilon(0.000001); // Add more precision. There were rounding issues with rare prob cases at the 5th decimal place
+  math_set_epsilon(0.000001); // The default rounds rare probabilities at the 5th decimal place
 
   randomize();
 

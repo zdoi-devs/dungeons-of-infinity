@@ -61,8 +61,8 @@ if (obj_boss_lanmola_c.alttp_logic) {
   exit;
 }
 
-// on rare occasions, if z == 0 and hit, it will trigger the knock_back_time == 10 stop code(see enemy step) and reset the vx/vy to 0.
-// Not sure how to deal with this without breaking other enemies, so just make sure vx/vy are always = to start vx/vy
+// A hit at z == 0 can make the knockback code of the parent set vx and vy to 0. It has to keep moving, so set them
+// every frame
 vx = start_vx;
 vy = start_vy;
 

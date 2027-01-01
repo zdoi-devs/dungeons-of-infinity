@@ -57,7 +57,7 @@ draw_set_alpha(1);
 shader_reset();
 
 pixel_render(Lighting, Lighting, false, noone, 0, false, 0);
-// Star was affecting in_water color, so seperate render
+// Draw the water separately, so that the star power-up does not change its color
 if (in_water && _z == 0)
   draw_sprite(global.in_water_sprite, global.in_water_img_index, x, y);
 
@@ -112,7 +112,7 @@ if (state == LINK_STATE.DESCENDING) {
     _c = 255 - (image_index * 10);
   else
     _c = 80 + (image_index * 10);
-  // For some reason, the surface is pushed 1 pixel when descending_phase == 1 && descending_location == DIR_BOTTOM, so subtract 1 if that's the case
+  // The surface is 1 pixel too low in phase 1 when Link descends at the bottom, so subtract 1
   draw_surface_ext(_link_spr, x - sprite_xoffset, y - sprite_yoffset - (descending_phase == 1 && descending_location == DIR_BOTTOM ? 1 : 0), 1, 1, 0, make_color_rgb(_c, _c, _c), 1);
   surface_free(_link_spr);
 }

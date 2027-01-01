@@ -43,7 +43,7 @@ function dungeon_create_struct_level(_level_index) constructor {
   switch_block_colors = 2;
   switch_block_active_color = SWITCH_BLOCK_COLOR.RED; // Color that the crystal is showing, SBs with this color are lowered/active
 
-  if (DEBUG) { // Often I edit these, make sure I don't forget to reset them by only modifying the debug versions
+  if (DEBUG) { // Change these values for testing, and leave the ones of the real game alone
     max_bonus_treasures = 99;
     max_shops = ceil(room_count / 14);
   } else {
@@ -302,7 +302,8 @@ function room_struct_init_doors(_room_index) {
     Doors[_door_index].Location = DUNGEON_ROOM.Doors[_door_index].Location;
     Doors[_door_index].ConnectedRoomIndex = DUNGEON_ROOM.Doors[_door_index].ConnectedRoomIndex;
 
-    // Special case where boss room exit door touches another room, so boss room not being generated, the dungeon editon is setting the connectedroomindex to not be -1, that's a bug in map editor, can't find it, this fixes this.
+    // The dungeon editor also connects the exit of the boss room to other rooms that it touches, which would keep the
+    // boss room from being generated. Only the room before the boss may be connected to it
     if (special_object == SPECIAL_DUNGEON_OBJ.BOSS && Doors[_door_index].ConnectedRoomIndex != global.level.room_index_boss_adjacent)
       Doors[_door_index].ConnectedRoomIndex = -1;
 
@@ -739,7 +740,7 @@ function dungeon_pick_template_index(_level_index, _class, _transformation) {
   var _seq_len = array_length(_seq);
 
   if (_templates < _seq_len) {
-    // Find any indexes that are larger than template count and delete them, some may not be there anymore after an update
+    // The sequence is saved and can list templates that do not exist in this version, so delete those
     for (var i = 0; i < array_length(_seq); i++) {
       if (_seq[i] >= _templates) {
         array_delete(_seq, i, 1);

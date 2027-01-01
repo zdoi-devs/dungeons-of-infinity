@@ -15,7 +15,7 @@ function pixel_render_dim(_do_lighting, _do_lighting_lights, _do_palette, _palet
   // Pass-thru function
   // Before rendering obj, Dim Link's lamp render on current obj calling this based on Link's lamp_dim, which is affected by floor level, jumping, and going up/down stairs
   if (floor_level == UPPER) {
-    var _link_exists = instance_exists(obj_link); // Link may not exist for some rare cases which crashes the game in these pixel render functions that update Link's light
+    var _link_exists = instance_exists(obj_link); // The light belongs to Link, who does not always exist
     if (_link_exists) {
       lighting_update_link_light(,, [obj_link.lamp_light_r * obj_link.lamp_dim, obj_link.lamp_light_g * obj_link.lamp_dim, obj_link.lamp_light_b * obj_link.lamp_dim]);
     }
