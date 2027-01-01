@@ -52,6 +52,40 @@ function link_update_hit_box(_x, _y) {
   hit_box.mask_index = global.alttp_hitbox ? spr_link_hit_box_alttp : spr_link_hit_box;
 }
 
+/// @function link_get_touched_enemy()
+/// @desc Returns an enemy that touches Link's hit box. In A Link to the Past, the small area of the "ALttP Hitbox"
+/// option is for attacks such as projectiles and fire bars. Link's whole body touches the enemies themselves, as large
+/// as without the option but a bit higher up.
+/// @self Id.Instance
+/// @return {Id.Instance} The enemy, or noone
+function link_get_touched_enemy() {
+  var _inst = noone;
+
+  if (!global.alttp_hitbox) {
+    with (hit_box)
+      _inst = instance_place(x, y, obj_enemy);
+    return _inst;
+  }
+
+  // The list has every enemy there, because a fire bar that only touches the large area must not hide another enemy
+  var _touched = ds_list_create();
+  with (hit_box) {
+    _inst = instance_place(x, y, obj_enemy_guru);
+
+    mask_index = spr_link_hit_box;
+    instance_place_list(x, y - LINK_ALTTP_BODY_OFFSET_Y, obj_enemy, _touched, true);
+    mask_index = spr_link_hit_box_alttp;
+  }
+
+  for (var i = 0; i < ds_list_size(_touched) && _inst == noone; i++) {
+    if (_touched[| i].object_index != obj_enemy_guru && enemy_can_hurt_link(_touched[| i]))
+      _inst = _touched[| i];
+  }
+  ds_list_destroy(_touched);
+
+  return _inst;
+}
+
 /// @function link_get_hurt_inst()
 /// @desc Returns what attacks with a collision check of their own have to touch to hurt Link. A Link to the Past
 /// uses the same small area for all of them, while this game uses all of Link without the option.
@@ -75,11 +109,7 @@ function link_check_enemies() {
   if (cape)
     exit;
 
-  var _inst = noone;
-
-  with (hit_box) {
-    _inst = instance_place(x, y, obj_enemy);
-  }
+  var _inst = link_get_touched_enemy();
   if (_inst != noone) {
     if (enemy_can_hurt_link(_inst)) {
       switch (_inst.object_index) {
