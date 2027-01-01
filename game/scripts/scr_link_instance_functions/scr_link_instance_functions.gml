@@ -564,6 +564,25 @@ function link_set_auto_move(_dir_x, _dir_y, _speed, _frames = -1) {
   link_update_state(LINK_STATE.AUTO_MOVE);
 }
 
+/// @function link_step_lighting_freeze()
+/// @desc Stops Link and his animation while the brightness of the room changes with the ALttP Lighting option.
+/// @self Id.Instance
+/// @return {Bool} True when the rest of the step must be skipped
+function link_step_lighting_freeze() {
+  if (!global.lighting_is_freezing) {
+    if (frozen_image_speed != undefined) {
+      image_speed = frozen_image_speed;
+      frozen_image_speed = undefined;
+    }
+    return false;
+  }
+
+  if (frozen_image_speed == undefined)
+    frozen_image_speed = image_speed;
+  obj_pause();
+  return true;
+}
+
 /// @function link_step_locked_states(_exit)
 /// @desc Runs the states in which Link can't be controlled.
 /// @self Id.Instance

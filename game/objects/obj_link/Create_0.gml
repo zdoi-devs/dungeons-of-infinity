@@ -127,6 +127,8 @@ lamp_strength[1] = 1.4;
 lamp_strength[2] = 2.2;
 lamp_strength[3] = 3.0; // Used for star
 
+frozen_image_speed = undefined; // His image_speed from before the ALttP Lighting option froze him
+
 lamp_flicker_dist = 0;
 lamp_flicker_dir = 1;
 lamp_flicker_max_len = 0.18;

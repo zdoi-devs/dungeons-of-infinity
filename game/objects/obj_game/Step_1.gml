@@ -7,7 +7,7 @@ if (input_check_pressed("hud")) {
   user_save();
 }
 
-var _normal_link_state = !global.arcade_vp_show && (obj_link.state == LINK_STATE.STANDING || obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH || obj_link.state == LINK_STATE.INVENTORY) && !global.link_dead && obj_link.state != LINK_STATE.DEAD && !global.disable_menus;
+var _normal_link_state = !global.arcade_vp_show && !global.lighting_is_freezing && (obj_link.state == LINK_STATE.STANDING || obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH || obj_link.state == LINK_STATE.INVENTORY) && !global.link_dead && obj_link.state != LINK_STATE.DEAD && !global.disable_menus;
 
 if (_normal_link_state) {
   if (input_check_pressed("inventory") && !input_check("action")) {

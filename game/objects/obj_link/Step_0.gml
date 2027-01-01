@@ -1,5 +1,8 @@
 /// @description obj_link Step Event
 
+if (link_step_lighting_freeze())
+  exit;
+
 // States that exit right away
 
 var _exit = false;
@@ -97,7 +100,13 @@ switch (state) {
     break;
 
   case LINK_STATE.AUTO_MOVE:
-    link_step_auto_move();
+    // While the screen fades, he walks in place
+    if (lighting_is_fading()) {
+      vx = 0;
+      vy = 0;
+    } else {
+      link_step_auto_move();
+    }
     break;
 
   case LINK_STATE.PUSHING:

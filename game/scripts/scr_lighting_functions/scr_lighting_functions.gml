@@ -32,6 +32,9 @@ function lighting_init() {
   global.lighting_room_frames = 0; // How long it has been the current one
   global.lighting_lit_torches = 0;
   global.lighting_darkness = 0; // From 0 to LIGHTING_DARKNESS_MAX
+  global.lighting_is_changing = false; // True while the darkness has not reached its level yet
+  global.lighting_is_freezing = false; // True while the game waits for the darkness to change
+  global.lighting_freeze_link_state = undefined; // State of Link when that started
   global.lighting_fade = 0; // Fade between rooms, from 0 (visible) to LIGHTING_FADE_FRAMES (black)
   global.lighting_cones = array_create(DIR_RIGHT + 1, -1); // Sprites by direction, made when they are first needed
 }
@@ -128,7 +131,7 @@ function lighting_collect_shader_lights(_room) {
 
 /// @function lighting_update_darkness()
 /// @desc Counts the lit torches in Link's room, and moves the darkness of the ALttP Lighting option towards the level
-/// for that many. Also moves the fade to black between rooms.
+/// for that many, which freezes the game like in the original. Also moves the fade to black between rooms.
 function lighting_update_darkness() {
   var _room = global.level.Rooms[global.current_room_index];
   if (global.lighting_room != _room) {
@@ -149,11 +152,43 @@ function lighting_update_darkness() {
   // The torches of a new room can be inactive in its first frame, so do not trust that count alone
   if (global.lighting_room_frames <= 2)
     global.lighting_darkness = _target;
-  else
+  else if (global.lighting_is_changing)
     global.lighting_darkness += sign(_target - global.lighting_darkness);
+
+  // The first step is one frame after the torch, like in the original. The game so freezes for one frame per step
+  global.lighting_is_changing = (global.lighting_darkness != _target);
+  lighting_update_freeze();
 
   var _fade_step = (lighting_fades_between_rooms() ? 1 : -1);
   global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, LIGHTING_FADE_FRAMES);
+}
+
+/// @function lighting_update_freeze()
+/// @desc Pauses the game while the darkness of the ALttP Lighting option changes, and lets it go on afterwards. Does
+/// nothing if something else has already paused it.
+function lighting_update_freeze() {
+  if (global.alttp_lighting && global.global_lighting && global.lighting_is_changing) {
+    if (!global.lighting_is_freezing && !global.paused) {
+      global.lighting_is_freezing = true;
+      global.lighting_freeze_link_state = obj_link.state;
+    }
+
+    if (global.lighting_is_freezing)
+      global.paused = true;
+  } else if (global.lighting_is_freezing) {
+    global.lighting_is_freezing = false;
+
+    // If Link's state is another one now, a dialogue or something similar has started and still needs the pause
+    if (obj_link.state == global.lighting_freeze_link_state && !instance_exists(obj_dialogue_box))
+      global.paused = false;
+  }
+}
+
+/// @function lighting_is_fading()
+/// @desc Checks whether the screen fades to black or back because Link moves from or to a dark room.
+/// @return {Bool} True if it does
+function lighting_is_fading() {
+  return lighting_fades_between_rooms() || (global.alttp_lighting && global.lighting_fade > 0);
 }
 
 /// @function lighting_draw_darkness()
