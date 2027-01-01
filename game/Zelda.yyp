@@ -1902,6 +1902,7 @@
     {"id":{"name":"scr_collision_instance_functions","path":"scripts/scr_collision_instance_functions/scr_collision_instance_functions.yy",},},
     {"id":{"name":"scr_coupon_data","path":"scripts/scr_coupon_data/scr_coupon_data.yy",},},
     {"id":{"name":"scr_coupon_functions","path":"scripts/scr_coupon_functions/scr_coupon_functions.yy",},},
+    {"id":{"name":"scr_crab_data","path":"scripts/scr_crab_data/scr_crab_data.yy",},},
     {"id":{"name":"scr_crt_functions","path":"scripts/scr_crt_functions/scr_crt_functions.yy",},},
     {"id":{"name":"scr_curse_data","path":"scripts/scr_curse_data/scr_curse_data.yy",},},
     {"id":{"name":"scr_curse_functions","path":"scripts/scr_curse_functions/scr_curse_functions.yy",},},

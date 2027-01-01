@@ -423,17 +423,45 @@ function crab_update_dir() {
     case DIR_RIGHT:
       vx = choose(-1, 1) * travel_speed * 3;
       vy = 0;
-      obj_set_image_speed(1);
+      if (!alttp_visuals)
+        obj_set_image_speed(1);
       break;
 
     case DIR_UP:
     case DIR_DOWN:
       vx = 0;
       vy = choose(-1, 1) * travel_speed;
-      obj_set_image_speed(0.5);
+      if (!alttp_visuals)
+        obj_set_image_speed(0.5);
   }
 
   alarm[0] = irandom_range(30, 120);
+}
+
+/// @function crab_step_alttp()
+/// @desc Makes the crab run like in A Link to the Past: in a random direction, until the time is up or it runs into
+/// a wall.
+/// @self Id.Instance
+function crab_step_alttp() {
+  move_frames--;
+  if (move_frames <= 0 || wall_collide_x || wall_collide_y) {
+    move_frames = irandom_range(CRAB_MOVE_TIME_MIN, CRAB_MOVE_TIME_MAX);
+    dir = random_dir();
+    if (!alttp_visuals)
+      obj_set_image_speed(dir_to_x(dir) != 0 ? 1 : 0.5);
+  }
+
+  // The parent's Step event changes the speed at walls and after hits, so set it every frame
+  vx = dir_to_x(dir) * CRAB_SPEED_SIDEWAYS;
+  vy = dir_to_y(dir) * CRAB_SPEED_VERTICAL;
+}
+
+/// @function crab_update_image()
+/// @desc Picks the image of the crab like in A Link to the Past. It wiggles four times faster sideways.
+/// @self Id.Instance
+function crab_update_image() {
+  frame++;
+  image_index = (frame div (dir_to_x(dir) != 0 ? CRAB_IMAGE_TIME_SIDEWAYS : CRAB_IMAGE_TIME_VERTICAL)) mod 2;
 }
 
 /// @function eyegore_update_dir(_dir)

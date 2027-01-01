@@ -10,4 +10,12 @@ wall_collide_bounce = true;
 check_for_water = true;
 in_water_spr_w = sprite_width - 4;
 
+// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.CRABS].visuals;
+alttp_logic = global.alttp_enemies[ALTTP_ENEMY.CRABS].logic;
+frame = 0;
+move_frames = 0; // Frames left until it picks another direction
+if (alttp_visuals)
+  obj_set_image_speed(0);
+
 enemy_update_state(ENEMY_STATE.WALKING);

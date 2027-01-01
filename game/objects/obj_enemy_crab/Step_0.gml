@@ -7,3 +7,9 @@ if (knock_back_done || stun_done) {
 }
 
 PAUSE_CHECK;
+
+if (alttp_logic)
+  crab_step_alttp();
+
+if (alttp_visuals)
+  crab_update_image();

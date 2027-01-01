@@ -867,6 +867,9 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_crab:
+      if (alttp_logic)
+        break;
+
       crab_update_dir();
       break;
 
