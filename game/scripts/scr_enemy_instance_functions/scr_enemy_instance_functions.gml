@@ -914,7 +914,8 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_hoarder:
-      hoarder_update_dir();
+      if (!is_alttp)
+        hoarder_update_dir();
       break;
 
     case obj_enemy_hover:

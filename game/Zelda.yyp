@@ -1942,6 +1942,7 @@
     {"id":{"name":"scr_guru_bar_instance_functions","path":"scripts/scr_guru_bar_instance_functions/scr_guru_bar_instance_functions.yy",},},
     {"id":{"name":"scr_hardhat_beetle_data","path":"scripts/scr_hardhat_beetle_data/scr_hardhat_beetle_data.yy",},},
     {"id":{"name":"scr_helmasaur_data","path":"scripts/scr_helmasaur_data/scr_helmasaur_data.yy",},},
+    {"id":{"name":"scr_hoarder_data","path":"scripts/scr_hoarder_data/scr_hoarder_data.yy",},},
     {"id":{"name":"scr_hole_data","path":"scripts/scr_hole_data/scr_hole_data.yy",},},
     {"id":{"name":"scr_hole_instance_functions","path":"scripts/scr_hole_instance_functions/scr_hole_instance_functions.yy",},},
     {"id":{"name":"scr_hud_functions","path":"scripts/scr_hud_functions/scr_hud_functions.yy",},},

@@ -13,4 +13,14 @@ rotate_speed = 5;
 change_dir_delay_min = 10;
 change_dir_delay_max = 30;
 
+// Whether it moves like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_hoarders;
+if (is_alttp) {
+  frame = irandom(HOARDER_TURN_DELAY - 1);
+  wall_time = 0;
+  flee_vx = 0;
+  flee_vy = 0;
+  obj_set_image_speed(HOARDER_IMAGE_SPEED);
+}
+
 enemy_update_state(ENEMY_STATE.WALKING);

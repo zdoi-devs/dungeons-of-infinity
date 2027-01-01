@@ -163,6 +163,35 @@ function hinox_update_dir(_dir, _speed) {
   alarm[0] = irandom_range(40, 100);
 }
 
+/// @function hoarder_step_alttp()
+/// @desc Makes the Hoarder run away from Link in straight lines like in A Link to the Past. When it runs into a
+/// wall, it takes a random diagonal for a while.
+/// @self Id.Instance
+function hoarder_step_alttp() {
+  if (wall_time > 0)
+    wall_time--;
+
+  var _hits_wall = (wall_collide_x || wall_collide_y);
+  if (_hits_wall)
+    wall_time = HOARDER_WALL_TIME;
+
+  var _turns = (frame mod HOARDER_TURN_DELAY == 0 && wall_time <= 0);
+  if (_hits_wall || (_turns && obj_link.cape)) {
+    flee_vx = choose(-HOARDER_FLEE_SPEED, HOARDER_FLEE_SPEED);
+    flee_vy = choose(-HOARDER_FLEE_SPEED, HOARDER_FLEE_SPEED);
+  } else if (_turns) {
+    // The middle of Link's body is 5 pixels above his position, and the middle of the Hoarder 3 pixels
+    var _to_link = enemy_steer(floor(obj_link.x) - floor(x), floor(obj_link.y) - 5 - floor(y - 3), HOARDER_FLEE_SPEED);
+    flee_vx = -_to_link.vx;
+    flee_vy = -_to_link.vy;
+  }
+
+  vx = flee_vx / ENEMY_SUBPIXELS;
+  vy = flee_vy / ENEMY_SUBPIXELS;
+
+  frame++;
+}
+
 /// @function hoarder_update_dir()
 /// @desc Aims the Hoarder at Link when he is close and visible, or lets it wander otherwise.
 /// @self Id.Instance

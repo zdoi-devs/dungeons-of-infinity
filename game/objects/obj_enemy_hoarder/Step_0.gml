@@ -11,6 +11,10 @@ PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.WALKING:
+    if (is_alttp) {
+      hoarder_step_alttp();
+      break;
+    }
 
     if (wall_collide_x || wall_collide_y) {
       angle = angle + (irandom_range(90, 180) * choose(1, -1));
