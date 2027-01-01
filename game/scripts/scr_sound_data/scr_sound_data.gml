@@ -98,6 +98,7 @@
 #macro SND_PUSH                                   "snd_push"
 #macro SND_QUAKE                                  "snd_quake"
 #macro SND_RAIN                                   "snd_rain"
+#macro SND_RAT                                    "snd_rat"
 #macro SND_REVIVAL_PENDANT                        "snd_revival_pendant"
 #macro SND_ROD                                    "snd_rod"
 #macro SND_ROD_CHARGER                            "snd_rod_charger"
