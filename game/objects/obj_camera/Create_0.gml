@@ -60,6 +60,7 @@ function set_to_room_index(_room_index, _activate_room = false, _enemy_reset = t
     dungeon_room_deactivate(global.current_room_index);
 
   set_current_room(_room_index);
+  rain_update(_room_index);
 }
 
 /// @function set_current_room(_room_index)
@@ -174,9 +175,8 @@ function cam_init_transition_room(_dir, _open = false) {
   }
 
   var _next_room_song_index = global.level.Rooms[global.transition_room_index].room_song_index;
-  if (obj_music.song_playing_index != _next_room_song_index) {
-    music_fade(0, SONG_FADE_LEN_CAMERA_TRANSITION, _next_room_song_index);
-  }
+  music_change_song(_next_room_song_index);
+  rain_update(global.transition_room_index);
 }
 
 /// @function cam_set_pos(_x, _y)

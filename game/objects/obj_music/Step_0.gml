@@ -12,13 +12,13 @@ switch (state) {
       _music_set_gain(song_playing_gain + fade_gain_per_frame);
       fade_frames--;
       if (fade_frames == 0) {
+        fade = false;
         if (fade_next_song_index != -1) {
           music_play(fade_next_song_index, 10);
         } else {
           if (song_playing_gain == 0)
             music_stop();
         }
-        fade = false;
       }
     }
 

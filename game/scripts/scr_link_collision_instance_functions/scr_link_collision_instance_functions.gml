@@ -216,11 +216,7 @@ function link_check_room_transition() {
 
           link_set_auto_move(0, 1, 0.4);
           var _next_room_song_index = global.level.Rooms[house_old_room_index].room_song_index;
-          if (obj_music.song_playing_index != _next_room_song_index) {
-            music_fade(0, SONG_FADE_LEN_HOUSE, _next_room_song_index);
-          } else {
-            music_fade(1, SONG_FADE_LEN_HOUSE);
-          }
+          music_change_song(_next_room_song_index, SONG_FADE_LEN_HOUSE);
 
           house_leaving = true;
           obj_render.fade_out();
@@ -349,10 +345,7 @@ function link_check_doors() {
       house_entering = true;
 
       var _next_room_song_index = global.level.Rooms[house_room_index].room_song_index;
-      if (obj_music.song_playing_index != _next_room_song_index)
-        music_fade(0, SONG_FADE_LEN_HOUSE, _next_room_song_index);
-      else
-        music_fade(0.25, SONG_FADE_LEN_HOUSE);
+      music_change_song(_next_room_song_index, SONG_FADE_LEN_HOUSE, 0.25); // The same song gets quieter inside
 
       obj_render.fade_out();
     }
