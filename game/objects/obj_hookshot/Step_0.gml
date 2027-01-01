@@ -13,10 +13,16 @@ var _set_returning = false;
 
 dist_from_link = distance_to_object(obj_link);
 
-if (is_alttp)
-  fly_frames += (returning ? -1 : 1);
+// While it pulls Link, the chain gets shorter like when it returns
+fly_frames += (returning || is_pulling ? -1 : 1);
 
-if (!returning) {
+var _link_arrived = false;
+
+if (is_pulling) {
+  _link_arrived = hookshot_pull_link();
+} else if (!returning && can_pull && hookshot_find_target() && (hookshot_start_pull() || !wall_collided)) {
+  _set_returning = !is_pulling; // Link is too close to be pulled
+} else if (!returning) {
   event_inherited();
   if (wall_collided) {
     // Once obj is done colliding with wall after delay. See alarm0 in obj_projectile
@@ -95,7 +101,7 @@ if (captured_item != noone && instance_exists(captured_item)) {
   }
 }
 
-if (returning && (is_alttp ? fly_frames < 0 : dist_from_link <= 0)) {
+if (_link_arrived || (returning && (is_alttp ? fly_frames < 0 : dist_from_link <= 0))) {
   with (obj_link)
     link_update_state(LINK_STATE.STANDING);
   instance_destroy(id);

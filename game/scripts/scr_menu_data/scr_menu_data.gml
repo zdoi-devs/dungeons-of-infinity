@@ -114,7 +114,8 @@ global.qol_options = [
   { label: "menu.qol.alttp_hoarders", global_name: "alttp_hoarders", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_guru_bars", global_name: "alttp_guru_bars", group: "menu.qol.enemies" },
   { label: "menu.qol.alttp_boomerang", global_name: "alttp_boomerang", group: "menu.qol.items" },
-  { label: "menu.qol.alttp_hookshot", global_name: "alttp_hookshot", group: "menu.qol.items" }
+  { label: "menu.qol.alttp_hookshot", global_name: "alttp_hookshot", group: "menu.qol.items" },
+  { label: "menu.qol.hookshot_pull", global_name: "hookshot_pull", group: "menu.qol.items" }
 ];
 
 /// @function letter_grid_axis(_spacing, _cell_count, _rebound_distance)

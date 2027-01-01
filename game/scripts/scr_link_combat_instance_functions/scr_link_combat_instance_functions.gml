@@ -156,6 +156,9 @@ function link_hit(_dir, _speed, _time, _max_attack_points, _magic = 0) {
   if (state == LINK_STATE.HIT || state == LINK_STATE.DASH_BONK || state == LINK_STATE.DESCENDING || state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.FALLING_OVER_EDGE || state == LINK_STATE.FALLING || invincible || (cape && state != LINK_STATE.SHOCKED))
     exit;
 
+  if (hookshot_is_pulling())
+    exit;
+
   var _damage = enemy_attack(_max_attack_points);
   health_add(-_damage);
 

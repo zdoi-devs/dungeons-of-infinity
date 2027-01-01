@@ -3,6 +3,9 @@
 event_inherited();
 sound_finish(sound_inst);
 
+if (is_pulling)
+  hookshot_end_pull();
+
 if (captured_item == noone)
   exit;
 if (!instance_exists(captured_item))

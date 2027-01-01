@@ -255,6 +255,14 @@ Rooms without divided areas don't need zones.
 
 There are more, mostly for single rooms. Search the game for the name of a property to see what it does.
 
+### Hookshot targets
+
+`HookshotTarget` is a solid block that the hookshot can pull Link to. Put it on the layer `Objs`, which only the classes Jails, Special, Other, Village and Mines have. It can be resized.
+
+- It only pulls Link if the QoL option *Hookshot Pulls Link* is on. Otherwise it is a normal block. A player can also be without the hookshot, so never make a target the only way to go on.
+- Link stops right in front of it. Leave at least 2x2 tiles of floor there, or he falls into the hole that he was pulled over.
+- The hookshot reaches about 110 pixels.
+
 ## Room template parser
 
 Project: `editors/room-template-parser/Room Templates.yyp`

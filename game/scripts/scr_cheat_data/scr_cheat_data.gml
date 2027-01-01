@@ -9,6 +9,7 @@ global.cheat_list = [
   { key: "Cheat_Inf_Arrows", label: "menu.cheats.inf_arrows" },
   { key: "Cheat_Inf_Keys", label: "menu.cheats.inf_keys" },
   { key: "Cheat_Inf_Bombs", label: "menu.cheats.inf_bombs" },
+  { key: "Cheat_Hookshot_Anything", label: "menu.cheats.hookshot_anything" },
   { key: "Cheat_Max_Tunic", label: "menu.cheats.max_tunic", item: ITEM_CLASS.TUNIC },
   { key: "Cheat_Max_Sword", label: "menu.cheats.max_sword", item: ITEM_CLASS.SWORD },
   { key: "Cheat_Max_Glove", label: "menu.cheats.max_glove", item: ITEM_CLASS.GLOVES },

@@ -523,6 +523,11 @@ function dungeon_draw_special_objs_forced(_room_index) {
         var _frogs_inst = instance_create_layer(_obj_x, _obj_y, "Objs_" + _floor_level_str, obj_simon_frogs);
         wall_obj_create("Objs_" + _floor_level_str, _obj_x, _obj_y, _obj_tile_w, 1);
         break;
+
+      case TEMPLATE_OBJ_GID.HOOKSHOT_TARGET:
+        wall_obj_create("ObjsDoors_" + _floor_level_str, _obj_x, _obj_y, _obj_tile_w, _obj_tile_h, DIR_NONE, _obj_gid,
+          obj_hookshot_target);
+        break;
     }
 
     switch (_obj_name) {

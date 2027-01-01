@@ -22,6 +22,14 @@ floor_level_str = get_floor_level_string(floor_level);
 
 hit_enemy = false;
 
+fly_frames = 0;
+
+// "Hookshot Pulls Link". Changing the option only affects the next shot
+can_pull = global.hookshot_pull || cheat_on("Cheat_Hookshot_Anything");
+is_pulling = false;
+pull_distance = 0; // Pixels that are left
+pulled_distance = 0;
+
 going_through_bushes = false;
 
 captured_item = noone;

@@ -670,6 +670,10 @@ function link_step_locked_states(_exit) {
       _exit = global.paused; // A menu is open
       break;
 
+    case LINK_STATE.HOOKSHOT:
+      _exit = hookshot_is_pulling(); // The hookshot moves him, over holes and everything else
+      break;
+
     case LINK_STATE.FALLING:
     case LINK_STATE.SHOCKED:
     case LINK_STATE.INVENTORY:
@@ -1349,9 +1353,12 @@ function link_open_menu() {
 
 /// @function link_open_dialogue()
 /// @desc Stops Link while a dialogue box is open. The info of an item in the inventory, or of one he just picked
-/// up, does not end his dash.
+/// up, does not end his dash. No dialogue box ends the pull of the hookshot, or he could fall into a hole.
 /// @self Id.Instance
 function link_open_dialogue() {
+  if (hookshot_is_pulling())
+    exit;
+
   if (state != LINK_STATE.DASH || bounce_back || (!instance_exists(obj_inventory) && !dash_item_dialogue))
     link_update_state(LINK_STATE.DIALOGUE);
 }
@@ -1360,6 +1367,9 @@ function link_open_dialogue() {
 /// @desc Gives the player control over Link again after a menu or a dialogue box. If he was dashing, he goes on.
 /// @self Id.Instance
 function link_close_menu() {
+  if (hookshot_is_pulling())
+    exit;
+
   if (state != LINK_STATE.DASH) {
     link_update_state(LINK_STATE.STANDING);
     exit;
