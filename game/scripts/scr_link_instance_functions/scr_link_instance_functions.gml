@@ -434,6 +434,7 @@ function link_update_state(_new_state, _var1 = undefined) {
       break;
 
     case LINK_STATE.HIT:
+      blast_frames = 0;
       link_enable_flashing();
       alarm[6] = hit_sound_delay;
       break;

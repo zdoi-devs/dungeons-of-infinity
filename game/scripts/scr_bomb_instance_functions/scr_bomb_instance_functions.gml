@@ -1,3 +1,5 @@
+// Feather disable GM2064
+
 /// @function bomb_check_link_damage(_floor_level, [_radius], [_max_damage])
 /// @desc Hurts Link if he is within the blast. The damage falls off with distance, and the Pendant of
 /// Protection blocks it.
@@ -22,4 +24,30 @@ function bomb_check_link_damage(_floor_level, _radius = 24, _max_damage = 2) {
       link_hit(point_direction(other.x, other.y, x, y - 6), 0.5 + _damage, 8 + floor(_damage * 3), _damage);
     }
   }
+}
+
+/// @function bomb_check_link_blast(_floor_level, _max_damage)
+/// @desc Hurts Link if he is within the blast, and blows him away like A Link to the Past does. The distance
+/// changes how far he flies, but not the damage. The Pendant of Protection blocks it.
+/// @self Id.Instance
+/// @param {Real} _floor_level Floor the check happens on (LOWER, UPPER or UPPER_LOWER)
+/// @param {Real} _max_damage Damage that the bomb does at most without the option
+function bomb_check_link_blast(_floor_level, _max_damage) {
+  if (pendant_check(PENDANT.PROTECTION) || !collision_check_floor_level(_floor_level, obj_link.id))
+    exit;
+
+  // From the explosion to the middle of Link's 16x24 pixels
+  var _distance_x = floor(obj_link.x) - floor(x);
+  var _distance_y = floor(obj_link.y) - 9 - floor(y);
+  if (abs(_distance_x) >= ALTTP_BLAST_SIZE + 8 || abs(_distance_y) >= ALTTP_BLAST_SIZE + 12)
+    exit;
+
+  var _distance = abs(_distance_x) + abs(_distance_y);
+  var _blast = global.alttp_blasts[_distance div ALTTP_BLAST_DISTANCE_STEP];
+
+  // The original aims from the explosion to a point near Link's feet, 8 pixels below his middle
+  var _velocity = enemy_steer(_distance_x, _distance_y + 8, _blast.speed);
+
+  with (obj_link)
+    link_blast(_velocity.vx / ENEMY_SUBPIXELS, _velocity.vy / ENEMY_SUBPIXELS, _blast, _max_damage / 2);
 }

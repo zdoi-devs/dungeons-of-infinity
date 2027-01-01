@@ -10,8 +10,12 @@ if (facing == DIR_DOWN || hit_flashing_status)
 if (hit_flashing_status)
   exit;
 
-// How high Link is in the air after running into a wall. Everything but his shadow is drawn higher
-var _z = (state == LINK_STATE.DASH_BONK ? max(0, dash_bonk_z) : 0);
+// How high Link is in the air after running into a wall or a blast. Everything but his shadow is drawn higher
+var _z = 0;
+if (state == LINK_STATE.DASH_BONK)
+  _z = max(0, dash_bonk_z);
+else if (state == LINK_STATE.HIT && blast_frames > 0)
+  _z = max(0, floor(blast_z));
 
 // Use surface if descending so we can dim the sprite, something we can't do because of the shader
 var _link_spr;

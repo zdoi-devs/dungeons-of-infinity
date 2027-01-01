@@ -23,7 +23,10 @@ if (_enemies > 0) {
 }
 
 // Link
-bomb_check_link_damage(floor_level,, max_damage);
+if (global.alttp_bombs)
+  bomb_check_link_blast(floor_level, max_damage);
+else
+  bomb_check_link_damage(floor_level,, max_damage);
 
 if (obj_link.state == LINK_STATE.DEAD)
   exit;

@@ -31,6 +31,15 @@ function link_bounce_back(_bounce_dir, _speed, _time, _sound = true) {
   }
 }
 
+/// @function link_unblock_stairs()
+/// @desc Lets Link use the stairs again after link_bounce_back blocked them.
+function link_unblock_stairs() {
+  with (obj_wall) {
+    if (is_stairs)
+      block_link = false;
+  }
+}
+
 /// @function link_check_enemies()
 /// @desc Checks whether Link is touching an enemy and applies its attack.
 /// @self Id.Instance
@@ -174,6 +183,67 @@ function link_hit(_dir, _speed, _time, _max_attack_points, _magic = 0) {
   link_update_state(LINK_STATE.HIT);
 
   link_bounce_back(_dir, _speed, _time, false);
+}
+
+/// @function link_blast(_vx, _vy, _blast, _max_attack_points)
+/// @desc Hurts Link and blows him through the air like a bomb of A Link to the Past, unless he is in a state that
+/// protects him.
+/// @self Id.Instance
+/// @param {Real} _vx Horizontal speed in pixels per frame
+/// @param {Real} _vy Vertical speed in pixels per frame
+/// @param {Struct} _blast Entry of global.alttp_blasts
+/// @param {Real} _max_attack_points Attack points before Link's defense is subtracted
+function link_blast(_vx, _vy, _blast, _max_attack_points) {
+  if (state == LINK_STATE.HIT)
+    exit;
+
+  link_hit(point_direction(0, 0, _vx, _vy), point_distance(0, 0, _vx, _vy), _blast.frames, _max_attack_points);
+  if (state != LINK_STATE.HIT)
+    exit; // He was protected, or this killed him
+
+  blast_frames = _blast.frames + 1; // The last one is for landing
+  blast_z = -1;
+  blast_z_speed = _blast.z_speed;
+  blast_z_speed_start = _blast.z_speed;
+  blast_bounces = 0;
+}
+
+/// @function link_step_blast()
+/// @desc Moves Link up and down while a bomb blows him away. He flies over holes, but falls into them where he
+/// touches the floor.
+/// @self Id.Instance
+/// @return {Bool} True if he falls into a hole
+function link_step_blast() {
+  // Like the original, this compares whole pixels. Below 0 is on the floor
+  if (blast_z_speed < 0 && floor(blast_z) < 0) {
+    blast_z += -1 - floor(blast_z);
+    blast_z_speed = -1 / 16;
+  } else if (blast_z_speed >= 0 || floor(blast_z) > 0) {
+    blast_z_speed -= ALTTP_BLAST_GRAVITY;
+  }
+
+  if (blast_z_speed < 0 && floor(blast_z) < 0 && blast_bounces < ALTTP_BLAST_BOUNCES) {
+    blast_bounces++;
+    blast_z_speed = blast_z_speed_start * (blast_bounces == 1 ? 0.25 : 0.5); // The first bounce is the lowest one
+  }
+
+  alarm[2] = 2; // Ends the blast, but not before he landed
+  blast_frames = max(1, blast_frames - 1);
+  if (blast_frames == 1 && floor(blast_z) < 2 && blast_z_speed < 0) {
+    blast_frames = 0;
+    vx = 0;
+    vy = 0;
+    alarm[2] = 1;
+    return false;
+  }
+
+  blast_z += blast_z_speed;
+
+  if (floor(blast_z) >= 1 || global.level.Index == DUNGEON_LEVEL.START || !link_check_holes(false))
+    return false;
+
+  link_unblock_stairs(); // Falling stops the alarm that does this
+  return true;
 }
 
 /// @function link_enable_flashing()

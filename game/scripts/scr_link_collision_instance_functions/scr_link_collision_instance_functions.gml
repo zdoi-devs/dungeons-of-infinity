@@ -516,11 +516,12 @@ function link_check_moving_floor() {
   }
 }
 
-/// @function link_check_holes()
+/// @function link_check_holes([_check_edges])
 /// @desc Makes Link fall when he steps over a hole or off an edge.
 /// @self Id.Instance
+/// @param {Bool} [_check_edges] False to only check for the open part of a hole
 /// @return {Bool} True if he is falling
-function link_check_holes() {
+function link_check_holes(_check_edges = true) {
   if (room_index == -1 && global.level.Index != DUNGEON_LEVEL.AGHANIM2)
     return false;
 
@@ -538,6 +539,9 @@ function link_check_holes() {
 
     return true;
   }
+
+  if (!_check_edges)
+    return false;
 
   var _hole_edge_id = floor_level = UPPER ? _tile_upper : _tile_lower;
 

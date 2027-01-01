@@ -200,6 +200,12 @@ dash_dust = noone;
 dash_bonk_z = 0; // Height above the floor after running into a wall
 dash_bonk_z_speed = 0;
 
+blast_frames = 0; // Frames that a bomb still blows Link away for, or 0 if none does. See link_blast
+blast_z = 0; // Height above the floor
+blast_z_speed = 0;
+blast_z_speed_start = 0;
+blast_bounces = 0; // Times he hit the floor
+
 global.cursed = false;
 
 link_set_starting_items();

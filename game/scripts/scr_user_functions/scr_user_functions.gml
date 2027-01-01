@@ -406,6 +406,7 @@ function settings_save_ini() {
     ini_write_real("Preferences", "ALttPBoomerang", global.alttp_boomerang ? 1 : 0);
     ini_write_real("Preferences", "ALttPHookshot", global.alttp_hookshot ? 1 : 0);
     ini_write_real("Preferences", "HookshotPull", global.hookshot_pull ? 1 : 0);
+    ini_write_real("Preferences", "ALttPBombs", global.alttp_bombs ? 1 : 0);
     ini_write_real("Preferences", "SaveVersionCheck", global.save_version_check ? 1 : 0);
     ini_write_real("Preferences", "CanSkipTitle", global.can_skip_title ? 1 : 0);
     ini_write_real("Controls", "AnalogueThreshold", round(global.gamepad_analogue_threshold * 100) / 100);

@@ -91,6 +91,11 @@ switch (state) {
     link_step_dash_bonk();
     break;
 
+  case LINK_STATE.HIT:
+    if (blast_frames > 0 && link_step_blast())
+      exit; // Falling into a hole
+    break;
+
   case LINK_STATE.AUTO_MOVE:
     link_step_auto_move();
     break;
