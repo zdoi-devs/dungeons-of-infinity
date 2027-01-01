@@ -1,5 +1,10 @@
 /// @description obj_boss_lanmola Draw Event
 
+if (obj_boss_lanmola_c.is_alttp) {
+  lanmola_draw_turned(spr_boss_lanmola_head_turned);
+  exit;
+}
+
 enemy_draw_shadow();
 
 pixel_render(true, true, false, noone, 0, false, 0);

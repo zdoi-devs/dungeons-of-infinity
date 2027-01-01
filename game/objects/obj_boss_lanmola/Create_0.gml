@@ -9,6 +9,12 @@ knock_back_ignore_destroy = true;
 start_x = x;
 start_y = y;
 
+if (obj_boss_lanmola_c.is_alttp) {
+  lanmola_leap_init();
+  enemy_update_state(ENEMY_STATE.JUMPING);
+  exit;
+}
+
 path = choose(path_lanmola_1, path_lanmola_2, path_lanmola_3);
 
 // Calculate good angles and store them in a list

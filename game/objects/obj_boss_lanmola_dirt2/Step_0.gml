@@ -3,3 +3,6 @@
 sound_paused = obj_pause_sound(sound, sound_paused);
 
 PAUSE_OBJ;
+
+if (is_alttp)
+  image_index = (alarm[0] div LANMOLA_DIRT_MOVE_FRAME_TIME) mod 2;

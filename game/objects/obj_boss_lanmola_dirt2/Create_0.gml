@@ -4,6 +4,7 @@ floor_level = get_floor_level_id(x, y);
 
 section_index = 0;
 obj_set_image_speed(image_speed);
-sound = sound_play(SND_QUAKE);
+is_alttp = obj_boss_lanmola_c.is_alttp;
+sound = is_alttp ? noone : sound_play(SND_QUAKE); // obj_boss_lanmola_dirt1 passes on the one of ALttP
 sound_paused = false;
-alarm[0] = 60;
+alarm[0] = is_alttp ? LANMOLA_DIRT_MOVE_TIME : 60;

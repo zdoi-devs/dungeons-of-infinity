@@ -16,7 +16,14 @@ if (hit_started && hit_link_weapon_effect > 0 && !obj_boss_lanmola_c.hit[section
   obj_boss_lanmola_c.energy[section_index] = energy;
 
   if (energy <= ENEMY_ENERGY_CONSIDERED_DEAD) {
-    obj_boss_lanmola_c.alarm[section_index + 3] = 120;
+    if (obj_boss_lanmola_c.is_alttp) {
+      // The sections start to explode while it still flashes
+      obj_boss_lanmola_c.alarm[section_index + 3] = LANMOLA_DEATH_FLASH_TIME;
+      obj_boss_lanmola_c.alarm[section_index + 7] = LANMOLA_DEATH_EXPLODE_TIME;
+      obj_boss_lanmola_c.destroy_init[section_index] = true;
+    } else {
+      obj_boss_lanmola_c.alarm[section_index + 3] = 120;
+    }
     obj_boss_lanmola_c.destroyed[section_index] = true;
     obj_boss_lanmola_c.boss_count--;
     obj_boss_lanmola_c.heart_spawn_x = x;
@@ -48,6 +55,11 @@ image_index = (obj_boss_lanmola_c.hit[section_index] ? obj_boss_lanmola_c.flash_
 
 if (obj_boss_lanmola_c.destroyed[section_index])
   exit;
+
+if (obj_boss_lanmola_c.is_alttp) {
+  lanmola_leap_step();
+  exit;
+}
 
 // on rare occasions, if z == 0 and hit, it will trigger the knock_back_time == 10 stop code(see enemy step) and reset the vx/vy to 0.
 // Not sure how to deal with this without breaking other enemies, so just make sure vx/vy are always = to start vx/vy

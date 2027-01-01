@@ -7,6 +7,16 @@ alarm[0] = irandom_range(160, 240);
 alarm[1] = irandom_range(160, 240);
 alarm[2] = irandom_range(160, 240);
 
+// Whether they behave like in A Link to the Past. Changing the option only affects the next fight
+is_alttp = global.alttp_lanmolas;
+has_appeared = array_create(3, false);
+leap_log = [[], [], []]; // Where each head has been during its leap, one entry per frame
+if (is_alttp) {
+  for (var i = 0; i < 3; i++) {
+    alarm[i] = global.lanmola_start_delays[i];
+  }
+}
+
 alarm[6] = 2;
 
 hit = array_create(3);

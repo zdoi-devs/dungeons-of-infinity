@@ -3,6 +3,8 @@
 if (global.paused)
   exit;
 
+timer++;
+
 x += vx;
 obj_set_y(y_base + vy);
 

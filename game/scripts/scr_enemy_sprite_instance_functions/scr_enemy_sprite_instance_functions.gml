@@ -535,14 +535,15 @@ function enemy_sprite_shoot() {
   }
 }
 
-/// @function enemy_draw_shadow([_shadow_spr], [_alpha])
+/// @function enemy_draw_shadow([_shadow_spr], [_alpha], [_offset_y])
 /// @desc Draws the enemy's shadow.
 /// @self Id.Instance
 /// @param {Asset.GMSprite} [_shadow_spr] Shadow to draw
 /// @param {Real} [_alpha] Opacity, from 0 to 1
-function enemy_draw_shadow(_shadow_spr = spr_shadow_large, _alpha = 1) {
+/// @param {Real} [_offset_y] Pixels to draw it below y_base
+function enemy_draw_shadow(_shadow_spr = spr_shadow_large, _alpha = 1, _offset_y = 0) {
   pixel_render_dim(true, false, false, noone, 0, false, [],, _alpha);
-  draw_sprite(_shadow_spr, 0, x, y_base);
+  draw_sprite(_shadow_spr, 0, x, y_base + _offset_y);
   shader_reset();
 }
 

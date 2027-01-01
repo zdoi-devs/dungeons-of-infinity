@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_lanmola_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_lanmola_data",
+  "parent":{
+    "name":"Bosses",
+    "path":"folders/Scripts/Data/Bosses.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -54,3 +54,137 @@ function lanmola_section_destroy(_id) {
   }
   instance_destroy(_section_inst);
 }
+
+/// @function lanmola_leap_init()
+/// @desc Prepares the head for a leap like in A Link to the Past. lanmola_leap_step() moves it.
+/// @self Id.Instance
+function lanmola_leap_init() {
+  leap_state = LANMOLA_LEAP.WIGGLE;
+  leap_target = lanmola_random_spot();
+  leap_vx = 0;
+  leap_vy = 0;
+  leap_vz = LANMOLA_LEAP_VZ;
+  leap_is_rising = true;
+  leap_wiggle_dir = 1; // 1 while it speeds up upwards, -1 downwards
+  angle = 0;
+  z = -1;
+
+  obj_boss_lanmola_c.leap_log[section_index] = [];
+}
+
+/// @function lanmola_leap_step()
+/// @desc Moves the head through its leap and records where it was, for the sections that follow it. Once it is
+/// underground, the head is gone until the next leap.
+/// @self Id.Instance
+function lanmola_leap_step() {
+  var _log = obj_boss_lanmola_c.leap_log[section_index];
+
+  z += leap_vz / LANMOLA_SUBPIXELS;
+
+  switch (leap_state) {
+    case LANMOLA_LEAP.WIGGLE:
+      if (leap_is_rising) {
+        leap_vz--;
+        leap_is_rising = leap_vz > 0;
+      } else if (array_length(_log) mod 2 == 0) {
+        leap_vz += 2 * leap_wiggle_dir;
+        if (leap_vz == LANMOLA_WIGGLE_VZ * leap_wiggle_dir)
+          leap_wiggle_dir = -leap_wiggle_dir;
+      }
+
+      var _distance_x = leap_target.x - floor(x);
+      var _distance_y = leap_target.y - floor(y_base);
+      if (_distance_x >= -1 && _distance_x <= 2 && _distance_y >= -1 && _distance_y <= 2)
+        leap_state = LANMOLA_LEAP.DIVE;
+
+      // Also in the frame it arrives, so the last pixels decide which way it dives
+      var _speed = lanmola_steer(_distance_x, _distance_y);
+      leap_vx = _speed.vx;
+      leap_vy = _speed.vy;
+      break;
+
+    case LANMOLA_LEAP.DIVE:
+      if (leap_vz >= LANMOLA_DIVE_VZ)
+        leap_vz--;
+      break;
+  }
+
+  // The parent's Step event moves it. It also stops enemies that were hit, so set the speed every frame
+  vx = leap_vx / LANMOLA_SUBPIXELS;
+  vy = leap_vy / LANMOLA_SUBPIXELS;
+  angle = lanmola_get_angle(leap_vx, leap_vy - leap_vz);
+  obj_set_y(y_base);
+
+  array_push(_log, { x: floor(x), y_base: floor(y_base), z: floor(z), angle: angle });
+
+  if (leap_state == LANMOLA_LEAP.DIVE && z < 0) {
+    instance_create_layer(x, y_base, "ObjsFloor_Upper", obj_boss_lanmola_dirt_splash);
+    obj_boss_lanmola_c.alarm[section_index] = LANMOLA_UNDERGROUND_TIME;
+    instance_destroy(id);
+  }
+}
+
+/// @function lanmola_spawn_sections()
+/// @desc Creates the body sections and the tail behind the head that calls it. They stay hidden until they
+/// come out of the ground.
+/// @self Id.Instance
+function lanmola_spawn_sections() {
+  for (var i = 1; i < LANMOLA_SECTIONS; i++) {
+    var _section_obj = (i == LANMOLA_SECTIONS - 1 ? obj_boss_lanmola_tail : obj_boss_lanmola_body);
+    var _var_struct = { floor_level: UPPER, item_holding: noone, section_id: 0, room_index: 0 };
+    var _inst = instance_create_layer(x, y_base, "Objs_Upper", _section_obj, _var_struct);
+    _inst.section_index = section_index;
+    _inst.follow_delay = i * LANMOLA_SECTION_DELAY;
+    _inst.draw = false;
+    _inst.mask_index = spr_empty_mask; // Only the head can be touched
+
+    ds_list_add(obj_boss_lanmola_c.section_inst_list[section_index], _inst);
+  }
+}
+
+/// @function lanmola_follow_leap()
+/// @desc Moves a section to where the head was some time ago. It is gone once it has followed the head
+/// underground.
+/// @self Id.Instance
+function lanmola_follow_leap() {
+  var _log = obj_boss_lanmola_c.leap_log[section_index];
+  var _log_index = time - follow_delay;
+  time++;
+
+  if (_log_index < 0)
+    exit;
+  if (_log_index >= array_length(_log)) {
+    instance_destroy(id);
+    exit;
+  }
+
+  var _place = _log[_log_index];
+  x = _place.x;
+  z = _place.z;
+  angle = _place.angle;
+  obj_set_y(_place.y_base);
+  draw = z >= 0;
+}
+
+/// @function lanmola_draw_turned(_spr)
+/// @desc Draws the head or tail with its shadow, using the drawn angles of A Link to the Past instead of
+/// rotating the sprite.
+/// @self Id.Instance
+/// @param {Asset.GMSprite} _spr Sprite with the angles from left to up, then the same in the hit colors
+function lanmola_draw_turned(_spr) {
+  enemy_draw_shadow(,, LANMOLA_SHADOW_Y);
+
+  // The frames point from left (0) to up (4), and are mirrored for the other angles
+  var _step = angle mod 8;
+  var _frame = min(_step, 8 - _step);
+  if (obj_boss_lanmola_c.hit[section_index])
+    _frame += obj_boss_lanmola_c.flash_frame * LANMOLA_TURN_FRAMES;
+  var _flip_x = (angle < 4 || angle >= 12) ? -1 : 1;
+  var _flip_y = angle < 8 ? -1 : 1;
+
+  pixel_render(true, true, false, noone, 0, false, 0);
+
+  draw_sprite_ext(_spr, _frame, floor(x), floor(y_base) - floor(z), _flip_x, _flip_y, 0, c_white, 1);
+
+  shader_reset();
+}
