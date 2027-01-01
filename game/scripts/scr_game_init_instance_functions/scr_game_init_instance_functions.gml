@@ -23,6 +23,8 @@ function init_game() {
   pixel_render_init();
 
   music_init_data();
+
+  controller_start_updates();
 }
 
 /// @function data_init_globals()

@@ -159,3 +159,92 @@ function bindings_remap_exit() {
   input_clear_momentary(true);
   instance_destroy(obj_input_remap);
 }
+
+/// @function controller_start_updates()
+/// @desc Keeps checking for controllers that the system lists twice from now on, in every room. Only macOS does that.
+function controller_start_updates() {
+  if (os_type != os_macosx)
+    exit;
+
+  // The old one is gone if the game was restarted
+  if (!is_undefined(global.controller_time_source) && time_source_exists(global.controller_time_source))
+    exit;
+
+  global.controller_time_source = time_source_create(
+    time_source_global, 1, time_source_units_frames, controller_update_source, [], -1
+  );
+  time_source_start(global.controller_time_source);
+}
+
+/// @function controller_update_source()
+/// @desc Chooses between the controllers and the keyboard instead of the Input library while a controller is listed
+/// twice. The library would use both copies in turn, and every button press would count again for the other one.
+function controller_update_source() {
+  var _duplicate = controller_find_duplicate();
+  if (_duplicate == -1) {
+    if (global.controller_ignores_duplicate) {
+      global.controller_ignores_duplicate = false;
+      input_source_mode_set(INPUT_SOURCE_MODE.HOTSWAP);
+    }
+    exit;
+  }
+
+  if (!global.controller_ignores_duplicate) {
+    global.controller_ignores_duplicate = true;
+    input_source_mode_set(INPUT_SOURCE_MODE.FIXED);
+  }
+
+  if (input_binding_scan_in_progress())
+    exit;
+
+  // Another controller that is being used, or any other one if the current one is the copy
+  var _is_using_duplicate = input_source_using(INPUT_GAMEPAD[_duplicate]);
+  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+    if (i == _duplicate || !input_gamepad_is_connected(i) || input_source_using(INPUT_GAMEPAD[i]))
+      continue;
+
+    if (_is_using_duplicate || controller_has_input(i)) {
+      input_source_set(INPUT_GAMEPAD[i], 0, INPUT_HOTSWAP_AUTO_PROFILE);
+      exit;
+    }
+  }
+
+  if (!input_source_using(INPUT_KEYBOARD) && input_source_detect_input(INPUT_KEYBOARD))
+    input_source_set(INPUT_KEYBOARD, 0, INPUT_HOTSWAP_AUTO_PROFILE);
+}
+
+/// @function controller_find_duplicate()
+/// @desc Looks for a controller that macOS lists under a general name of Apple, next to the entry with its own name.
+/// @return {Real} Index of the entry to ignore, or -1 if there is none
+function controller_find_duplicate() {
+  var _duplicate = -1;
+  var _has_other = false;
+  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+    if (!input_gamepad_is_connected(i))
+      continue;
+
+    if (string_starts_with(input_gamepad_get_description(i), CONTROLLER_DUPLICATE_NAME))
+      _duplicate = i;
+    else
+      _has_other = true;
+  }
+
+  return _has_other ? _duplicate : -1;
+}
+
+/// @function controller_has_input(_gamepad_index)
+/// @desc Checks whether a button of a controller was just pressed, or one of its sticks moved.
+/// @param {Real} _gamepad_index Index of the controller
+/// @return {Bool} True if so
+function controller_has_input(_gamepad_index) {
+  if (input_source_detect_input(INPUT_GAMEPAD[_gamepad_index]))
+    return true;
+
+  for (var i = 0; i < array_length(global.controller_axes); i++) {
+    var _axis = global.controller_axes[i];
+    if (abs(input_gamepad_value(_gamepad_index, _axis)) > INPUT_DEFAULT_AXIS_MIN_THRESHOLD && input_gamepad_delta(_gamepad_index, _axis) != 0)
+      return true;
+  }
+
+  return false;
+}

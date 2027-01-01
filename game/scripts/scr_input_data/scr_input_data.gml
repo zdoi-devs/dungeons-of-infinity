@@ -33,3 +33,9 @@ global.binding_icons[INPUT_INDEX.KEYBOARD] = array_create(global.binding_icon_co
 global.binding_remap_input_index = INPUT_INDEX.GAMEPAD;
 global.binding_remap_verb_index = 0;
 global.binding_remap_next = false;
+
+// macOS can list one controller twice: under its own name, and under a general one that starts like this
+#macro CONTROLLER_DUPLICATE_NAME "Apple Extended"
+global.controller_axes = [gp_axislh, gp_axislv, gp_axisrh, gp_axisrv];
+global.controller_ignores_duplicate = false; // True while the game chooses the input device instead of the Input library
+global.controller_time_source = undefined;
