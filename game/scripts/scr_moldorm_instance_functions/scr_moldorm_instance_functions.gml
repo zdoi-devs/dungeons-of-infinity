@@ -1,3 +1,5 @@
+// Feather disable GM2064
+
 /// @function moldorm_check_link_hit()
 /// @desc Hurts Link when he touches this part of Moldorm. In A Link to the Past, only the head hurts him.
 /// @self Id.Instance
