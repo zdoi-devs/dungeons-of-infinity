@@ -4,6 +4,13 @@ event_inherited();
 
 wall_inst = wall_obj_create("Objs_" + floor_level_str, x, y, 2, 2);
 
+// With the ALttP Lighting option, torches that are usually lit start unlit, and only burn for a while
+is_usually_lit = lit;
+uses_alttp_lighting = global.alttp_lighting;
+burn_frames = 0;
+if (uses_alttp_lighting)
+  lit = false;
+
 light_max_rgb = 0.5;
 light_max_r = light_max_rgb;
 light_max_g = light_max_rgb;
@@ -15,7 +22,7 @@ light_b = lit ? light_max_b : 0;
 
 light_strength_max = 1.8;
 light_strength = (lit ? light_strength_max : 0);
-light_index = lighting_create_light(room_index, x + 8, y + 8, light_strength, [light_max_r, light_max_g, light_max_b], lit, light_strength_max);
+light_index = lighting_create_light(room_index, x + 8, y + 8, light_strength, [light_max_r, light_max_g, light_max_b], lit);
 
 light_flicker_dist = 0;
 light_flicker_dir = 1;

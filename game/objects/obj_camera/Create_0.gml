@@ -2,6 +2,7 @@
 
 room_transition = DIR_NONE;
 room_transition_init = false;
+room_transition_frame = 0; // Frames since a transition started that fades instead of scrolling
 
 global.current_room_index = -1;
 global.transition_room_index = -1;

@@ -148,4 +148,4 @@ light_radius[4] = 1.1;
 light_index = lighting_create_light(room_index, x, y, light_radius[0], [0.9, 0.9, 1.4]);
 lighting_update_light_visible(room_index, light_index, false);
 
-light_index_body = lighting_create_light(room_index, x, y - 14, 0.2, [0.6, 0.6, 0.6], true, 0.65);
+light_index_body = lighting_create_light(room_index, x, y - 14, 0.2, [0.6, 0.6, 0.6]);

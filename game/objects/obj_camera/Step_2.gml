@@ -33,15 +33,30 @@ if (room_transition != DIR_NONE) {
     global.paused = true;
 
     room_transition_init = true;
+    room_transition_frame = 0;
   } else {
     if (reset_enemies) {
       enemy_reset(global.transition_room_index);
       reset_enemies = false;
     }
 
-    var _x = X + (move_speed * sign(transition_end_x - X));
-    var _y = Y + (move_speed * sign(transition_end_y - Y));
-    cam_set_pos(_x, _y);
+    if (lighting_fades_between_rooms()) {
+      room_transition_frame++;
+
+      // The camera waits until the screen is black, then skips the scrolling and the rest of Link's way
+      if (global.lighting_fade == LIGHTING_FADE_FRAMES) {
+        var _distance = max(abs(transition_end_x - X), abs(transition_end_y - Y));
+        var _frames_left = max(ceil(_distance / move_speed) - room_transition_frame, 0);
+        with (obj_link)
+          link_skip_auto_move(_frames_left);
+
+        cam_set_pos(transition_end_x, transition_end_y);
+      }
+    } else {
+      var _x = X + (move_speed * sign(transition_end_x - X));
+      var _y = Y + (move_speed * sign(transition_end_y - Y));
+      cam_set_pos(_x, _y);
+    }
 
     if (X == transition_end_x && Y == transition_end_y) {
       dungeon_destroy_unimportant_objs();

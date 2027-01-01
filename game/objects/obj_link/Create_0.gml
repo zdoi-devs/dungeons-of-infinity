@@ -132,8 +132,6 @@ lamp_flicker_dir = 1;
 lamp_flicker_max_len = 0.18;
 lamp_max_flicker_len = random_range(0.01, lamp_flicker_max_len);
 
-lamp_on = false; // True if his lamp shines, for the ALttP Lighting option
-
 lamp_dim = 1;
 lamp_dim_min = 0;
 

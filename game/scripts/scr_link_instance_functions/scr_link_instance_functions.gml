@@ -988,6 +988,24 @@ function link_step_auto_move() {
   }
 }
 
+/// @function link_skip_auto_move(_frames)
+/// @desc Runs several frames of link_step_auto_move() at once, for when the screen is black. Link stops at the same
+/// place as if he had walked there.
+/// @self Id.Instance
+/// @param {Real} _frames Number of frames
+function link_skip_auto_move(_frames) {
+  repeat (_frames) {
+    if (state != LINK_STATE.AUTO_MOVE)
+      break;
+
+    link_step_auto_move();
+    link_step_walls_x(vx != 0);
+    x += vx;
+    link_step_walls_y(vy != 0);
+    y += vy;
+  }
+}
+
 /// @function link_step_put_down()
 /// @desc Puts the carried object on the floor once the animation ends.
 /// @self Id.Instance

@@ -65,7 +65,7 @@ function lighting_get_room_status(_room_index) {
   return chance_roll(_p);
 }
 
-/// @function lighting_create_light(_room_index, _x, _y, _radius, _rgb, [_visible], [_steady_radius])
+/// @function lighting_create_light(_room_index, _x, _y, _radius, _rgb, [_visible])
 /// @desc Adds a light to a room.
 /// @self Id.Instance
 /// @param {Real} _room_index Index of the room in global.level.Rooms
@@ -74,9 +74,8 @@ function lighting_get_room_status(_room_index) {
 /// @param {Real} _radius Radius of the light
 /// @param {Array} _rgb Light color, as [red, green, blue]
 /// @param {Bool} [_visible] True if the light starts turned on
-/// @param {Real} [_steady_radius] Radius for the ALttP Lighting option, if the light does not start with its usual one
 /// @return {Real} Index of the light, or -1 if the room cannot hold any more
-function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = true, _steady_radius = _radius) {
+function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = true) {
   if (_room_index == -1)
     return -1;
 
@@ -91,8 +90,6 @@ function lighting_create_light(_room_index, _x, _y, _radius, _rgb, _visible = tr
 
   lighting_update_light_pos(_room_index, _light_index, _x, _y);
   lighting_update_light_radius(_room_index, _light_index, _radius);
-  CURRENT_ROOM.lights_steady_radius[_light_index] = _steady_radius;
-  CURRENT_ROOM.lights_flicker[_light_index] = false; // Only if the radius changes again after this
   lighting_update_light_rgb(_room_index, _light_index, _rgb);
   if (!_visible)
     lighting_update_light_visible(_room_index, _light_index, false);
@@ -178,7 +175,6 @@ function lighting_update_light_radius(_room_index, _light_index, _radius) {
 
   var _array_pos = _light_index * 3;
   CURRENT_ROOM.lights_pos[_array_pos + 2] = _radius;
-  CURRENT_ROOM.lights_flicker[_light_index] = true;
   CURRENT_ROOM.lights_changed = true;
 }
 
@@ -205,4 +201,29 @@ function lighting_update_light_visible(_room_index, _light_index, _status) {
   }
 
   CURRENT_ROOM.lights_changed = true;
+}
+
+/// @function lighting_set_torch(_is_lit)
+/// @desc Lights a torch or puts it out at once, without the effect for when Link lights it.
+/// @self Id.Instance
+/// @param {Bool} _is_lit True to light it
+function lighting_set_torch(_is_lit) {
+  lit = _is_lit;
+  Lighting = false;
+  sprite_index = (lit ? spr_torch_lit : spr_torch);
+
+  light_r = lit ? light_max_r : 0;
+  light_g = lit ? light_max_g : 0;
+  light_b = lit ? light_max_b : 0;
+  light_strength = (lit ? light_strength_max : 0);
+  lighting_update_light_rgb(room_index, light_index, [light_r, light_g, light_b]);
+  lighting_update_light_radius(room_index, light_index, light_strength);
+}
+
+/// @function lighting_get_torch_burn_frames()
+/// @desc Returns how long a torch burns with the ALttP Lighting option. The better lamp makes it last much longer.
+/// @return {Real} Frames
+function lighting_get_torch_burn_frames() {
+  var _lamp_index = global.inventory.ItemData[ITEM_CLASS.LAMP].Index; // -1 if a beam lit the torch and Link has no lamp
+  return global.lighting_torch_burn_frames[clamp(_lamp_index, 0, array_length(global.lighting_torch_burn_frames) - 1)];
 }

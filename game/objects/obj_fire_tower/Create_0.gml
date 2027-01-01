@@ -69,4 +69,4 @@ color_b[11] = 0.025;
 color_b[12] = 0.025;
 color_b[13] = 0.025;
 
-light_index = lighting_create_light(room_index, x, y, s[0], [color_r[0], color_g[0], color_b[0]], true, s[4]);
+light_index = lighting_create_light(room_index, x, y, s[0], [color_r[0], color_g[0], color_b[0]]);
