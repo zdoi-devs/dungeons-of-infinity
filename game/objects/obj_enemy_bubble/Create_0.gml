@@ -9,6 +9,10 @@ bubble_angle[1] = 90;
 bubble_angle[2] = 180;
 bubble_angle[3] = 270;
 
+// Whether the sparks turn like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_bubbles;
+spark_frame = 0;
+
 Type = (global.level.Index >= DUNGEON_LEVEL.MOLDORMS_LAIR ? 1 : 0);
 
 switch (Type) {
