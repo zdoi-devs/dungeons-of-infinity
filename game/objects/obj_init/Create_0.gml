@@ -52,6 +52,8 @@ global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_
 
 ini_close();
 
+controller_apply_thresholds();
+
 text_init();
 sound_spc_load();
 

@@ -120,12 +120,13 @@ function menu_draw_tickbox(_x, _y, _state) {
   }
 }
 
-/// @function menu_column_x(_column, _column_count, _right)
+/// @function menu_column_x(_column, _column_count, _right, [_column_w])
 /// @desc Returns where the middle of a column is.
 /// @param {Real} _column Index of the column
 /// @param {Real} _column_count Number of columns
 /// @param {Real} _right X position where the values of the page end
+/// @param {Real} [_column_w] Pixels between the columns
 /// @return {Real} X position
-function menu_column_x(_column, _column_count, _right) {
-  return _right - 20 - ((_column_count - 1 - _column) * MENU_COLUMN_W);
+function menu_column_x(_column, _column_count, _right, _column_w = MENU_COLUMN_W) {
+  return _right - (_column_w * 0.4) - ((_column_count - 1 - _column) * _column_w);
 }

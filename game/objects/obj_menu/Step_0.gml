@@ -58,8 +58,11 @@ switch (menu_active_index) {
     }
 
     var _row = menu_selected_row();
-    if (_row != undefined)
+    if (_row != undefined) {
       menu_row_hold(_row);
+      if (menu_row_is_binding(_row) && keyboard_check_pressed(vk_delete))
+        menu_clear_binding(_row);
+    }
     break;
 
   // Up and down move by a whole row of the character grid

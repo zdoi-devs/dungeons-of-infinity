@@ -134,6 +134,7 @@ function menu_bind(_fn) {
 ///   - top_y (MENU_TOP_Y): y position of the first row
 ///   - columns: names of the columns, for rows made by menu_cells_row. They are drawn above the first row, which
 ///     moves down to make room
+///   - column_w (MENU_COLUMN_W): pixels between the columns
 ///   - shows_description: true to explain the selected row at the bottom, see menu_draw_description. Leave
 ///     MENU_DESCRIPTION_H pixels for it below the rows
 ///   Anything else is kept in menu_config for the menu object's own use.
@@ -342,8 +343,7 @@ function menu_select_user(_row) {
   menu_title[MENU_INDEX.NEW_GAME] = global.users[global.user_index].Name;
   input_profile_import(global.users[global.user_index].InputProfile_Gamepad, "gamepad");
   input_profile_import(global.users[global.user_index].InputProfile_Keyboard, "keyboard");
-  bindings_get_icons(INPUT_INDEX.GAMEPAD);
-  bindings_get_icons(INPUT_INDEX.KEYBOARD);
+  bindings_restore_menu_keys();
 }
 
 /// @function menu_try_continue()
@@ -387,7 +387,9 @@ function menu_draw_options_page(_options_title) {
     draw_text(_win_x + 32, _row_y + menu_text_offset_y[_page], _label);
     draw_set_font(global.menu_font);
 
-    if (menu_row_has_cells(_row))
+    if (menu_row_is_binding(_row))
+      menu_draw_bindings(_row, _value_right, _row_y, i == selector_index_options);
+    else if (menu_row_has_cells(_row))
       menu_draw_cells(_row, _value_right, _row_y, i == selector_index_options);
     else if (menu_row_has_value(_row))
       menu_draw_row_value(_row, _value_right, _row_y);
@@ -503,43 +505,50 @@ function menu_draw_stats() {
   }
 }
 
-/// @function menu_draw_controls(_options_title, _input_index)
-/// @desc Draws the buttons of a controls page, next to its rows. While the controls are being remapped,
-/// a box covers the button that is asked for.
+/// @function menu_remap_binding(_row)
+/// @desc Asks for a new button for the picked slot of a row.
 /// @self Id.Instance
-/// @param {String} _options_title Title of the page
-/// @param {Enum.INPUT_INDEX} _input_index Device to draw the controls of
-/// @return {String} Title of the page, or a hint while remapping
-function menu_draw_controls(_options_title, _input_index) {
-  // The keyboard has more controls, so they are drawn smaller and closer together
-  var _is_keyboard = _input_index == INPUT_INDEX.KEYBOARD;
-  var _top_y = menu_win_inst_options.y + (_is_keyboard ? 22 : 14);
-  var _y_space = _is_keyboard ? 9 : 16;
-  var _box_h = _is_keyboard ? 5 : 15;
-  if (_is_keyboard)
-    draw_set_font(global.font_small);
+/// @param {Struct} _row Menu row struct, as made by menu_binding_row
+function menu_remap_binding(_row) {
+  sound_play(SND_TEXT);
+  // Feather disable once GM2064
+  instance_create_layer(-100, -100, "Menu", obj_input_remap, {
+    input_index: _row.input_index, verb_index: _row.verb_index, slot: menu_picked_column(_row)
+  });
+}
 
-  // Labels, up to the middle of the window
-  var _labels = global.menu_control_labels[_input_index];
-  draw_set_halign(fa_right);
-  for (var i = 0; i < array_length(_labels); i++) {
-    draw_text(menu_win_inst_options.x + 136, _top_y + (i * _y_space), text_get(_labels[i]));
+/// @function menu_clear_binding(_row)
+/// @desc Empties the picked slot of a row.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_binding_row
+function menu_clear_binding(_row) {
+  var _is_cleared = binding_clear(_row.input_index, _row.verb_index, menu_picked_column(_row));
+  sound_play(_is_cleared ? SND_THROW : SND_ERROR);
+}
+
+/// @function menu_draw_binding_prompt()
+/// @desc Draws the box that asks for a new button, in the middle of the screen.
+/// @self Id.Instance
+function menu_draw_binding_prompt() {
+  var _is_gamepad = obj_input_remap.input_index == INPUT_INDEX.GAMEPAD;
+  var _center_x = camera_get_view_width(view_camera[0]) / 2;
+  var _y = (camera_get_view_height(view_camera[0]) - MENU_BINDING_PROMPT_H) div 2;
+  draw_sprite_stretched(spr_menu_win, 0, _center_x - (MENU_BINDING_PROMPT_W / 2), _y, MENU_BINDING_PROMPT_W, MENU_BINDING_PROMPT_H);
+
+  draw_set_halign(fa_center);
+  draw_set_color(c_white);
+  draw_set_font(global.menu_font);
+  var _verb = text_get("menu.controls." + get_input_verb_str(obj_input_remap.verb_index));
+  draw_text(_center_x, _y + 12, text_get(_is_gamepad ? "menu.controls.press_button" : "menu.controls.press_key", [_verb]));
+
+  draw_set_font(global.font_small);
+  if (_is_gamepad) {
+    draw_text(_center_x, _y + 35, string_upper(text_get("menu.controls.prompt_gamepad_clear")));
+    draw_text(_center_x, _y + 45, string_upper(text_get("menu.controls.prompt_gamepad_cancel")));
+  } else {
+    draw_text(_center_x, _y + 40, string_upper(text_get("menu.controls.prompt_keyboard_cancel")));
   }
-
-  // Buttons, to the right of the labels
   draw_set_halign(fa_left);
-  var _button_x = menu_win_inst_options.x + 140;
-  for (var i = 0; i < global.binding_icon_count[_input_index]; i++) {
-    var _button_y = _top_y + (i * _y_space);
-    if (bindings_remap && i == global.binding_remap_verb_index) {
-      draw_rectangle(_button_x, _button_y, _button_x + 36, _button_y + _box_h, false);
-      continue;
-    }
-    var _icon = global.binding_icons[_input_index][i];
-    draw_text(_button_x, _button_y, _is_keyboard ? string_upper(_icon) : _icon); // The small font has no lower case
-  }
-
-  return bindings_remap ? text_get("menu.controls.backspace_to_skip") : _options_title;
 }
 
 /// @function menu_step_character(_step)
@@ -705,7 +714,7 @@ function menu_create_options_pages() {
     menu_global_toggle(text_get("menu.settings.stair_pause"), "stair_pause"),
     menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
     menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
-    menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
+    menu_global_slider(text_get("menu.settings.stick_deadzone"), "gamepad_analogue_threshold", 0.05, 0.9, controller_apply_thresholds)
   ]), { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
 
   menu_create(MENU_INDEX.CONTROLS, text_get("menu.title.controls"), [
@@ -772,15 +781,25 @@ function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies
 }
 
 /// @function menu_create_controls_page(_menu_index, _title, _input_index)
-/// @desc Creates the page that remaps one device. Its buttons are drawn by menu_draw_controls.
+/// @desc Creates the page that remaps one device. Save keeps the changes, and Back puts the old buttons back.
 /// @self Id.Instance
 /// @param {Enum.MENU_INDEX} _menu_index Index of the menu page
 /// @param {String} _title Title of the page
 /// @param {Enum.INPUT_INDEX} _input_index Device to remap
 function menu_create_controls_page(_menu_index, _title, _input_index) {
-  menu_create(_menu_index, _title, [
+  var _rows = [
     menu_back_item(),
-    menu_item(text_get("menu.controls.remap"), menu_remap_controls, { input: _input_index }),
-    menu_item(text_get("menu.controls.default"), menu_reset_controls, { input: _input_index })
-  ], { tile_w: 25, parent: MENU_INDEX.CONTROLS });
+    menu_save_item(),
+    menu_item(text_get("menu.controls.default"), menu_reset_controls, { input_index: _input_index })
+  ];
+  var _verbs = global.binding_verbs[_input_index];
+  for (var i = 0; i < array_length(_verbs); i++) {
+    array_push(_rows, menu_binding_row(_input_index, _verbs[i]));
+  }
+
+  menu_create(_menu_index, _title, _rows, {
+    tile_w: 32, y_space: 15, visible_rows: MENU_VISIBLE_ROWS - 1, shows_description: true, parent: MENU_INDEX.CONTROLS,
+    columns: [text_get("menu.controls.slot", [1]), text_get("menu.controls.slot", [2])], column_w: MENU_BINDING_COLUMN_W,
+    on_save: user_save_controls
+  });
 }

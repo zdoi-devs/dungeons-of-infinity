@@ -14,25 +14,27 @@ enum INPUT_VERB {
   MENU_UP,
   MENU_DOWN,
   MENU_LEFT,
-  MENU_RIGHT
+  MENU_RIGHT,
+  MENU_INPUT,
+  MENU_BACK
 }
 enum INPUT_INDEX {
   GAMEPAD,
   KEYBOARD
 }
 
-// The verb indexes and order they appear on the menu for the different inputs
-global.binding_verbs[INPUT_INDEX.GAMEPAD] = [INPUT_VERB.SWORD, INPUT_VERB.ACTION, INPUT_VERB.ITEM, INPUT_VERB.MAP, INPUT_VERB.STRAFE, INPUT_VERB.INVENTORY, INPUT_VERB.MENU_ACCESS, INPUT_VERB.HUD];
+// Verbs that can be remapped, in the order of the controls pages. The menu keys of the keyboard are not in here, so that
+// the menus can always be used, whatever the gamepad is set to. Neither are the D-pad and the left stick.
+global.binding_verbs[INPUT_INDEX.GAMEPAD] = [INPUT_VERB.SWORD, INPUT_VERB.ACTION, INPUT_VERB.ITEM, INPUT_VERB.MAP, INPUT_VERB.STRAFE, INPUT_VERB.INVENTORY, INPUT_VERB.MENU_ACCESS, INPUT_VERB.HUD, INPUT_VERB.MENU_INPUT, INPUT_VERB.MENU_BACK];
 global.binding_verbs[INPUT_INDEX.KEYBOARD] = [INPUT_VERB.UP, INPUT_VERB.DOWN, INPUT_VERB.LEFT, INPUT_VERB.RIGHT, INPUT_VERB.SWORD, INPUT_VERB.ACTION, INPUT_VERB.ITEM, INPUT_VERB.MAP, INPUT_VERB.STRAFE, INPUT_VERB.INVENTORY, INPUT_VERB.MENU_ACCESS, INPUT_VERB.HUD];
 
-global.binding_icon_count[INPUT_INDEX.GAMEPAD] = array_length(global.binding_verbs[INPUT_INDEX.GAMEPAD]);
-global.binding_icon_count[INPUT_INDEX.KEYBOARD] = array_length(global.binding_verbs[INPUT_INDEX.KEYBOARD]);
-global.binding_icons[INPUT_INDEX.GAMEPAD] = array_create(global.binding_icon_count[INPUT_INDEX.GAMEPAD]);
-global.binding_icons[INPUT_INDEX.KEYBOARD] = array_create(global.binding_icon_count[INPUT_INDEX.KEYBOARD]);
+// Verbs that only work in menus. They can share a button with the other ones
+global.binding_menu_verbs = [INPUT_VERB.MENU_INPUT, INPUT_VERB.MENU_BACK, INPUT_VERB.MENU_UP, INPUT_VERB.MENU_DOWN, INPUT_VERB.MENU_LEFT, INPUT_VERB.MENU_RIGHT];
 
-global.binding_remap_input_index = INPUT_INDEX.GAMEPAD;
-global.binding_remap_verb_index = 0;
-global.binding_remap_next = false;
+#macro BINDING_PROMPT_FRAMES 600 // How long the controls page waits for a button
+
+#macro CONTROLLER_STICK_MAX 0.95 // A stick counts as fully tilted from here on
+#macro CONTROLLER_TRIGGER_MIN 0.2 // Triggers that are let go do not always return to exactly 0
 
 // macOS can list one controller twice: under its own name, and under a general one that starts like this
 #macro CONTROLLER_DUPLICATE_NAME "Apple Extended"

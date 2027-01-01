@@ -20,16 +20,6 @@ if (menu_win_inst_options.visible) {
       _options_title = menu_draw_options_page(_options_title);
       break;
 
-    // Rows on the left, and the current buttons next to them
-    case MENU_INDEX.CONTROLS_GAMEPAD:
-      _options_title = menu_draw_options_page(_options_title);
-      _options_title = menu_draw_controls(_options_title, INPUT_INDEX.GAMEPAD);
-      break;
-    case MENU_INDEX.CONTROLS_KEYBOARD:
-      _options_title = menu_draw_options_page(_options_title);
-      _options_title = menu_draw_controls(_options_title, INPUT_INDEX.KEYBOARD);
-      break;
-
     // Pages without rows
     case MENU_INDEX.NEW_USER:
       menu_draw_new_user();
@@ -57,3 +47,6 @@ draw_text(menu_win_inst_title1.x + (menu_win_inst_title1.W / 2), menu_win_inst_t
 draw_set_font(global.menu_font);
 if (menu_win_inst_title2.visible)
   draw_text(menu_win_inst_title2.x + (menu_win_inst_title2.W / 2), menu_win_inst_title2.y + 8.5, _options_title);
+
+if (bindings_remap)
+  menu_draw_binding_prompt();

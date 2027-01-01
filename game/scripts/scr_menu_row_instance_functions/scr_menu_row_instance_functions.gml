@@ -137,6 +137,24 @@ function menu_scaling_row() {
   });
 }
 
+/// @function menu_binding_row(_input_index, _verb_index)
+/// @desc Builds a row that sets the buttons of a verb. Left and right pick a slot, and confirm asks for a new button.
+/// @self Id.Instance
+/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
+/// @param {Enum.INPUT_VERB} _verb_index Verb to set
+/// @return {Struct} The row
+function menu_binding_row(_input_index, _verb_index) {
+  var _label = text_get("menu.controls." + get_input_verb_str(_verb_index));
+  var _item = menu_toggle(_label, menu_get_bindings, menu_set_bindings, {
+    input_index: _input_index,
+    verb_index: _verb_index,
+    cell_count: INPUT_MAX_ALTERNATE_BINDINGS,
+    description: text_get(array_contains(global.binding_menu_verbs, _verb_index) ? "menu.controls.menu_info" : "menu.controls.info")
+  });
+  _item.on_select = menu_bind(menu_remap_binding);
+  return _item;
+}
+
 /// @function menu_qol_rows([_group])
 /// @desc Builds a toggle row for every QoL option of a group that the calling menu may change.
 /// @self Id.Instance

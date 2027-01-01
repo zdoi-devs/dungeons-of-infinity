@@ -1,28 +1,76 @@
-/// @description obj_input_remap Create Event - Asks for new buttons and stores them
+/// @description obj_input_remap Create Event - Waits for a new button or key for one slot of a verb
 
-global.binding_remap_input_index = input_index;
-global.binding_remap_verb_index = 0;
+// input_index, verb_index and slot are set by menu_remap_binding()
 
-input_id = get_input_id(global.binding_remap_input_index);
-bindings_clear(input_index);
-bindings_get_icons(input_index);
+frames = 0;
+is_done = false;
 
-switch (global.binding_remap_input_index) {
-  case INPUT_INDEX.GAMEPAD:
-    input_binding_scan_params_set([gp_axislh, gp_axislv, gp_axisrh, gp_axisrv, gp_padl, gp_padr, gp_padu, gp_padd], [gp_face1, gp_face2, gp_face3, gp_face4, gp_select, gp_start, gp_shoulderl, gp_shoulderr, gp_shoulderlb, gp_shoulderrb, gp_stickl, gp_stickr]);
-    break;
+// Button that was pressed last. The menu stays off until it is let go
+pressed_gamepad = -1;
+pressed_button = gp_face1;
 
-  case INPUT_INDEX.KEYBOARD:
-    input_binding_scan_params_set([vk_backspace],
-      [vk_left, vk_right, vk_up, vk_down, vk_lcontrol, vk_rcontrol, vk_lalt, vk_ralt, vk_space, vk_shift, vk_enter, vk_escape, vk_home, vk_end, vk_pageup, vk_pagedown, vk_insert, vk_delete,
-        vk_comma, vk_period, vk_fslash, vk_bslash, vk_apostrophe, vk_hyphen, vk_equals, vk_semicolon, vk_apostrophe, vk_lbracket, vk_rbracket,
-        vk_f1, vk_f2, vk_f3, vk_f4, vk_f5, vk_f6, vk_f7, vk_f8, vk_f9, vk_f10, vk_f11, vk_f12,
-        vk_numpad0, vk_numpad1, vk_numpad2, vk_numpad3, vk_numpad4, vk_numpad5, vk_numpad6, vk_numpad7, vk_numpad8, vk_numpad9, vk_decimal, vk_divide, vk_multiply, vk_subtract, vk_add,
-        "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
-    break;
+// The D-pad and the left stick always move Link and the menu selector
+gamepad_buttons = [gp_face1, gp_face2, gp_face3, gp_face4, gp_select, gp_start, gp_shoulderl, gp_shoulderr, gp_shoulderlb, gp_shoulderrb, gp_stickl, gp_stickr, gp_paddle1, gp_paddle2, gp_paddle3, gp_paddle4];
+
+/// @function finish(_is_changed, [_sound])
+/// @desc Stops waiting.
+/// @param {Bool} _is_changed False if the button could not be used
+/// @param {String} [_sound] Sound to play if it could
+finish = function(_is_changed, _sound = SND_TEXT_DONE) {
+  is_done = true;
+  sound_play(_is_changed ? _sound : SND_ERROR);
+};
+
+/// @function step_gamepad()
+/// @desc Looks for a button that was just pressed on any gamepad.
+step_gamepad = function() {
+  var _duplicate = controller_find_duplicate();
+  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+    if (i == _duplicate || !input_gamepad_is_connected(i))
+      continue;
+
+    pressed_gamepad = i;
+    if (input_gamepad_check_pressed(i, gp_padu)) {
+      pressed_button = gp_padu;
+      finish(true, SND_THROW);
+      return;
+    }
+    if (input_gamepad_check_pressed(i, gp_padd)) {
+      pressed_button = gp_padd;
+      finish(binding_clear(input_index, verb_index, slot), SND_THROW);
+      return;
+    }
+
+    for (var j = 0; j < array_length(gamepad_buttons); j++) {
+      if (!input_gamepad_check_pressed(i, gamepad_buttons[j]))
+        continue;
+
+      pressed_button = gamepad_buttons[j];
+      finish(binding_assign(input_index, verb_index, slot, input_binding_gamepad_button(pressed_button)));
+      return;
+    }
+  }
+};
+
+if (input_index == INPUT_INDEX.KEYBOARD) {
+  // The Input library can only look for keys while a device is in use, which a gamepad that was unplugged is not
+  input_source_set(INPUT_KEYBOARD, 0, INPUT_HOTSWAP_AUTO_PROFILE);
+
+  input_binding_scan_params_set([vk_backspace],
+    [vk_left, vk_right, vk_up, vk_down, vk_lcontrol, vk_rcontrol, vk_lalt, vk_ralt, vk_space, vk_shift, vk_enter, vk_escape, vk_home, vk_end, vk_pageup, vk_pagedown, vk_insert, vk_delete,
+      vk_comma, vk_period, vk_fslash, vk_bslash, vk_apostrophe, vk_hyphen, vk_equals, vk_semicolon, vk_apostrophe, vk_lbracket, vk_rbracket,
+      vk_f1, vk_f2, vk_f3, vk_f4, vk_f5, vk_f6, vk_f7, vk_f8, vk_f9, vk_f10, vk_f11, vk_f12,
+      vk_numpad0, vk_numpad1, vk_numpad2, vk_numpad3, vk_numpad4, vk_numpad5, vk_numpad6, vk_numpad7, vk_numpad8, vk_numpad9, vk_decimal, vk_divide, vk_multiply, vk_subtract, vk_add,
+      "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+    [INPUT_KEYBOARD]);
+
+  input_binding_scan_start(method(id, function(_binding) {
+    finish(binding_assign(input_index, verb_index, slot, _binding));
+  }), method(id, function() {
+    if (!is_done)
+      finish(true, SND_THROW);
+  }));
 }
 
 obj_menu.bindings_remap = true;
 obj_menu.menu_active = false;
-
-global.binding_remap_next = true;

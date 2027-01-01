@@ -122,6 +122,43 @@ function menu_draw_cells(_row, _right, _y, _is_selected) {
   draw_set_color(c_white);
 }
 
+/// @function menu_draw_bindings(_row, _right, _y, _is_selected)
+/// @desc Draws the buttons of a row below the names of their columns, with a box behind the picked one.
+/// @self Id.Instance
+/// @param {Struct} _row Menu row struct, as made by menu_binding_row
+/// @param {Real} _right X position where the values of the page end
+/// @param {Real} _y Y position of the row
+/// @param {Bool} _is_selected True if this is the selected row
+function menu_draw_bindings(_row, _right, _y, _is_selected) {
+  draw_set_halign(fa_center);
+
+  for (var i = 0; i < _row.cell_count; i++) {
+    var _text = binding_get_name(_row.input_index, binding_read(_row.input_index, _row.verb_index, i));
+    var _x = menu_column_x(i, _row.cell_count, _right, MENU_BINDING_COLUMN_W);
+    var _text_y = _y;
+
+    draw_set_font(global.menu_font);
+    var _h = string_height(_text);
+    if (string_width(_text) > MENU_BINDING_COLUMN_W - 6) {
+      // The small font has no lower case
+      draw_set_font(global.font_small);
+      _text = string_upper(_text);
+      _text_y += 5;
+    }
+
+    if (_is_selected && i == menu_picked_column(_row)) {
+      var _half_w = (string_width(_text) / 2) + 3;
+      draw_set_color(MENU_PICKED_COLOR);
+      draw_rectangle(_x - _half_w, _y - 2, _x + _half_w, _y + _h, false);
+      draw_set_color(c_white);
+    }
+    draw_text(_x, _text_y, _text);
+  }
+
+  draw_set_halign(fa_left);
+  draw_set_font(global.menu_font);
+}
+
 /// @function menu_draw_column_names(_menu_index, _right, _top_y)
 /// @desc Draws the names of the columns above the rows of a page. They stay there when the page scrolls.
 /// @self Id.Instance
@@ -136,8 +173,9 @@ function menu_draw_column_names(_menu_index, _right, _top_y) {
   draw_set_font(global.font_small);
   draw_set_halign(fa_center);
   var _count = array_length(_names);
+  var _column_w = menu_config[_menu_index][$ "column_w"] ?? MENU_COLUMN_W;
   for (var i = 0; i < _count; i++) {
-    draw_text(menu_column_x(i, _count, _right), _top_y - MENU_COLUMN_NAMES_H, string_upper(_names[i]));
+    draw_text(menu_column_x(i, _count, _right, _column_w), _top_y - MENU_COLUMN_NAMES_H, string_upper(_names[i]));
   }
   draw_set_halign(fa_left);
   draw_set_font(global.menu_font);

@@ -47,22 +47,43 @@ function menu_draw_character_preview(_row, _win_x, _y) {
   draw_sprite(global.character_sprites, global.link_character_index, _win_x + 94, _y - 6);
 }
 
-/// @function menu_remap_controls(_row)
-/// @desc Starts remapping the controls of the device in the row.
-/// @param {Struct} _row Menu row struct, as made by menu_item
-function menu_remap_controls(_row) {
-  // Feather disable once GM2064
-  instance_create_layer(-100, -100, "Menu", obj_input_remap, { input_index: _row.input });
-}
-
 /// @function menu_reset_controls(_row)
-/// @desc Restores the default controls of the device in the row and saves them.
+/// @desc Restores the default controls of the device in the row. The Save row keeps them.
 /// @param {Struct} _row Menu row struct, as made by menu_item
 function menu_reset_controls(_row) {
-  input_profile_reset_bindings(_row.input == INPUT_INDEX.GAMEPAD ? "gamepad" : "keyboard");
-  user_save_controls();
-  bindings_get_icons(_row.input);
+  input_profile_reset_bindings(get_input_index_str(_row.input_index));
   sound_play(SND_THROW);
+}
+
+/// @function menu_row_is_binding(_row)
+/// @desc Checks whether a row sets the buttons of a verb.
+/// @param {Struct} _row Menu row struct, as made by menu_item
+/// @return {Bool} True if it does
+function menu_row_is_binding(_row) {
+  return _row[$ "verb_index"] != undefined;
+}
+
+/// @function menu_get_bindings(_row)
+/// @desc Returns all slots of a row as one text. The page needs this to notice changes and to put them back.
+/// @param {Struct} _row Menu row struct, as made by menu_binding_row
+/// @return {String} The text
+function menu_get_bindings(_row) {
+  var _texts = [];
+  for (var i = 0; i < _row.cell_count; i++) {
+    array_push(_texts, binding_to_text(binding_read(_row.input_index, _row.verb_index, i)));
+  }
+  return string_join_ext("|", _texts);
+}
+
+/// @function menu_set_bindings(_text, _row)
+/// @desc Sets all slots of a row from a text made by menu_get_bindings().
+/// @param {String} _text The text
+/// @param {Struct} _row Menu row struct, as made by menu_binding_row
+function menu_set_bindings(_text, _row) {
+  var _texts = string_split(_text, "|");
+  for (var i = 0; i < _row.cell_count; i++) {
+    binding_write(_row.input_index, _row.verb_index, i, binding_from_text(_texts[i]));
+  }
 }
 
 /// @function menu_draw_message(_msg, _x, _y, _w, [_centered])

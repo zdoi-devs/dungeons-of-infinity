@@ -11,19 +11,6 @@ function get_input_index_str(_input_index) {
   }
 }
 
-/// @function get_input_id(_input_index)
-/// @desc Returns the Input library's source of a device.
-/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
-/// @return {Struct} INPUT_GAMEPAD or INPUT_KEYBOARD
-function get_input_id(_input_index) {
-  switch (_input_index) {
-    case INPUT_INDEX.GAMEPAD:
-      return INPUT_GAMEPAD;
-    case INPUT_INDEX.KEYBOARD:
-      return INPUT_KEYBOARD;
-  }
-}
-
 /// @function get_input_verb_str(_verb_index)
 /// @desc Returns the Input library's name of a verb.
 /// @param {Enum.INPUT_VERB} _verb_index Verb to look up
@@ -62,102 +49,185 @@ function get_input_verb_str(_verb_index) {
       return "menu_left";
     case INPUT_VERB.MENU_RIGHT:
       return "menu_right";
+    case INPUT_VERB.MENU_INPUT:
+      return "menu_input";
+    case INPUT_VERB.MENU_BACK:
+      return "menu_back";
   }
 }
 
-/// @function bindings_get_icons(_input_index)
-/// @desc Refreshes the button icons shown on the controls page.
+/// @function binding_read(_input_index, _verb_index, _slot)
+/// @desc Returns what a slot of a verb is set to.
 /// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
-function bindings_get_icons(_input_index) {
-  var _input_index_str = get_input_index_str(_input_index);
-  for (var i = 0; i < global.binding_icon_count[_input_index]; i++) {
-    var _verb_str = get_input_verb_str(global.binding_verbs[_input_index][i]);
-    var _icon = input_binding_get_icon(input_binding_get(_verb_str,,, _input_index_str));
-    global.binding_icons[_input_index][i] = (_icon == "unknown" ? "" : _icon);
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "empty", "");
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "Empty", "");
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "arrow ", "");
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick l", "LTS");
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick r", "RTS");
-    global.binding_icons[_input_index][i] = string_replace(global.binding_icons[_input_index][i], "thumbstick", "TS");
-    global.binding_icons[_input_index][i] = text_get_or("binding." + global.binding_icons[_input_index][i], global.binding_icons[_input_index][i]);
-  }
+/// @param {Enum.INPUT_VERB} _verb_index Verb to look up
+/// @param {Real} _slot Index of the slot
+/// @return {Struct} Binding of the Input library, which can be an empty one
+function binding_read(_input_index, _verb_index, _slot) {
+  return input_binding_get(get_input_verb_str(_verb_index),, _slot, get_input_index_str(_input_index));
 }
 
-/// @function bindings_clear(_input_index)
-/// @desc Removes every binding of a device.
+/// @function binding_write(_input_index, _verb_index, _slot, _binding)
+/// @desc Sets a slot of a verb, without looking at the other ones.
 /// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
-function bindings_clear(_input_index) {
-  var _input_index_str = get_input_index_str(_input_index);
-  for (var i = 0; i < global.binding_icon_count[_input_index]; i++) {
-    input_binding_set(get_input_verb_str(global.binding_verbs[_input_index][i]), input_binding_empty(),,, _input_index_str);
+/// @param {Enum.INPUT_VERB} _verb_index Verb to change
+/// @param {Real} _slot Index of the slot
+/// @param {Struct} _binding Binding of the Input library
+function binding_write(_input_index, _verb_index, _slot, _binding) {
+  input_binding_set(get_input_verb_str(_verb_index), _binding,, _slot, get_input_index_str(_input_index));
+}
+
+/// @function binding_to_text(_binding)
+/// @desc Turns a binding into a text, which can be compared with others and turned back.
+/// @param {Struct} _binding Binding of the Input library
+/// @return {String} The text, which is empty for an empty binding
+function binding_to_text(_binding) {
+  if (_binding.__type == undefined)
+    return "";
+  return _binding.__type + "," + string(_binding.__value) + "," + (_binding.__axis_negative == true ? "1" : "0");
+}
+
+/// @function binding_from_text(_text)
+/// @desc Creates a binding from a text made by binding_to_text().
+/// @param {String} _text The text
+/// @return {Struct} Binding of the Input library
+function binding_from_text(_text) {
+  var _binding = input_binding_empty();
+  if (_text != "") {
+    var _parts = string_split(_text, ",");
+    _binding.__import({ type: _parts[0], value: real(_parts[1]), axis_negative: _parts[2] == "1" });
+  }
+  return _binding;
+}
+
+/// @function binding_get_name(_input_index, _binding)
+/// @desc Returns the name of a button or key. Buttons are named after the connected gamepad, even while the player
+/// uses the keyboard.
+/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
+/// @param {Struct} _binding Binding of the Input library
+/// @return {String} The name, or "-" for an empty binding
+function binding_get_name(_input_index, _binding) {
+  if (_binding.__type == undefined)
+    return "-";
+
+  if (_input_index == INPUT_INDEX.GAMEPAD) {
+    var _type = input_gamepad_get_type(controller_find_shown());
+    if (_type != INPUT_GAMEPAD_TYPE_UNKNOWN)
+      input_player_gamepad_type_override_set(_type);
+  }
+  var _name = input_binding_get_icon(_binding);
+  input_player_gamepad_type_override_set(undefined);
+
+  _name = string_replace(_name, "arrow ", "");
+  _name = string_replace(_name, "thumbstick l", "LTS");
+  _name = string_replace(_name, "thumbstick r", "RTS");
+  _name = string_replace(_name, "thumbstick", "TS");
+  return text_get_or("binding." + _name, _name);
+}
+
+/// @function binding_count(_input_index, _verb_index)
+/// @desc Counts the slots of a verb that are not empty.
+/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
+/// @param {Enum.INPUT_VERB} _verb_index Verb to look up
+/// @return {Real} Number of slots
+function binding_count(_input_index, _verb_index) {
+  var _count = 0;
+  for (var i = 0; i < INPUT_MAX_ALTERNATE_BINDINGS; i++) {
+    if (binding_to_text(binding_read(_input_index, _verb_index, i)) != "")
+      _count++;
+  }
+  return _count;
+}
+
+/// @function binding_clear(_input_index, _verb_index, _slot)
+/// @desc Empties a slot of a verb. The last button of a menu verb stays, because the menus need it.
+/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
+/// @param {Enum.INPUT_VERB} _verb_index Verb to change
+/// @param {Real} _slot Index of the slot
+/// @return {Bool} True if the slot is empty now
+function binding_clear(_input_index, _verb_index, _slot) {
+  if (binding_to_text(binding_read(_input_index, _verb_index, _slot)) == "")
+    return true;
+  if (array_contains(global.binding_menu_verbs, _verb_index) && binding_count(_input_index, _verb_index) == 1)
+    return false;
+
+  binding_write(_input_index, _verb_index, _slot, input_binding_empty());
+  return true;
+}
+
+/// @function binding_assign(_input_index, _verb_index, _slot, _binding)
+/// @desc Sets a slot of a verb. If another slot already has the button, the two slots swap. Menu verbs and the other
+/// ones can have the same button. Only the pause menu checks both, and there Menu Confirm goes first.
+/// @param {Enum.INPUT_INDEX} _input_index Input device (keyboard or gamepad)
+/// @param {Enum.INPUT_VERB} _verb_index Verb to change
+/// @param {Real} _slot Index of the slot
+/// @param {Struct} _binding Binding of the Input library
+/// @return {Bool} False if nothing changed, because a menu verb would lose its last button
+function binding_assign(_input_index, _verb_index, _slot, _binding) {
+  var _verbs = global.binding_verbs[_input_index];
+  var _is_menu_verb = array_contains(global.binding_menu_verbs, _verb_index);
+  var _text = binding_to_text(_binding);
+  var _old_text = binding_to_text(binding_read(_input_index, _verb_index, _slot));
+
+  for (var i = 0; i < array_length(_verbs); i++) {
+    var _other = _verbs[i];
+    if (array_contains(global.binding_menu_verbs, _other) != _is_menu_verb)
+      continue;
+
+    for (var j = 0; j < INPUT_MAX_ALTERNATE_BINDINGS; j++) {
+      if (_other == _verb_index && j == _slot)
+        continue;
+      if (binding_to_text(binding_read(_input_index, _other, j)) != _text)
+        continue;
+
+      if (_old_text == "" && _other != _verb_index && !binding_clear(_input_index, _other, j))
+        return false;
+      binding_write(_input_index, _other, j, binding_from_text(_old_text));
+    }
+  }
+
+  binding_write(_input_index, _verb_index, _slot, _binding);
+  return true;
+}
+
+/// @function bindings_restore_menu_keys()
+/// @desc Gives the menu verbs of the keyboard their default keys, whatever the user data says. They are the way out if
+/// the gamepad can't be used.
+function bindings_restore_menu_keys() {
+  var _profile = get_input_index_str(INPUT_INDEX.KEYBOARD);
+  for (var i = 0; i < array_length(global.binding_menu_verbs); i++) {
+    var _verb_str = get_input_verb_str(global.binding_menu_verbs[i]);
+    for (var j = 0; j < INPUT_MAX_ALTERNATE_BINDINGS; j++) {
+      input_binding_set(_verb_str, input_binding_get(_verb_str, "default", j, _profile),, j, _profile);
+    }
   }
 }
 
-/// @function input_binding_scan_set_success(_binding)
-/// @desc Stores the button the player just pressed for the verb being remapped, then moves on.
-/// @param {Struct} _binding Binding found by the Input library
-function input_binding_scan_set_success(_binding) {
-  switch (_binding.__value) {
-    default:
-      var _verb_str = get_input_verb_str(global.binding_verbs[global.binding_remap_input_index][global.binding_remap_verb_index]);
-      var _input_index_str = get_input_index_str(global.binding_remap_input_index);
-      input_binding_set(_verb_str, _binding,,, _input_index_str);
-      bindings_remap_check_next();
-      break;
+/// @function controller_apply_thresholds()
+/// @desc Sets how far the sticks and triggers have to move until they count as pressed.
+function controller_apply_thresholds() {
+  var _stick_min = min(global.gamepad_analogue_threshold, CONTROLLER_STICK_MAX - 0.05);
+  for (var i = 0; i < array_length(global.controller_axes); i++) {
+    input_axis_threshold_set(global.controller_axes[i], _stick_min, CONTROLLER_STICK_MAX);
   }
+  input_axis_threshold_set(gp_shoulderlb, CONTROLLER_TRIGGER_MIN, 1);
+  input_axis_threshold_set(gp_shoulderrb, CONTROLLER_TRIGGER_MIN, 1);
 }
 
-/// @function input_binding_scan_set_failure(_error_code)
-/// @desc Handles a failed button scan: tries again, or stops remapping.
-/// @param {Enum.INPUT_BINDING_SCAN_EVENT} _error_code Reason of the failure
-function input_binding_scan_set_failure(_error_code) {
-  switch (_error_code) {
-    case INPUT_BINDING_SCAN_EVENT.SOURCE_INVALID:
-    case INPUT_BINDING_SCAN_EVENT.SOURCE_CHANGED:
-    case INPUT_BINDING_SCAN_EVENT.LOST_FOCUS:
-      global.binding_remap_next = true;
-      break;
+/// @function controller_find_shown()
+/// @desc Returns the gamepad that the controls page shows the button names of.
+/// @return {Real} Index of the player's gamepad, or of any connected one while the player uses the keyboard. -1 if
+/// there is none
+function controller_find_shown() {
+  var _index = input_player_get_gamepad();
+  if (input_gamepad_is_connected(_index))
+    return _index;
 
-    case INPUT_BINDING_SCAN_EVENT.SCAN_TIMEOUT:
-    case INPUT_BINDING_SCAN_EVENT.PLAYER_DISCONNECTED:
-    case INPUT_BINDING_SCAN_EVENT.PLAYER_IS_GHOST:
-      bindings_remap_exit();
-      break;
-
-    default:
-      var _verb_str = get_input_verb_str(global.binding_verbs[global.binding_remap_input_index][global.binding_remap_verb_index]);
-      var _input_index_str = get_input_index_str(global.binding_remap_input_index);
-      input_binding_set(_verb_str, input_binding_empty(),,, _input_index_str);
-      bindings_remap_check_next();
-      break;
+  var _duplicate = controller_find_duplicate();
+  for (var i = 0; i < array_length(INPUT_GAMEPAD); i++) {
+    if (i != _duplicate && input_gamepad_is_connected(i))
+      return i;
   }
-}
-
-/// @function bindings_remap_check_next()
-/// @desc Moves on to the next verb to remap, or saves the controls after the last one.
-function bindings_remap_check_next() {
-  if (global.binding_remap_verb_index < global.binding_icon_count[global.binding_remap_input_index] - 1) {
-    global.binding_remap_verb_index++;
-    global.binding_remap_next = true;
-  } else {
-    user_save_controls();
-
-    bindings_remap_exit();
-  }
-  bindings_get_icons(global.binding_remap_input_index);
-}
-
-/// @function bindings_remap_exit()
-/// @desc Leaves remapping mode and gives control back to the menu.
-function bindings_remap_exit() {
-  obj_menu.bindings_remap = false;
-  obj_menu.menu_active = true;
-  input_binding_scan_abort();
-  input_binding_scan_params_clear();
-  io_clear();
-  input_clear_momentary(true);
-  instance_destroy(obj_input_remap);
+  return -1;
 }
 
 /// @function controller_start_updates()

@@ -52,9 +52,8 @@ name_entry_rename = false;
 
 #endregion
 
+// True while obj_input_remap waits for a button
 bindings_remap = false;
-bindings_get_icons(INPUT_INDEX.GAMEPAD);
-bindings_get_icons(INPUT_INDEX.KEYBOARD);
 
 #region Menu pages
 // Each page lists its rows in display order. See menu_create for the page settings and menu_item for

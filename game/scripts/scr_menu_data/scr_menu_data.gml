@@ -72,6 +72,9 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_VISIBLE_ROWS 7 // Rows that fit in a window at 16px spacing; longer pages scroll
 #macro MENU_CHARACTER_COLUMNS 3 // Characters per row on the character page
 #macro MENU_COLUMN_W 50 // Pixels between the columns of a page with several toggles per row
+#macro MENU_BINDING_COLUMN_W 66 // The same for the controls pages, which need space for the names of the buttons
+#macro MENU_BINDING_PROMPT_W 200 // Size of the box that asks for a button
+#macro MENU_BINDING_PROMPT_H 64
 #macro MENU_PICKED_COLOR #588058 // Box behind the toggle in the picked column. Has to stand out in both menus
 #macro MENU_COLUMN_NAMES_H 18 // Space above the first row for the names of the columns
 #macro MENU_DESCRIPTION_H 23 // Space at the bottom of a page for the separator and the description
@@ -85,32 +88,6 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_SLIDER_STEP 0.01
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
 #macro MENU_SLIDER_REPEAT_RATE 2 // Frames between repeats after that
-
-// Labels of the controls pages, in the same order as global.binding_verbs
-global.menu_control_labels[INPUT_INDEX.GAMEPAD] = [
-  "menu.controls.gamepad.sword",
-  "menu.controls.gamepad.action",
-  "menu.controls.gamepad.item",
-  "menu.controls.gamepad.map",
-  "menu.controls.gamepad.strafe",
-  "menu.controls.gamepad.inventory",
-  "menu.controls.gamepad.menu",
-  "menu.controls.gamepad.hud"
-];
-global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
-  "menu.controls.keyboard.up",
-  "menu.controls.keyboard.down",
-  "menu.controls.keyboard.left",
-  "menu.controls.keyboard.right",
-  "menu.controls.keyboard.sword",
-  "menu.controls.keyboard.action",
-  "menu.controls.keyboard.item",
-  "menu.controls.keyboard.map",
-  "menu.controls.keyboard.strafe",
-  "menu.controls.keyboard.inventory",
-  "menu.controls.keyboard.menu",
-  "menu.controls.keyboard.hud"
-];
 
 // Every toggle on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
 // obj_init reads from options.ini and settings_save_ini writes back. The text with ".info" after the label is the
