@@ -116,6 +116,14 @@ function cam_update_pos() {
   dungeon_grid_y = round(Y / 256);
 }
 
+/// @function cam_start_level()
+/// @desc Shows the start of a new level, so that the camera and the lighting are right in the very first frame.
+function cam_start_level() {
+  cam_update_pos();
+  camera_set_view_pos(view_camera[1], X, Y);
+  lighting_start_frame(X, Y);
+}
+
 /// @function cam_init_transition_room(_dir, [_open])
 /// @desc Starts scrolling the camera to the next room.
 /// @param {Real} _dir Direction macro (DIR_UP, DIR_DOWN, DIR_LEFT or DIR_RIGHT)

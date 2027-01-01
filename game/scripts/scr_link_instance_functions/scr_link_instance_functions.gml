@@ -1232,6 +1232,8 @@ function link_end_step_new_dungeon() {
       }
     }
 
+    obj_camera.cam_start_level();
+
     if (descending_phase == 2) {
       alarm[9] = 4; // Play sound delayed as it's not in sync
     }
