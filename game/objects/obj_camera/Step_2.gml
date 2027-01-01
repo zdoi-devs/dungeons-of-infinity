@@ -103,8 +103,19 @@ if (room_transition != DIR_NONE) {
 
 cam_set_pos(X, Y);
 
+bonk_shake_x = 0;
+bonk_shake_y = 0;
+if (bonk_shake_frames > 0) {
+  var _shake = (bonk_shake_frames mod 2 == 0 ? DASH_BONK_SHAKE : -DASH_BONK_SHAKE);
+  if (bonk_shake_horizontal)
+    bonk_shake_x = _shake;
+  else
+    bonk_shake_y = _shake;
+  bonk_shake_frames--;
+}
+
 if (alarm[0] >= 0) {
   camera_set_view_pos(view_camera[1], X + random_range(-shake_amount, shake_amount), Y + random_range(-shake_amount, shake_amount));
 } else {
-  camera_set_view_pos(view_camera[1], X, Y);
+  camera_set_view_pos(view_camera[1], X + bonk_shake_x, Y + bonk_shake_y);
 }

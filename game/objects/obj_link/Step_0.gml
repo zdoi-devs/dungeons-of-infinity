@@ -69,6 +69,28 @@ switch (state) {
       sound_play(SND_WATER_WALK);
     break;
 
+  case LINK_STATE.DASH:
+    link_step_dash();
+    if (state != LINK_STATE.DASH)
+      break;
+
+    if (link_check_doors() == 1)
+      exit; // Descending if returns 1, so exit;
+
+    link_check_room_transition();
+    if (obj_camera.room_transition != DIR_NONE) {
+      dash_resume = true;
+      dash_dust = noone;
+    }
+
+    if (in_water && dash_charge < 0 && !sound_is_playing(SND_WATER_WALK))
+      sound_play(SND_WATER_WALK);
+    break;
+
+  case LINK_STATE.DASH_BONK:
+    link_step_dash_bonk();
+    break;
+
   case LINK_STATE.AUTO_MOVE:
     link_step_auto_move();
     break;
@@ -132,7 +154,7 @@ standing_on_compass = false;
 
 var _gravity_ball = false;
 
-if (state != LINK_STATE.HIT && global.level.Index != DUNGEON_LEVEL.START) {
+if (state != LINK_STATE.HIT && state != LINK_STATE.DASH_BONK && global.level.Index != DUNGEON_LEVEL.START) {
   if (link_check_holes())
     exit;
 
@@ -174,6 +196,9 @@ if (DEBUG) {
 link_step_walls_y(_checkwalls);
 y += vy;
 
+if (state == LINK_STATE.DASH)
+  link_step_dash_walls();
+
 x = clamp(x, 0, DUNGEON_W - 1);
 y = clamp(y, 0, DUNGEON_W - 1);
 
@@ -181,7 +206,7 @@ room_index = dungeon_get_room_index(x, y);
 
 link_step_moon_pearl();
 
-if (state == LINK_STATE.HIT || bounce_back)
+if (state == LINK_STATE.HIT || state == LINK_STATE.DASH_BONK || bounce_back)
   exit;
 
 if (pushing_wall) {

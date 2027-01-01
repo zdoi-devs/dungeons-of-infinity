@@ -68,3 +68,19 @@ function angle_check(_angle) {
     return _angle - 360;
   return _angle;
 }
+
+/// @function dir_to_x(_dir)
+/// @desc Returns the horizontal part of a direction.
+/// @param {Real} _dir Direction macro (DIR_UP, DIR_DOWN, DIR_LEFT or DIR_RIGHT)
+/// @return {Real} -1, 0 or 1
+function dir_to_x(_dir) {
+  return (_dir == DIR_RIGHT ? 1 : 0) - (_dir == DIR_LEFT ? 1 : 0);
+}
+
+/// @function dir_to_y(_dir)
+/// @desc Returns the vertical part of a direction.
+/// @param {Real} _dir Direction macro (DIR_UP, DIR_DOWN, DIR_LEFT or DIR_RIGHT)
+/// @return {Real} -1, 0 or 1
+function dir_to_y(_dir) {
+  return (_dir == DIR_DOWN ? 1 : 0) - (_dir == DIR_UP ? 1 : 0);
+}

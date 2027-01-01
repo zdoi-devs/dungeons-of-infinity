@@ -5,4 +5,4 @@ sprite_delete(link_sprite);
 global.map_inst = noone;
 global.paused = false;
 with (obj_link)
-  link_update_state(LINK_STATE.STANDING);
+  link_close_menu();

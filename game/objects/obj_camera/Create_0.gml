@@ -25,6 +25,12 @@ move_speed = 8;
 
 shake_amount = 0;
 
+// Shake after Link dashed into a wall
+bonk_shake_frames = 0;
+bonk_shake_horizontal = false;
+bonk_shake_x = 0;
+bonk_shake_y = 0;
+
 override = false;
 
 reset_enemies = false;
@@ -181,4 +187,12 @@ function cam_set_pos(_x, _y) {
   Y = _y;
   X2 = X + CAM_W - 1;
   Y2 = Y + CAM_H - 1;
+}
+
+/// @function start_bonk_shake(_horizontal)
+/// @desc Shakes the screen as Link dashes into a wall.
+/// @param {Bool} _horizontal True to shake it left and right, false for up and down
+function start_bonk_shake(_horizontal) {
+  bonk_shake_frames = DASH_BONK_SHAKE_FRAMES;
+  bonk_shake_horizontal = _horizontal;
 }

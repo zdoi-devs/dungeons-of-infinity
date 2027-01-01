@@ -4,6 +4,8 @@
 
 link_end_step_new_dungeon();
 
+link_end_step_dash_dust();
+
 if (state == LINK_STATE.WARPING && !global.mosaic_do) {
   warp_engage = false;
   link_update_state(LINK_STATE.STANDING);

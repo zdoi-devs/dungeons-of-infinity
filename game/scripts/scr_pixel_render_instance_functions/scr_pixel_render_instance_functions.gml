@@ -372,6 +372,39 @@ function render_draw_shake() {
   }
 }
 
+/// @function render_draw_bonk_shake()
+/// @desc Blacks out the strip at the edge of the screen that only shows because it shakes after a dash.
+function render_draw_bonk_shake() {
+  var _shake_x = obj_camera.bonk_shake_x * 4;
+  var _shake_y = obj_camera.bonk_shake_y * 4;
+  if (_shake_x == 0 && _shake_y == 0)
+    exit;
+
+  var _x1 = 288;
+  var _y1 = 0;
+  var _x2 = _x1 + (CAM_W * 4);
+  var _y2 = _y1 + (CAM_H * 4);
+
+  if (_shake_x > 0)
+    _x1 = _x2 - _shake_x;
+  else if (_shake_x < 0)
+    _x2 = _x1 - _shake_x;
+  if (_shake_y > 0)
+    _y1 = _y2 - _shake_y;
+  else if (_shake_y < 0)
+    _y2 = _y1 - _shake_y;
+
+  // Unlike draw_rectangle(), this always fills exactly the pixels between the corners
+  surface_set_target(application_surface);
+  draw_primitive_begin(pr_trianglestrip);
+  draw_vertex_color(_x1, _y1, c_black, 1);
+  draw_vertex_color(_x2, _y1, c_black, 1);
+  draw_vertex_color(_x1, _y2, c_black, 1);
+  draw_vertex_color(_x2, _y2, c_black, 1);
+  draw_primitive_end();
+  surface_reset_target();
+}
+
 /// @function render_draw_debug_stats()
 /// @desc Draws the debug statistics.
 /// @self Id.Instance

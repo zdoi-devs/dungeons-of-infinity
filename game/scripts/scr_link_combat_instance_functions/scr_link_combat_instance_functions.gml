@@ -153,7 +153,7 @@ function enemy_can_hurt_link(_inst) {
 /// @param {Real} _max_attack_points Attack points before Link's defense is subtracted
 /// @param {Real} [_magic] Magic to take away
 function link_hit(_dir, _speed, _time, _max_attack_points, _magic = 0) {
-  if (state == LINK_STATE.HIT || state == LINK_STATE.DESCENDING || state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.FALLING_OVER_EDGE || state == LINK_STATE.FALLING || invincible || (cape && state != LINK_STATE.SHOCKED))
+  if (state == LINK_STATE.HIT || state == LINK_STATE.DASH_BONK || state == LINK_STATE.DESCENDING || state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.FALLING_OVER_EDGE || state == LINK_STATE.FALLING || invincible || (cape && state != LINK_STATE.SHOCKED))
     exit;
 
   var _damage = enemy_attack(_max_attack_points);

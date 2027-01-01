@@ -262,6 +262,10 @@ function link_update_state(_new_state, _var1 = undefined) {
 
   state = _new_state;
 
+  // A dash only goes on after moving to the next room if nothing else happens meanwhile
+  if (_new_state != LINK_STATE.AUTO_MOVE && _new_state != LINK_STATE.IDLE)
+    dash_resume = false;
+
   image_index = 0;
 
   link_update_sprites();
@@ -279,6 +283,7 @@ function link_update_state(_new_state, _var1 = undefined) {
     case LINK_STATE.WALKING:
     case LINK_STATE.AUTO_MOVE:
     case LINK_STATE.INVENTORY:
+    case LINK_STATE.DASH:
       if (sword_charge > 0)
         break;
 
@@ -309,6 +314,12 @@ function link_update_state(_new_state, _var1 = undefined) {
         uncurse_after_star = false;
         msg_box(text_get("curse.task_completed"),,, curse_done);
       }
+      break;
+
+    case LINK_STATE.DASH:
+      auto_move_frames = 0;
+      vx = 0;
+      vy = 0;
       break;
 
     case LINK_STATE.SWORD:
@@ -652,6 +663,10 @@ function link_step_locked_states(_exit) {
       _exit = true;
       break;
 
+    case LINK_STATE.DASH:
+      _exit = global.paused; // A menu is open
+      break;
+
     case LINK_STATE.FALLING:
     case LINK_STATE.SHOCKED:
     case LINK_STATE.INVENTORY:
@@ -714,7 +729,9 @@ function link_step_input() {
       }
       _s = move_assist_speed;
     } else {
-      _s = ((item_holding == noone && sword_charge == 0) ? (action[ACTION_KEY.RUN] && !in_door_passage ? run_speed : walk_speed) : carrying_speed);
+      // The Pegasus Boots replace running, except during the star power-up, in which Link can't dash
+      var _can_run = (!global.pegasus_boots || state == LINK_STATE.STAR) && !in_door_passage;
+      _s = ((item_holding == noone && sword_charge == 0) ? (action[ACTION_KEY.RUN] && _can_run ? run_speed : walk_speed) : carrying_speed);
     }
 
     vx = ((action[ACTION_KEY.LEFT] ? -1 : 0) + (action[ACTION_KEY.RIGHT] ? 1 : 0)) * _s;
@@ -761,6 +778,10 @@ function link_step_input() {
 /// @self Id.Instance
 /// @return {Bool} True if the caller has to stop here
 function link_step_sword_charge() {
+  // A dash holds the sword out without the button and without charging it
+  if (state == LINK_STATE.DASH || dash_resume)
+    return false;
+
   if (sword_charge > 0) {
     if (input_check("sword")) {
       sword_charge += sword_charge_speed;
@@ -890,7 +911,9 @@ function link_step_auto_move() {
       }
     } else {
       global.paused = false;
-      link_update_state(LINK_STATE.STANDING);
+      link_end_room_transition();
+      if (state == LINK_STATE.DASH)
+        link_step_dash(); // He has to move in this step already, or it looks as if a wall stopped him
     }
   }
 
@@ -1204,4 +1227,332 @@ function link_end_step_star_light(_link_lamp_strength, _door_fade_factor, _min_f
   }
 
   return _link_lamp_strength;
+}
+
+/// @function link_can_dash()
+/// @desc Checks whether the action button makes Link dash now. Call it after everything else the button does.
+/// @self Id.Instance
+/// @return {Bool} True if it does
+function link_can_dash() {
+  if (!global.pegasus_boots || item_holding != noone)
+    return false;
+
+  if (state != LINK_STATE.STANDING && state != LINK_STATE.WALKING && state != LINK_STATE.PUSHING)
+    return false;
+
+  if (instance_exists(obj_dialogue_box) || global.db_inst != noone)
+    return false;
+
+  // The button also plays the frogs and charges rods
+  if (facing == DIR_UP && instance_place(x, bbox_top - 5, obj_simon_frogs) != noone)
+    return false;
+  with (obj_rod_charger) {
+    if (rod_inserted)
+      return false;
+  }
+
+  return !link_wall_ahead(-0.5, 0.5);
+}
+
+/// @function link_start_dash()
+/// @desc Makes Link charge a dash.
+/// @self Id.Instance
+function link_start_dash() {
+  var _was_diagonal = (vx != 0 && vy != 0);
+
+  link_update_state(LINK_STATE.DASH);
+
+  dash_charge = DASH_CHARGE_FRAMES + 1; // This step already counts down once
+  dash_step = 0;
+  dash_was_diagonal = _was_diagonal;
+
+  move_assist = false;
+  move_assist_dir = DIR_NONE;
+  action[ACTION_KEY.UP] = false;
+  action[ACTION_KEY.DOWN] = false;
+  action[ACTION_KEY.LEFT] = false;
+  action[ACTION_KEY.RIGHT] = false;
+}
+
+/// @function link_start_dash_run()
+/// @desc Makes Link run with his sword held out, if he has one.
+/// @self Id.Instance
+function link_start_dash_run() {
+  dash_charge = -1;
+  dash_progress = -infinity;
+  dash_stuck_frames = 0;
+  dash_frame = 0;
+  dash_step = 0;
+
+  if (global.inventory.ItemData[ITEM_CLASS.SWORD].Index != -1) {
+    sword_charge = sword_charge_speed;
+    if (!instance_exists(obj_sword)) {
+      var _sword_inst = instance_create_layer(x, y, "Objs_" + get_floor_level_string(floor_level), obj_sword);
+      _sword_inst.floor_level = floor_level;
+    }
+  }
+
+  link_update_sprites();
+}
+
+/// @function link_open_menu()
+/// @desc Stops Link while the inventory, the map or the pause menu is open. If he is dashing, he keeps his state
+/// and just does not move while the game is paused.
+/// @self Id.Instance
+function link_open_menu() {
+  if (state != LINK_STATE.DASH || bounce_back)
+    link_update_state(LINK_STATE.INVENTORY);
+}
+
+/// @function link_open_dialogue()
+/// @desc Stops Link while a dialogue box is open. The info of an item in the inventory does not end his dash.
+/// @self Id.Instance
+function link_open_dialogue() {
+  if (state != LINK_STATE.DASH || !instance_exists(obj_inventory))
+    link_update_state(LINK_STATE.DIALOGUE);
+}
+
+/// @function link_close_menu()
+/// @desc Gives the player control over Link again after a menu. If he was dashing, he goes on.
+/// @self Id.Instance
+function link_close_menu() {
+  if (state != LINK_STATE.DASH) {
+    link_update_state(LINK_STATE.STANDING);
+    exit;
+  }
+
+  // Both the sword and the Pegasus Boots can be gone after a menu
+  if (!global.pegasus_boots || global.inventory.ItemData[ITEM_CLASS.SWORD].Index == -1) {
+    sword_reset_charge();
+    image_index = 0;
+    link_update_sprites();
+  }
+  if (!global.pegasus_boots)
+    link_update_state(LINK_STATE.STANDING);
+}
+
+/// @function link_end_room_transition()
+/// @desc Gives the player control over Link again after he moved to another room. If he dashed through the door,
+/// he goes on running.
+/// @self Id.Instance
+function link_end_room_transition() {
+  if (dash_resume) {
+    link_update_state(LINK_STATE.DASH);
+    link_start_dash_run();
+  } else {
+    link_update_state(LINK_STATE.STANDING);
+  }
+}
+
+/// @function link_start_dash_bonk()
+/// @desc Makes Link bounce off the wall he ran into.
+/// @self Id.Instance
+function link_start_dash_bonk() {
+  if (!sound_is_playing(SND_SECRET) && !sound_is_playing(SND_BOUNCE))
+    sound_play(SND_DASH_BONK);
+
+  obj_camera.start_bonk_shake(dir_to_x(facing) != 0);
+
+  link_update_state(LINK_STATE.DASH_BONK);
+  dash_bonk_z = -1;
+  dash_bonk_z_speed = DASH_BONK_Z_SPEED;
+}
+
+/// @function link_step_dash()
+/// @desc Charges the dash, then makes Link run.
+/// @self Id.Instance
+function link_step_dash() {
+  // An enemy pushed Link away. Being pushed works while he stands, but changing the state would end it
+  if (bounce_back) {
+    var _vx = vx;
+    var _vy = vy;
+    sword_reset_charge();
+    link_update_state(LINK_STATE.STANDING);
+    bounce_back = true;
+    vx = _vx;
+    vy = _vy;
+    exit;
+  }
+
+  key_up = input_check("up") && !input_check("down");
+  key_down = input_check("down") && !input_check("up");
+  key_left = input_check("left") && !input_check("right");
+  key_right = input_check("right") && !input_check("left");
+
+  if (dash_charge >= 0)
+    link_step_dash_charge();
+  if (state == LINK_STATE.DASH && dash_charge < 0)
+    link_step_dash_run();
+}
+
+/// @function link_step_dash_charge()
+/// @desc Lets Link step on the spot until he starts running, or stands still as the button is released.
+/// @self Id.Instance
+function link_step_dash_charge() {
+  if (!input_check("action")) {
+    dash_dust = noone;
+    link_update_state(LINK_STATE.STANDING);
+    exit;
+  }
+
+  if (sword_charge > 0 && !input_check("sword")) {
+    sword_reset_charge();
+    link_update_sprites();
+  }
+
+  link_step_dash_turn();
+
+  // At 0 he starts running, which plays the sound too
+  if (dash_charge <= DASH_CHARGE_FAST && dash_charge > 0 && dash_charge mod DASH_SOUND_FRAMES == 0)
+    sound_play(SND_DASH);
+
+  if (sword_charge > 0)
+    link_dash_animate(0.5, 6);
+  else
+    link_dash_animate(dash_charge >= DASH_CHARGE_FAST ? 0.5 : 1, 8);
+
+  dash_charge--;
+  if (dash_charge < 0)
+    link_start_dash_run();
+}
+
+/// @function link_step_dash_turn()
+/// @desc Turns Link while he charges a dash, unless he holds out his sword or is in a doorway.
+/// @self Id.Instance
+function link_step_dash_turn() {
+  if (sword_charge > 0 || in_door || input_check("strafe"))
+    exit;
+
+  var _vertical = key_up || key_down;
+  var _horizontal = key_left || key_right;
+  if (!_vertical && !_horizontal)
+    exit;
+
+  // Up and down win on diagonals, but if Link already moved diagonally he keeps one of the two directions
+  var _keep = false;
+  if (_vertical && _horizontal && dash_was_diagonal) {
+    _keep = (key_up && facing == DIR_UP) || (key_down && facing == DIR_DOWN) ||
+      (key_left && facing == DIR_LEFT) || (key_right && facing == DIR_RIGHT);
+  }
+  dash_was_diagonal = _vertical && _horizontal;
+
+  if (!_keep) {
+    if (_vertical)
+      facing = (key_up ? DIR_UP : DIR_DOWN);
+    else
+      facing = (key_left ? DIR_LEFT : DIR_RIGHT);
+    link_update_sprites();
+  }
+}
+
+/// @function link_step_dash_run()
+/// @desc Moves Link forward until another direction is pressed.
+/// @self Id.Instance
+function link_step_dash_run() {
+  if ((key_up && facing != DIR_UP) || (key_down && facing != DIR_DOWN) ||
+    (key_left && facing != DIR_LEFT) || (key_right && facing != DIR_RIGHT)) {
+    sword_reset_charge();
+    link_update_state(LINK_STATE.STANDING);
+    exit;
+  }
+
+  if (dash_frame mod DASH_SOUND_FRAMES == 0)
+    sound_play(SND_DASH);
+  dash_frame++;
+
+  link_dash_animate(sword_charge > 0 ? 0.5 : 1, 6);
+
+  var _speed = (in_water ? DASH_SPEED_WATER : DASH_SPEED);
+  vx = dir_to_x(facing) * _speed;
+  vy = dir_to_y(facing) * _speed;
+
+  link_dash_destroy_objects();
+}
+
+/// @function link_dash_animate(_speed, _steps)
+/// @desc Shows the next step of Link's walking animation.
+/// @self Id.Instance
+/// @param {Real} _speed Steps per frame
+/// @param {Real} _steps Number of steps after which the animation starts over
+function link_dash_animate(_speed, _steps) {
+  image_index = floor(dash_step) mod image_number; // Some directions repeat three images
+  dash_step = (dash_step + _speed) mod _steps;
+}
+
+/// @function link_step_dash_bonk()
+/// @desc Moves Link through the air, away from the wall he ran into, until he lands.
+/// @self Id.Instance
+function link_step_dash_bonk() {
+  dash_bonk_z_speed -= DASH_BONK_GRAVITY;
+  dash_bonk_z += dash_bonk_z_speed;
+
+  if (dash_bonk_z < 0) {
+    sound_play(in_water ? SND_WATER_WALK : SND_THUMP);
+    link_update_state(LINK_STATE.STANDING);
+    exit;
+  }
+
+  vx = -dir_to_x(facing) * DASH_BONK_SPEED;
+  vy = -dir_to_y(facing) * DASH_BONK_SPEED;
+  if (link_dash_bonk_is_blocked(x + vx, y + vy)) {
+    vx = 0;
+    vy = 0;
+  }
+}
+
+/// @function link_end_step_dash_dust()
+/// @desc Animates the dust of a dash. There is only one at a time, and the next one appears once it is gone.
+/// @self Id.Instance
+function link_end_step_dash_dust() {
+  if (global.paused)
+    exit;
+
+  if (dash_dust != noone) {
+    dash_dust.frame++;
+    if (dash_dust.frame >= dash_dust.length)
+      dash_dust = noone;
+  }
+
+  if (dash_dust != noone || state != LINK_STATE.DASH)
+    exit;
+
+  var _steps, _offsets, _length;
+  if (dash_charge >= 0) {
+    _steps = (in_water ? global.dash_dust_charge_water : global.dash_dust_charge);
+    _offsets = global.dash_dust_charge_offset;
+    _length = array_length(_steps) + 1; // Nothing is there for one more step
+  } else {
+    _steps = global.dash_dust_run;
+    _offsets = array_create(DIR_RIGHT + 1, global.dash_dust_run_offset[facing]); // Turning does not move it
+    _length = array_length(_steps);
+  }
+
+  // The top left corner of Link's sprite, which the offsets are from
+  dash_dust = {
+    steps: _steps,
+    offsets: _offsets,
+    frame: 0,
+    length: _length * DASH_DUST_FRAMES,
+    x: x - 8,
+    y: y - 21
+  };
+}
+
+/// @function link_draw_dash_dust()
+/// @desc Draws the dust of a dash.
+/// @self Id.Instance
+function link_draw_dash_dust() {
+  if (dash_dust == noone)
+    exit;
+
+  var _step = dash_dust.frame div DASH_DUST_FRAMES;
+  if (_step >= array_length(dash_dust.steps))
+    exit;
+
+  var _offset = dash_dust.offsets[facing];
+  var _x = dash_dust.x + _offset[0];
+  var _y = dash_dust.y + _offset[1];
+  var _tiles = dash_dust.steps[_step];
+  for (var i = 0; i < array_length(_tiles); i++)
+    dash_dust_draw_tile(_tiles[i][0], _x + _tiles[i][1], _y + _tiles[i][2], Lighting);
 }

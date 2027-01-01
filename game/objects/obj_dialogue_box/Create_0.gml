@@ -227,7 +227,7 @@ function dialogue_box_close() {
   } else {
     // The game stays paused, because the inventory is still open
     with (obj_link)
-      link_update_state(LINK_STATE.INVENTORY);
+      link_open_menu();
   }
 
   instance_destroy(id);
@@ -265,6 +265,6 @@ if (!camera_exists)
 
 if (obj_camera.room_transition == DIR_NONE && obj_link.state != LINK_STATE.AUTO_MOVE) {
   with (obj_link)
-    link_update_state(LINK_STATE.DIALOGUE);
+    link_open_dialogue();
   global.paused = true;
 }

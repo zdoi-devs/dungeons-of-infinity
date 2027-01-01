@@ -61,7 +61,23 @@ function link_get_state_name(_state) { // Temp, only used for debug text in Rend
       return "Dialogue";
     case LINK_STATE.VIDEO_GAME:
       return "VideoGame";
+    case LINK_STATE.DASH:
+      return "Dash";
+    case LINK_STATE.DASH_BONK:
+      return "DashBonk";
   }
 
   return "unknown";
+}
+
+/// @function dash_dust_draw_tile(_tile, _x, _y, _lighting)
+/// @desc Draws one 8x8 tile of the dust of a dash.
+/// @param {Enum.DASH_DUST_TILE} _tile Tile to draw
+/// @param {Real} _x Left edge in room pixels
+/// @param {Real} _y Top edge in room pixels
+/// @param {Bool} _lighting True to apply the room's lighting
+function dash_dust_draw_tile(_tile, _x, _y, _lighting) {
+  pixel_render(_lighting, _lighting, false, noone, 0, false, 0);
+  draw_sprite(spr_dash_dust, _tile, _x, _y);
+  shader_reset();
 }

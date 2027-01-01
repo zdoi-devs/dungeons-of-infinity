@@ -602,3 +602,179 @@ function link_check_holes() {
 
   return true;
 }
+
+/// @function link_wall_at(_x1, _y1, _x2, _y2)
+/// @desc Checks whether a wall that stops Link is inside a rectangle.
+/// @self Id.Instance
+/// @param {Real} _x1 Left edge in room pixels
+/// @param {Real} _y1 Top edge in room pixels
+/// @param {Real} _x2 Right edge in room pixels
+/// @param {Real} _y2 Bottom edge in room pixels
+/// @return {Bool} True if there is one
+function link_wall_at(_x1, _y1, _x2, _y2) {
+  obj_collision_rectangle_list(collided_wall_list, _x1, _y1, _x2, _y2, obj_wall, floor_level);
+
+  for (var i = 0; i < ds_list_size(collided_wall_list); i++) {
+    if (collided_wall_list[| i].block_link)
+      return true;
+  }
+
+  return false;
+}
+
+/// @function link_wall_ahead(_from, _to)
+/// @desc Checks whether a wall is right in front of a part of Link.
+/// @self Id.Instance
+/// @param {Real} _from Where the part starts, in pixels from Link's center along his front
+/// @param {Real} _to Where the part ends
+/// @return {Bool} True if there is one
+function link_wall_ahead(_from, _to) {
+  var _center_x = (bbox_left + bbox_right) / 2;
+  var _center_y = (bbox_top + bbox_bottom) / 2;
+
+  switch (facing) {
+    case DIR_UP:
+      return link_wall_at(_center_x + _from, bbox_top - 2, _center_x + _to, bbox_top - 1);
+    case DIR_DOWN:
+      return link_wall_at(_center_x + _from, bbox_bottom + 1, _center_x + _to, bbox_bottom + 2);
+    case DIR_LEFT:
+      return link_wall_at(bbox_left - 2, _center_y + _from, bbox_left - 1, _center_y + _to);
+    case DIR_RIGHT:
+      return link_wall_at(bbox_right + 1, _center_y + _from, bbox_right + 2, _center_y + _to);
+  }
+
+  return false;
+}
+
+/// @function link_is_blocked_at(_x, _y)
+/// @desc Checks whether a wall would stop Link at a position. Finds the same walls as wall_collision().
+/// @self Id.Instance
+/// @param {Real} _x X position in room pixels
+/// @param {Real} _y Y position in room pixels
+/// @return {Bool} True if there is one
+function link_is_blocked_at(_x, _y) {
+  obj_collision_list(collided_wall_list, _x, _y, obj_wall, floor_level);
+
+  for (var i = 0; i < ds_list_size(collided_wall_list); i++) {
+    if (collided_wall_list[| i].block_link)
+      return true;
+  }
+
+  return false;
+}
+
+/// @function link_dash_destroy_objects()
+/// @desc Destroys the pots and bushes in front of Link that his sword can destroy, so that they never stop his
+/// dash. The sword itself only hits one of them per frame, after Link has already moved.
+/// @self Id.Instance
+function link_dash_destroy_objects() {
+  if (sword_charge == 0)
+    exit;
+
+  // wall_collision() looks this far ahead at full speed
+  var _x = x + (dir_to_x(facing) * (DASH_SPEED + 1));
+  var _y = y + (dir_to_y(facing) * (DASH_SPEED + 1));
+  obj_collision_list(collided_wall_list, _x, _y, obj_wall, floor_level);
+
+  with (obj_pickup_obj) {
+    if (wall_obj == noone || ds_list_find_index(other.collided_wall_list, wall_obj) == -1 || !sword_can_destroy(id))
+      continue;
+
+    state = PICKUP_OBJ_STATE.DESTROYED;
+    instance_destroy(wall_obj);
+    wall_obj = noone;
+  }
+}
+
+/// @function link_dash_find_slide()
+/// @desc Finds the shorter way around the corner that stops Link's dash.
+/// @self Id.Instance
+/// @return {Real} 0 if nothing stops him, -1 to slide up or left, 1 to slide down or right, or undefined if the
+/// way is too long or blocked
+function link_dash_find_slide() {
+  // wall_collision() looks this far ahead at full speed
+  var _ahead_x = dir_to_x(facing) * (DASH_SPEED + 1);
+  var _ahead_y = dir_to_y(facing) * (DASH_SPEED + 1);
+  if (!link_is_blocked_at(x + _ahead_x, y + _ahead_y))
+    return 0;
+
+  var _open = [true, true]; // Whether Link can still get farther to each side
+  for (var _dist = 1; _dist <= DASH_CORNER_SIZE; _dist++) {
+    for (var i = 0; i <= 1; i++) {
+      if (!_open[i])
+        continue;
+
+      var _side = (i == 0 ? -1 : 1);
+      var _x = x + (_ahead_x == 0 ? _side * _dist : 0);
+      var _y = y + (_ahead_y == 0 ? _side * _dist : 0);
+      if (link_is_blocked_at(_x, _y))
+        _open[i] = false;
+      else if (!link_is_blocked_at(_x + _ahead_x, _y + _ahead_y))
+        return _side;
+    }
+  }
+
+  return undefined;
+}
+
+/// @function link_step_dash_walls()
+/// @desc Ends a dash at a wall. If only a corner of Link hits it, he slides around it instead. Call it after
+/// the wall checks, which stop him.
+/// @self Id.Instance
+function link_step_dash_walls() {
+  // A dash neither pushes walls nor uses the move assist
+  pushing_wall = false;
+  move_assist = false;
+
+  if (dash_charge >= 0)
+    exit;
+
+  // Whatever holds Link back, he never runs on the spot for longer than it takes to slide around a corner
+  var _progress = (x * dir_to_x(facing)) + (y * dir_to_y(facing));
+  if (_progress > dash_progress) {
+    dash_progress = _progress;
+    dash_stuck_frames = 0;
+  } else {
+    dash_stuck_frames++;
+    if (dash_stuck_frames > DASH_STUCK_FRAMES) {
+      link_start_dash_bonk();
+      exit;
+    }
+  }
+
+  if ((dir_to_x(facing) != 0 ? vx : vy) != 0)
+    exit;
+
+  // Walking leaves Link between two pixels, but doors are exactly as wide as he is, and walls are on whole pixels
+  if (dir_to_x(facing) == 0)
+    x = round(x);
+  else
+    y = round(y);
+
+  var _slide = link_dash_find_slide();
+  if (_slide == undefined) {
+    link_start_dash_bonk();
+    exit;
+  }
+
+  if (dir_to_x(facing) == 0)
+    x += _slide;
+  else
+    y += _slide;
+}
+
+/// @function link_dash_bonk_is_blocked(_x, _y)
+/// @desc Checks whether Link may not bounce to a position, because only walking there works: doors, stairs and
+/// the edge of the room.
+/// @self Id.Instance
+/// @param {Real} _x X position in room pixels
+/// @param {Real} _y Y position in room pixels
+/// @return {Bool} True if he has to stay where he is
+function link_dash_bonk_is_blocked(_x, _y) {
+  if (in_door || on_stairs(_x, _y) != DIR_NONE)
+    return true;
+
+  // The same distances as in link_check_room_transition()
+  var _room = global.current_room;
+  return _x < _room.x + 16 || _x > _room.x + _room.width - 16 || _y < _room.y + 28 || _y > _room.y + _room.height - 28;
+}

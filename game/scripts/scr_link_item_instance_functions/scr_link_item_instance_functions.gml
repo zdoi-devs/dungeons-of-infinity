@@ -1,7 +1,7 @@
 // Feather disable GM2064
 
 /// @function link_interact()
-/// @desc Handles the action button: talking, reading, opening, lifting, pushing and buying.
+/// @desc Handles the action button: talking, reading, opening, lifting, pushing, buying and dashing.
 /// @self Id.Instance
 function link_interact() {
   switch (state) {
@@ -72,6 +72,9 @@ function link_interact() {
       }
     }
   }
+
+  if (link_can_dash())
+    link_start_dash();
 }
 
 /// @function link_interact_treasure()

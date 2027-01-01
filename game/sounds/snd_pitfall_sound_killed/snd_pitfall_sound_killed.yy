@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.050159,
+  "duration":0.05015873,
   "exportDir":"",
   "name":"snd_pitfall_sound_killed",
   "parent":{

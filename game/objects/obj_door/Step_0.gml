@@ -38,7 +38,7 @@ if (close) {
 
     if (!(global.level.Index == DUNGEON_LEVEL.AGHANIM2 && template_check(room_index, ROOM_TEMPLATE_CLASS.OTHER, ROOM_TEMPLATE_CLASS_OTHER.UNIQUE, "FinalBoss"))) {
       with (obj_link) {
-        link_update_state(LINK_STATE.STANDING);
+        link_end_room_transition();
       }
     }
 

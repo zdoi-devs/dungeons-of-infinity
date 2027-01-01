@@ -3,8 +3,15 @@
 if (global.mosaic_do)
   exit;
 
+// The dust of a dash is behind Link when he faces down. It stays visible while he flashes
+if (facing == DIR_DOWN || hit_flashing_status)
+  link_draw_dash_dust();
+
 if (hit_flashing_status)
   exit;
+
+// How high Link is in the air after running into a wall. Everything but his shadow is drawn higher
+var _z = (state == LINK_STATE.DASH_BONK ? max(0, dash_bonk_z) : 0);
 
 // Use surface if descending so we can dim the sprite, something we can't do because of the shader
 var _link_spr;
@@ -16,9 +23,11 @@ if (state == LINK_STATE.DESCENDING) {
 
 link_pixel_render();
 
-if (state != LINK_STATE.DESCENDING && state != LINK_STATE.FALLING && !in_water) {
+if (state != LINK_STATE.DESCENDING && state != LINK_STATE.FALLING && (!in_water || _z > 0)) {
   draw_sprite(spr_shadow_large, 0, x, y);
 }
+
+y -= _z;
 
 // Draw certain items in front of link when facing up
 if (shield_dir == DIR_UP)
@@ -45,7 +54,7 @@ shader_reset();
 
 pixel_render(Lighting, Lighting, false, noone, 0, false, 0);
 // Star was affecting in_water color, so seperate render
-if (in_water)
+if (in_water && _z == 0)
   draw_sprite(global.in_water_sprite, global.in_water_img_index, x, y);
 
 shader_reset();
@@ -105,6 +114,11 @@ if (state == LINK_STATE.DESCENDING) {
 }
 
 shader_reset();
+
+y += _z;
+
+if (facing != DIR_DOWN)
+  link_draw_dash_dust();
 
 if (DEBUG) {
   if (global.show_link_mask)

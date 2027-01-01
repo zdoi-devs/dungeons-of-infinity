@@ -4,7 +4,7 @@ global.menu_inst = noone;
 global.paused = false;
 if (!global.link_dead) {
   with (obj_link)
-    link_update_state(LINK_STATE.STANDING);
+    link_close_menu();
 }
 
 if (sound_is_playing(obj_link.low_health_sound))

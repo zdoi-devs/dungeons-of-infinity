@@ -27,6 +27,7 @@ function shield_draw() {
     case LINK_STATE.INVENTORY:
     case LINK_STATE.DIALOGUE:
     case LINK_STATE.AUTO_MOVE:
+    case LINK_STATE.DASH:
 
       break;
   }
@@ -61,6 +62,7 @@ function shield_draw() {
       case LINK_STATE.STANDING:
       case LINK_STATE.WALKING:
       case LINK_STATE.AUTO_MOVE:
+      case LINK_STATE.DASH:
         if (sword_charge == 0) {
           shield_dir = facing;
           break;
@@ -84,7 +86,7 @@ function shield_draw() {
         break;
     }
 
-    var _state = (state == LINK_STATE.IDLE || state == LINK_STATE.TREASURE_OPENING || state == LINK_STATE.INVENTORY || state == LINK_STATE.DIALOGUE ? LINK_STATE.STANDING : (state == LINK_STATE.AUTO_MOVE ? LINK_STATE.WALKING : state));
+    var _state = (state == LINK_STATE.IDLE || state == LINK_STATE.TREASURE_OPENING || state == LINK_STATE.INVENTORY || state == LINK_STATE.DIALOGUE ? LINK_STATE.STANDING : (state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.DASH ? LINK_STATE.WALKING : state));
 
     if (sword_charge > 0) {
       switch (state) {
@@ -120,7 +122,7 @@ function shield_hit(_inst, _x, _y) {
   if (state == LINK_STATE.HIT || invincible || cape || item_holding != noone)
     return false;
 
-  if (state != LINK_STATE.STANDING && state != LINK_STATE.WALKING && state != LINK_STATE.AUTO_MOVE)
+  if (state != LINK_STATE.STANDING && state != LINK_STATE.WALKING && state != LINK_STATE.AUTO_MOVE && state != LINK_STATE.DASH)
     return false;
 
   switch (_inst.object_index) {

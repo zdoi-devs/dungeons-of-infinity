@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.272472,
+  "duration":0.27247167,
   "exportDir":"",
   "name":"snd_pitfall_sound_jump",
   "parent":{

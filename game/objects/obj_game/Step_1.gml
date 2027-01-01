@@ -7,7 +7,7 @@ if (input_check_pressed("hud")) {
   user_save();
 }
 
-var _normal_link_state = !global.arcade_vp_show && (obj_link.state == LINK_STATE.STANDING || obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.INVENTORY) && !global.link_dead && obj_link.state != LINK_STATE.DEAD && !global.disable_menus;
+var _normal_link_state = !global.arcade_vp_show && (obj_link.state == LINK_STATE.STANDING || obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH || obj_link.state == LINK_STATE.INVENTORY) && !global.link_dead && obj_link.state != LINK_STATE.DEAD && !global.disable_menus;
 
 if (_normal_link_state) {
   if (input_check_pressed("inventory") && !input_check("action")) {
@@ -22,7 +22,7 @@ if (_normal_link_state) {
         } else {
           global.inventory_inst = instance_create_layer(0, 0, layer, obj_inventory);
           with (obj_link)
-            link_update_state(LINK_STATE.INVENTORY);
+            link_open_menu();
         }
       }
     }
@@ -39,7 +39,7 @@ if (_normal_link_state) {
         } else {
           global.map_inst = instance_create_layer(0, 0, layer, obj_map);
           with (obj_link)
-            link_update_state(LINK_STATE.INVENTORY);
+            link_open_menu();
         }
       }
     }
@@ -52,7 +52,7 @@ if (_normal_link_state) {
       if (!instance_exists(obj_menu_game)) {
         global.menu_inst = instance_create_layer(0, 0, layer, obj_menu_game);
         with (obj_link)
-          link_update_state(LINK_STATE.INVENTORY);
+          link_open_menu();
       }
     }
   }

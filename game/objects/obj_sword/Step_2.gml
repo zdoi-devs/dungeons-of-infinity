@@ -1,5 +1,9 @@
 /// @description obj_sword End Step Event
 
+// Link's dash stops while a menu is open, and so does his sword
+if (global.paused && obj_link.state == LINK_STATE.DASH)
+  exit;
+
 // Feather disable GM2064
 floor_level = obj_link.floor_level;
 layer = (floor_level == LOWER ? global.layer_id_objs_lower : global.layer_id_objs_upper);

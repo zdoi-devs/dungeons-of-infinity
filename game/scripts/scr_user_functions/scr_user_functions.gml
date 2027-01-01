@@ -400,6 +400,7 @@ function settings_save_ini() {
     ini_write_real("Preferences", "HoverEquip", global.hover_equip ? 1 : 0);
     ini_write_real("Preferences", "AltTabPause", global.alt_tab_pause ? 1 : 0);
     ini_write_real("Preferences", "StairPause", global.stair_pause ? 1 : 0);
+    ini_write_real("Preferences", "PegasusBoots", global.pegasus_boots ? 1 : 0);
     ini_write_real("Preferences", "SaveVersionCheck", global.save_version_check ? 1 : 0);
     ini_write_real("Preferences", "CanSkipTitle", global.can_skip_title ? 1 : 0);
     ini_write_real("Controls", "AnalogueThreshold", round(global.gamepad_analogue_threshold * 100) / 100);

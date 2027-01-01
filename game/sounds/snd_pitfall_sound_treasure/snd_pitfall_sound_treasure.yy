@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.343333,
+  "duration":0.34333333,
   "exportDir":"",
   "name":"snd_pitfall_sound_treasure",
   "parent":{

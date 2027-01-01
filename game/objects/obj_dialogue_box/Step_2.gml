@@ -7,7 +7,7 @@ if (camera_exists) {
   // Other code can change Link's state or unpause the game while the box is open, so set both again
   if (obj_link.state != LINK_STATE.DIALOGUE || !global.paused) {
     with (obj_link)
-      link_update_state(LINK_STATE.DIALOGUE);
+      link_open_dialogue();
     global.paused = true;
   }
 }

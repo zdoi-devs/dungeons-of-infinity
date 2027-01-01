@@ -31,6 +31,10 @@ function link_update_sprites() {
 
     case LINK_STATE.WALKING:
     case LINK_STATE.AUTO_MOVE:
+    case LINK_STATE.DASH:
+      if (state == LINK_STATE.DASH)
+        image_speed = 0; // link_dash_animate() picks the image
+
       if (_sword_charge) {
         sprite_set_by_dir(facing, global.link_spr_walk_sword_charge_left, global.link_spr_walk_sword_charge_right, global.link_spr_walk_sword_charge_up, global.link_spr_walk_sword_charge_down);
       } else {
@@ -53,6 +57,7 @@ function link_update_sprites() {
 
     case LINK_STATE.HIT:
     case LINK_STATE.DEAD:
+    case LINK_STATE.DASH_BONK:
       sprite_set_by_dir(facing, global.link_spr_hurt_left, global.link_spr_hurt_right, global.link_spr_hurt_up, global.link_spr_hurt_down);
       break;
 

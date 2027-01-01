@@ -42,6 +42,8 @@
 #macro SND_CRYSTAL_HIT                            "snd_crystal_hit"
 #macro SND_CURSED                                 "snd_cursed"
 #macro SND_CURTAIN                                "snd_curtain"
+#macro SND_DASH                                   "snd_dash"
+#macro SND_DASH_BONK                              "snd_dash_bonk"
 #macro SND_DOOR_CLOSE                             "snd_door_close"
 #macro SND_DOOR_OPEN                              "snd_door_open"
 #macro SND_DOOR_UNLOCK                            "snd_door_unlock"

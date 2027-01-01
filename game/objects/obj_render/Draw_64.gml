@@ -8,6 +8,8 @@ render_draw_fade();
 
 render_draw_shake();
 
+render_draw_bonk_shake();
+
 if (global.users[global.user_index].Prefs[PREF.CRT]) {
   crt_draw(application_surface, 0, 0, crt_sizes, false, 0.04, false, 0.03, 80.0, true, false, true, 0.04);
 } else {

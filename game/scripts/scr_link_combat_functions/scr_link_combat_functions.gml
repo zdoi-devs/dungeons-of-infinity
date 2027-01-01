@@ -22,7 +22,7 @@ function link_check_gravity_ball() {
 /// @param {Bool} [_show_sword] True to draw the sword during the shock
 function link_shock(_enemy_inst, _show_sword = false) {
   with (obj_link) {
-    if (state == LINK_STATE.SHOCKED || invincible)
+    if (state == LINK_STATE.SHOCKED || state == LINK_STATE.DASH_BONK || invincible)
       exit;
 
     link_update_state(LINK_STATE.SHOCKED);

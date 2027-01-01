@@ -23,5 +23,5 @@ for (var _bag_index = 0; _bag_index < INVENTORY_BAGS; _bag_index++) {
 
 with (obj_link) {
   if (state != LINK_STATE.PICK_UP)
-    link_update_state(LINK_STATE.STANDING);
+    link_close_menu();
 }

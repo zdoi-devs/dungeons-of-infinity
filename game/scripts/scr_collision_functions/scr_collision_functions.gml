@@ -107,3 +107,29 @@ function obj_collision_circle_list(_collided_obj_list, _x, _y, _radius, _obj, _f
 
   ds_list_destroy(_obj_list);
 }
+
+/// @function obj_collision_rectangle_list(_collided_obj_list, _x1, _y1, _x2, _y2, _obj, _floor_level)
+/// @desc Fills a list with every object inside a rectangle, on the same floor.
+/// @param {Id.DsList} _collided_obj_list List that receives the instances found (cleared first)
+/// @param {Real} _x1 Left edge in room pixels
+/// @param {Real} _y1 Top edge in room pixels
+/// @param {Real} _x2 Right edge in room pixels
+/// @param {Real} _y2 Bottom edge in room pixels
+/// @param {Asset.GMObject} _obj Object to test against
+/// @param {Real} _floor_level Floor the check happens on (LOWER, UPPER or UPPER_LOWER)
+function obj_collision_rectangle_list(_collided_obj_list, _x1, _y1, _x2, _y2, _obj, _floor_level) {
+  ds_list_clear(_collided_obj_list);
+
+  var _obj_list = ds_list_create();
+
+  var _obj_insts = collision_rectangle_list(_x1, _y1, _x2, _y2, _obj, false, true, _obj_list, false);
+
+  for (var i = 0; i < _obj_insts; i++) {
+    var _obj_inst = _obj_list[| i];
+    if (collision_check_floor_level(_floor_level, _obj_inst)) {
+      ds_list_add(_collided_obj_list, _obj_inst);
+    }
+  }
+
+  ds_list_destroy(_obj_list);
+}

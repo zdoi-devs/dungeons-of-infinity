@@ -187,6 +187,17 @@ fall_spawn_facing = DIR_UP;
 
 bounce_back = false;
 
+dash_charge = 0; // Frames until Link starts running, or -1 while he runs
+dash_frame = 0; // Frames since he started running
+dash_step = 0; // Step of his walking animation
+dash_progress = -infinity; // Farthest position that Link reached in this dash, along its direction
+dash_stuck_frames = 0; // Frames since then
+dash_was_diagonal = false; // Two directions were pressed in the last frame
+dash_resume = false; // He goes on running in the next room
+dash_dust = noone;
+dash_bonk_z = 0; // Height above the floor after running into a wall
+dash_bonk_z_speed = 0;
+
 global.cursed = false;
 
 link_set_starting_items();

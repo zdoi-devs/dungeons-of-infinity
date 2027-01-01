@@ -7,6 +7,9 @@
 /// @param {Id.DsList} [_list] List to add every instance to, or noone to return only one
 /// @return {Id.Instance} The instance, or noone
 function sword_collision(_obj, _list = noone) {
+  if (obj_link.state == LINK_STATE.DASH && obj_link.dash_charge < 0)
+    return sword_dash_collision(_obj, _list);
+
   switch (obj_link.state) {
     default:
       if (obj_link.sword_charge == 0)
@@ -30,6 +33,40 @@ function sword_collision(_obj, _list = noone) {
   }
 
   return noone;
+}
+
+/// @function sword_dash_collision(_obj, [_list])
+/// @desc Finds what Link's sword is touching while he runs. It hits everything in the 16x16 pixels in front of
+/// him, like in A Link to the Past.
+/// @self Id.Instance
+/// @param {Asset.GMObject} _obj Object to test against
+/// @param {Id.DsList} [_list] List to add every instance to, or noone to return only one
+/// @return {Id.Instance} The instance, or noone
+function sword_dash_collision(_obj, _list = noone) {
+  var _x1 = obj_link.x - 8;
+  var _y1 = obj_link.y - 13;
+  switch (obj_link.facing) {
+    case DIR_UP:
+      _y1 -= 16;
+      break;
+    case DIR_DOWN:
+      _y1 += 8;
+      break;
+    case DIR_LEFT:
+      _x1 -= 8;
+      break;
+    case DIR_RIGHT:
+      _x1 += 8;
+      break;
+  }
+
+  var _found = (_list == noone ? ds_list_create() : _list);
+  obj_collision_rectangle_list(_found, _x1, _y1, _x1 + 15, _y1 + 15, _obj, floor_level);
+  var _inst = (ds_list_empty(_found) ? noone : _found[| 0]);
+  if (_list == noone)
+    ds_list_destroy(_found);
+
+  return _inst;
 }
 
 /// @function sword_reset_charge([_destroy_sword])
@@ -838,6 +875,10 @@ function sword_spin_down(_img_index, _lx, _ly, _check_collision) {
 function sword_charge_place(_img_index, _lx, _ly) {
   var _check_collision = true;
   var _sparkle_x, _sparkle_y, _sparkle_depth;
+  var _walking = (obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH);
+
+  if (obj_link.state == LINK_STATE.DASH)
+    create_sparkle = false; // It is not charging
 
   switch (obj_link.facing) {
     case DIR_LEFT:
@@ -845,7 +886,7 @@ function sword_charge_place(_img_index, _lx, _ly) {
       image_index = 0;
       x = _lx - 4;
       y = _ly - 3;
-      if (obj_link.state == LINK_STATE.WALKING)
+      if (_walking)
         y += ((_img_index + 1) mod 3); // Adjust sword based on link's moving frame
       image_angle = 90;
       if (create_sparkle) {
@@ -860,7 +901,7 @@ function sword_charge_place(_img_index, _lx, _ly) {
       image_index = 0;
       x = _lx + 4;
       y = _ly - 3;
-      if (obj_link.state == LINK_STATE.WALKING)
+      if (_walking)
         y += ((_img_index + 1) mod 3); // Adjust sword based on link's moving frame
       image_yscale = -1;
       image_angle = 90;
@@ -876,7 +917,7 @@ function sword_charge_place(_img_index, _lx, _ly) {
       image_index = 1;
       x = _lx - 3;
       y = _ly - 10;
-      if (obj_link.state == LINK_STATE.WALKING)
+      if (_walking)
         y += ((_img_index + 1) mod 3); // Adjust sword based on link's moving frame
       if (create_sparkle) {
         _sparkle_x = obj_link.x - 1 - lerp(7, 0, obj_link.sword_charge) + irandom_range(-3, 3);
@@ -890,7 +931,7 @@ function sword_charge_place(_img_index, _lx, _ly) {
       image_index = 1;
       x = _lx + 3;
       y = _ly - 2;
-      if (obj_link.state == LINK_STATE.WALKING)
+      if (_walking)
         y += ((_img_index + 1) mod 3); // Adjust sword based on link's moving frame
       image_angle = 180;
       if (create_sparkle) {
@@ -1014,19 +1055,9 @@ function sword_check_collision(_check_collision) {
 
     var _pickup_obj_inst = sword_collision(obj_pickup_obj);
     if (_pickup_obj_inst != noone) {
-      var _destroy_obj = _pickup_obj_inst.destroyed_by_sword;
-      var _ignore_obj = false;
-      switch (_pickup_obj_inst.object_index) {
-        case obj_pot:
-          if (!sword_level(SWORDS.STEEL) && obj_link.state != LINK_STATE.STAR) {
-            _destroy_obj = false;
-          }
-          break;
-      }
-
-      if (_destroy_obj) {
+      if (sword_can_destroy(_pickup_obj_inst)) {
         _pickup_obj_inst.state = PICKUP_OBJ_STATE.DESTROYED;
-      } else if (!_ignore_obj) {
+      } else {
         if (!instance_exists(obj_wall_hit))
           instance_create_layer(_pickup_obj_inst.x, _pickup_obj_inst.y - 4, "ObjsHigher_" + _pickup_obj_inst.floor_level_str, obj_wall_hit, { play_sound: true });
       }

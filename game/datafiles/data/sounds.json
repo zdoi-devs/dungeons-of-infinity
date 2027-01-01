@@ -43,6 +43,8 @@
       {"File": "zelda3/sfx/3-21.spc", "Gain": 3.28, "Pitch": 0.5, "Speed": 0.52, "Delay": 0.435, "Centered": true, "Echo": false}
     ]},
     "snd_curtain": {"Length": 0.57, "Parts": [{"File": "zelda3/sfx/2-1e.spc", "Gain": 3}]},
+    "snd_dash": {"Length": 0.15, "Parts": [{"File": "zelda3/sfx/2-23.spc", "Gain": 2.3}]},
+    "snd_dash_bonk": {"Length": 0.59, "Parts": [{"File": "zelda3/sfx/3-03.spc", "Gain": 2.3}]},
     "snd_door_close": {"Length": 0.37, "Parts": [{"File": "zelda3/sfx/3-16.spc", "Gain": 2.17, "Centered": true}]},
     "snd_door_open": {"Length": 0.36, "Parts": [{"File": "zelda3/sfx/3-15.spc", "Gain": 2.4, "Centered": true}]},
     "snd_door_unlock": {"Length": 0.65, "Parts": [
