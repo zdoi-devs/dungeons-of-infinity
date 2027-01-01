@@ -4,7 +4,8 @@ event_inherited(); // parent: obj_enemy
 
 size = ENEMY_SIZE.SMALL;
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.POPOS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.POPOS].logic;
 popo_step = POPO_STEP.REST;

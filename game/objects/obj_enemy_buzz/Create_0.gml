@@ -21,7 +21,8 @@ wall_collide_bounce = true;
 hops = 0;
 dir = random_dir();
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.BUZZ].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.BUZZ].logic;
 frame = 0;

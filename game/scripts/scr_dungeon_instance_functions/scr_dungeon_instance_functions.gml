@@ -637,6 +637,7 @@ function dungeon_room_activate(_room_index) {
   }
 
   instance_activate_region(CURRENT_ROOM.x + 0.25, CURRENT_ROOM.y + 0.25, CURRENT_ROOM.width - 0.5, CURRENT_ROOM.height - 0.5, true);
+  alttp_enemies_update_visuals(); // The options may have changed since Link was here
 }
 
 /// @function dungeon_room_deactivate(_room_index)

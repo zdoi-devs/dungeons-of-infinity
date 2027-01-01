@@ -47,3 +47,21 @@ global.alttp_enemies = [
 // Fields above for each column of the menu, and how their keys in options.ini end
 global.alttp_enemy_fields = ["visuals", "logic"];
 global.alttp_enemy_key_ends = ["Visuals", "Logic"];
+
+// The object of each enemy that has the variable alttp_visuals
+global.alttp_enemy_objects = [];
+global.alttp_enemy_objects[ALTTP_ENEMY.LANMOLAS] = obj_boss_lanmola_c;
+global.alttp_enemy_objects[ALTTP_ENEMY.MOLDORM] = obj_boss_moldorm;
+global.alttp_enemy_objects[ALTTP_ENEMY.MINI_MOLDORMS] = obj_enemy_moldorm;
+global.alttp_enemy_objects[ALTTP_ENEMY.BEAMOS] = obj_enemy_beamos;
+global.alttp_enemy_objects[ALTTP_ENEMY.BUBBLES] = obj_enemy_bubble;
+global.alttp_enemy_objects[ALTTP_ENEMY.KEESE] = obj_enemy_keese;
+global.alttp_enemy_objects[ALTTP_ENEMY.BARIS] = obj_enemy_bari;
+global.alttp_enemy_objects[ALTTP_ENEMY.HELMASAURS] = obj_enemy_helmasaur;
+global.alttp_enemy_objects[ALTTP_ENEMY.HARDHAT_BEETLES] = obj_enemy_hardhat_beetle;
+global.alttp_enemy_objects[ALTTP_ENEMY.HOARDERS] = obj_enemy_hoarder;
+global.alttp_enemy_objects[ALTTP_ENEMY.GURU_BARS] = obj_enemy_guru_bar;
+global.alttp_enemy_objects[ALTTP_ENEMY.BUZZ] = obj_enemy_buzz;
+global.alttp_enemy_objects[ALTTP_ENEMY.CRABS] = obj_enemy_crab;
+global.alttp_enemy_objects[ALTTP_ENEMY.ARMOS] = obj_boss_armos_c;
+global.alttp_enemy_objects[ALTTP_ENEMY.POPOS] = obj_enemy_popo;

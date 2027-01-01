@@ -1,12 +1,5 @@
 /// @description obj_torch Step Event
 
-// The player can change the option at any time
-if (uses_alttp_lighting != global.alttp_lighting) {
-  uses_alttp_lighting = global.alttp_lighting;
-  if (is_usually_lit)
-    lighting_set_torch(!uses_alttp_lighting);
-}
-
 // Torches without any burning time left go out, except for those of a puzzle
 if (lit && !is_switch && uses_alttp_lighting && lighting_get_burning_index() == -1)
   lighting_set_torch(false);

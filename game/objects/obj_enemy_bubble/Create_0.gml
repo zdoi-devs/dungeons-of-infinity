@@ -9,7 +9,8 @@ bubble_angle[1] = 90;
 bubble_angle[2] = 180;
 bubble_angle[3] = 270;
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.BUBBLES].visuals;
 spark_frame = 0;
 

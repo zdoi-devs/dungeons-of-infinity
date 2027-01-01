@@ -113,13 +113,14 @@ global.menu_control_labels[INPUT_INDEX.KEYBOARD] = [
 // obj_init reads from options.ini and settings_save_ini writes back. The text with ".info" after the label is the
 // description at the bottom of the page.
 // Entries with a group go on a page of their own named after it, linked under the ungrouped toggles in the
-// order the groups first appear here. The enemies have a page with columns instead, see global.alttp_enemies.
+// order the groups first appear here. Entries with title_only are not in the pause menu, because they change the
+// rules of a dungeon that is already built. The enemies have a page with columns instead, see global.alttp_enemies.
 global.qol_options = [
   { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
   { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
   { label: "menu.qol.alttp_hitbox", global_name: "alttp_hitbox" },
-  { label: "menu.qol.alttp_lighting", global_name: "alttp_lighting" },
+  { label: "menu.qol.alttp_lighting", global_name: "alttp_lighting", title_only: true },
   { label: "menu.qol.alttp_boomerang", global_name: "alttp_boomerang", group: "menu.qol.items" },
   { label: "menu.qol.alttp_hookshot", global_name: "alttp_hookshot", group: "menu.qol.items" },
   { label: "menu.qol.hookshot_pull", global_name: "hookshot_pull", group: "menu.qol.items" },

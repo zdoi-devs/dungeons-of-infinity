@@ -24,7 +24,8 @@ light_index = lighting_create_light(room_index, x, y, 0.8, [0.8, 0.8, 0.8], fals
 z = 8;
 obj_set_y(y_base);
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.BARIS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.BARIS].logic;
 if (alttp_visuals)

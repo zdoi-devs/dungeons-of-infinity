@@ -13,7 +13,8 @@ rotate_speed = 5;
 change_dir_delay_min = 10;
 change_dir_delay_max = 30;
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.HOARDERS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.HOARDERS].logic;
 if (alttp_visuals)

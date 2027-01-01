@@ -5,7 +5,8 @@ state = ENEMY_STATE.IDLE;
 room_x = global.level.Rooms[room_index].x;
 room_y = global.level.Rooms[room_index].y;
 
-// What is like in A Link to the Past. Changing the options only affects the next fight
+// What is like in A Link to the Past. Changing the logic option only affects the next fight, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.ARMOS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.ARMOS].logic;
 formation = ARMOS_FORMATION.GATHER;

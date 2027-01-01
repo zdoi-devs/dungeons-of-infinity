@@ -23,3 +23,21 @@ function alttp_enemies_save() {
     }
   }
 }
+
+/// @function alttp_enemies_update_visuals()
+/// @desc Gives the enemies of the current room the looks that are turned on. Enemies of other rooms are deactivated,
+/// so call this again when Link enters one.
+function alttp_enemies_update_visuals() {
+  for (var i = 0; i < array_length(global.alttp_enemies); i++) {
+    var _enemy = global.alttp_enemies[i];
+    if (!variable_struct_exists(_enemy, "visuals"))
+      continue;
+
+    with (global.alttp_enemy_objects[i]) {
+      if (alttp_visuals != _enemy.visuals) {
+        alttp_visuals = _enemy.visuals;
+        enemy_update_alttp_visuals();
+      }
+    }
+  }
+}

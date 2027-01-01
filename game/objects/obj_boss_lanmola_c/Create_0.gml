@@ -7,7 +7,8 @@ alarm[0] = irandom_range(160, 240);
 alarm[1] = irandom_range(160, 240);
 alarm[2] = irandom_range(160, 240);
 
-// What is like in A Link to the Past. Changing the options only affects the next fight
+// What is like in A Link to the Past. Changing the logic option only affects the next fight, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.LANMOLAS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.LANMOLAS].logic;
 has_appeared = array_create(3, false);

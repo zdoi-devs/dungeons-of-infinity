@@ -547,6 +547,63 @@ function enemy_draw_shadow(_shadow_spr = spr_shadow_large, _alpha = 1, _offset_y
   shader_reset();
 }
 
+/// @function enemy_update_alttp_visuals()
+/// @desc Adjusts the animation of an enemy after its alttp_visuals changed. Most of them pick the image on their own
+/// if it is on, and the rest only have another speed.
+/// @self Id.Instance
+function enemy_update_alttp_visuals() {
+  switch (object_index) {
+    case obj_enemy_bari:
+      obj_set_image_speed(alttp_visuals ? BARI_IMAGE_SPEED : 1);
+      break;
+    case obj_enemy_hardhat_beetle:
+      obj_set_image_speed(alttp_visuals ? HARDHAT_BEETLE_IMAGE_SPEED : 1);
+      break;
+    case obj_enemy_helmasaur:
+      obj_set_image_speed(alttp_visuals ? HELMASAUR_IMAGE_SPEED : 1);
+      break;
+    case obj_enemy_hoarder:
+      obj_set_image_speed(alttp_visuals ? HOARDER_IMAGE_SPEED : 1);
+      break;
+    case obj_enemy_keese:
+      obj_set_image_speed(alttp_visuals ? KEESE_IMAGE_SPEED : 1);
+      break;
+
+    case obj_enemy_buzz:
+      obj_set_image_speed(alttp_visuals ? 0 : 1);
+      break;
+    case obj_enemy_crab:
+      obj_set_image_speed(alttp_visuals ? 0 : (dir_to_x(dir) != 0 ? 1 : 0.5));
+      break;
+    case obj_enemy_popo:
+      obj_set_image_speed(alttp_visuals ? 0 : choose(1, 0.5));
+      alarm[0] = (alttp_visuals ? -1 : irandom_range(90, 180)); // Changes the speed from time to time
+      break;
+
+    case obj_enemy_beamos:
+      eye_scale_x = 1;
+      beamos_update_eye_image();
+      eye_x = beamos_eye_x();
+      eye_y = beamos_eye_y();
+      break;
+
+    case obj_enemy_guru_bar:
+      for (var i = 0; i < guru_count; i++) {
+        with (guru_inst[i])
+          obj_set_image_speed(other.alttp_visuals ? 0 : 1);
+      }
+      break;
+
+    case obj_boss_moldorm:
+      obj_set_image_speed(alttp_visuals ? 0 : 1);
+      for (var i = 0; i < array_length(body_inst); i++) {
+        with (body_inst[i])
+          obj_set_image_speed(other.alttp_visuals ? 0 : 1);
+      }
+      break;
+  }
+}
+
 /// @function keese_get_sprite_str()
 /// @desc Returns the part of the sprite name that belongs to the kind of bat.
 /// @self Id.Instance

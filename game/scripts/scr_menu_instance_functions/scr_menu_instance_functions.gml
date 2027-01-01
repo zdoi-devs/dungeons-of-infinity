@@ -695,9 +695,7 @@ function menu_create_options_pages() {
     menu_back_item(),
     menu_save_item()
   ], _sound_rows, [
-    menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
-      window_set_fullscreen(global.fullscreen);
-    }),
+    menu_fullscreen_row(),
     menu_global_toggle(text_get("menu.settings.speedrunning_mode"), "speedrun"),
     menu_global_toggle(text_get("menu.settings.equip_on_hover"), "hover_equip"),
     menu_global_toggle(text_get("menu.settings.gore"), "gore"),

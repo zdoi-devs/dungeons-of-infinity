@@ -23,7 +23,8 @@ angle_dir = 0;
 max_z = 20;
 land = false;
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.KEESE].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.KEESE].logic;
 angle = 0;

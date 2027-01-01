@@ -15,7 +15,8 @@ pushback_time_len = 15;
 update_facing_sprite_delay_min = 5;
 update_facing_sprite_delay_max = 10;
 
-// What is like in A Link to the Past. Changing the options only affects the next ones that appear
+// What is like in A Link to the Past. Changing the logic option only affects the next ones that appear, while
+// alttp_enemies_update_visuals() keeps the other one up to date
 alttp_visuals = global.alttp_enemies[ALTTP_ENEMY.HELMASAURS].visuals;
 alttp_logic = global.alttp_enemies[ALTTP_ENEMY.HELMASAURS].logic;
 if (alttp_visuals)

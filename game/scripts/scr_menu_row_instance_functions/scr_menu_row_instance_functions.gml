@@ -112,8 +112,19 @@ function menu_sound_rows(_music_label, _sound_label) {
   ];
 }
 
+/// @function menu_fullscreen_row()
+/// @desc Builds the row that switches between a window and fullscreen, which the title menu and the pause menu both
+/// have.
+/// @self Id.Instance
+/// @return {Struct} The row
+function menu_fullscreen_row() {
+  return menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
+    window_set_fullscreen(global.fullscreen);
+  });
+}
+
 /// @function menu_qol_rows([_group])
-/// @desc Builds a toggle row for every QoL option of a group.
+/// @desc Builds a toggle row for every QoL option of a group that the calling menu may change.
 /// @self Id.Instance
 /// @param {String} [_group] Group of options, or undefined for the main QoL page
 /// @return {Array<Struct>} The rows
@@ -121,7 +132,7 @@ function menu_qol_rows(_group = undefined) {
   var _rows = [];
   for (var i = 0; i < array_length(global.qol_options); i++) {
     var _option = global.qol_options[i];
-    if (_option[$ "group"] != _group)
+    if (_option[$ "group"] != _group || (_option[$ "title_only"] == true && object_index == obj_menu_game))
       continue;
 
     var _row = menu_global_toggle(text_get(_option.label), _option.global_name);
