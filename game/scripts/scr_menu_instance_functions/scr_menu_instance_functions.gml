@@ -133,6 +133,7 @@ function menu_bind(_fn) {
 ///   - parent: page in the main window that Back returns to, keeping its selector
 ///   - on_back(sound): called by Back and Save if there is no parent; it should play the sound
 ///   - on_save(): called by the Save row to write the values to disk
+///   - warns_unsaved: true to ask before Back discards unsaved changes. Only for pages in the options window
 ///   - top_y (MENU_TOP_Y): y position of the first row
 ///   - columns: names of the columns, for rows made by menu_cells_row. They are drawn above the first row, which
 ///     moves down to make room
@@ -258,9 +259,14 @@ function menu_restore_snapshot(_menu_index) {
 }
 
 /// @function menu_back()
-/// @desc Leaves the active page and discards unsaved changes.
+/// @desc Leaves the active page and discards unsaved changes. Pages with warns_unsaved ask first.
 /// @self Id.Instance
 function menu_back() {
+  if ((menu_config[menu_active_index][$ "warns_unsaved"] ?? false) && menu_has_changes(menu_active_index)) {
+    menu_open_unsaved_warning();
+    exit;
+  }
+
   menu_restore_snapshot(menu_active_index);
   menu_leave();
 }
@@ -781,8 +787,54 @@ function menu_create_qol_pages(_main_page, _main_config, _group_config, _enemies
   menu_create(_main_page, text_get("menu.qol.title"), _main_rows, _main_config);
 }
 
+/// @function menu_create_unsaved_warning_page()
+/// @desc Creates the page that asks before unsaved changes are discarded.
+/// @self Id.Instance
+function menu_create_unsaved_warning_page() {
+  menu_create(MENU_INDEX.UNSAVED_WARNING, text_get("menu.unsaved_warning.question"), [
+    menu_back_item(text_get("menu.user.no")),
+    menu_item(text_get("menu.user.yes"), function() {
+      menu_close_unsaved_warning(true);
+    })
+  ], {
+    top_y: 140, message_text: text_get("menu.unsaved_warning"),
+    on_back: function() {
+      menu_close_unsaved_warning(false);
+    }
+  });
+}
+
+/// @function menu_open_unsaved_warning()
+/// @desc Opens the "Discard changes?" page in place of the active one, and remembers where the selector was.
+/// @self Id.Instance
+function menu_open_unsaved_warning() {
+  unsaved_warning_return_page = menu_active_index;
+  unsaved_warning_return_row = selector_index_options;
+  win_options_swap(MENU_INDEX.UNSAVED_WARNING, SND_BOSS_HIT);
+}
+
+/// @function menu_close_unsaved_warning(_is_discarding)
+/// @desc Returns to the page with the unsaved changes, or discards them and leaves that page too.
+/// @self Id.Instance
+/// @param {Bool} _is_discarding True to discard the changes
+function menu_close_unsaved_warning(_is_discarding) {
+  // Not win_options_swap, because that would scroll the page back to the top
+  menu_active_index = unsaved_warning_return_page;
+  menu_win_options_menu_index = unsaved_warning_return_page;
+  selector_index_options = unsaved_warning_return_row;
+  menu_hold_frames = 0;
+
+  if (_is_discarding) {
+    menu_restore_snapshot(menu_active_index);
+    menu_leave();
+  } else {
+    sound_play(SND_THROW);
+  }
+}
+
 /// @function menu_create_controls_page(_menu_index, _title, _input_index)
-/// @desc Creates the page that remaps one device. Save keeps the changes, and Back puts the old buttons back.
+/// @desc Creates the page that remaps one device. Save keeps the changes, and Back puts the old buttons back
+/// after a warning.
 /// @self Id.Instance
 /// @param {Enum.MENU_INDEX} _menu_index Index of the menu page
 /// @param {String} _title Title of the page
@@ -801,6 +853,6 @@ function menu_create_controls_page(_menu_index, _title, _input_index) {
   menu_create(_menu_index, _title, _rows, {
     tile_w: 32, y_space: 15, visible_rows: MENU_VISIBLE_ROWS - 1, shows_description: true, parent: MENU_INDEX.CONTROLS,
     columns: [text_get("menu.controls.slot", [1]), text_get("menu.controls.slot", [2])], column_w: MENU_BINDING_COLUMN_W,
-    on_save: user_save_controls
+    warns_unsaved: true, on_save: user_save_controls
   });
 }

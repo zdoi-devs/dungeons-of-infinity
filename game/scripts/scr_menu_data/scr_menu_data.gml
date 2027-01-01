@@ -18,6 +18,7 @@ enum MENU_INDEX {
   SETTINGS,
   CHEAT_WARNING,
   QOL,
+  UNSAVED_WARNING,
 
   FIRST_GENERATED // Pages built from data at runtime, from menu_new_page_index
 }

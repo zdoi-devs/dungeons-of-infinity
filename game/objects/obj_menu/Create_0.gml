@@ -55,6 +55,10 @@ name_entry_rename = false;
 // True while obj_input_remap waits for a button
 bindings_remap = false;
 
+// Page and row that the "Discard changes?" page goes back to
+unsaved_warning_return_page = MENU_INDEX.CONTROLS_GAMEPAD;
+unsaved_warning_return_row = 0;
+
 #region Menu pages
 // Each page lists its rows in display order. See menu_create for the page settings and menu_item for
 // the available row types.
@@ -62,6 +66,7 @@ bindings_remap = false;
 menu_create_user_pages();
 menu_create_start_pages();
 menu_create_options_pages();
+menu_create_unsaved_warning_page();
 menu_create_qol_pages(MENU_INDEX.QOL, {
   tile_w: 32, y_space: 15, visible_rows: MENU_VISIBLE_ROWS, shows_description: true, parent: MENU_INDEX.OPTIONS,
   on_save: settings_save_ini

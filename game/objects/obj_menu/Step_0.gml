@@ -84,6 +84,10 @@ switch (menu_active_index) {
     break;
 }
 
+// On the controls pages, Select is a button to set and not a way out
+if (_input_menu_back && (menu_active_index == MENU_INDEX.CONTROLS_GAMEPAD || menu_active_index == MENU_INDEX.CONTROLS_KEYBOARD) && input_gamepad_check_pressed(input_player_get_gamepad(), gp_select))
+  _input_menu_back = false;
+
 // Confirm runs the selected row's action; pages without rows (Stats, Character...) just close
 if (_input_menu_input) {
   var _selected = menu_selected_row();
