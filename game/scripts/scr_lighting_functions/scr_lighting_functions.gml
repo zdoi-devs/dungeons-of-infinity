@@ -137,8 +137,11 @@ function lighting_update_darkness() {
   if (global.lighting_room != _room) {
     global.lighting_room = _room;
     global.lighting_room_frames = 0;
+    lighting_clear_far_torches(_room);
   }
   global.lighting_room_frames++;
+
+  lighting_update_torches(_room);
 
   global.lighting_lit_torches = 0;
   with (obj_torch) {
@@ -161,6 +164,52 @@ function lighting_update_darkness() {
 
   var _fade_step = (lighting_fades_between_rooms() ? 1 : -1);
   global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, LIGHTING_FADE_FRAMES);
+}
+
+/// @function lighting_update_torches(_room)
+/// @desc Counts down the time of every burning torch in Link's room, and puts out those that have none left. If that
+/// happens to several at once, they go out one after another in the order they were lit.
+/// @param {Struct} _room Room from global.level.Rooms
+function lighting_update_torches(_room) {
+  if (!global.alttp_lighting || global.paused)
+    exit;
+
+  var _expired_index = -1;
+  for (var i = 0; i < array_length(_room.burning_torches); i++) {
+    _room.burning_torches[i].frames--;
+    if (_expired_index == -1 && _room.burning_torches[i].frames <= 0)
+      _expired_index = i;
+  }
+
+  if (_expired_index == -1)
+    exit;
+
+  var _inst = _room.burning_torches[_expired_index].inst;
+  array_delete(_room.burning_torches, _expired_index, 1);
+  if (instance_exists(_inst)) {
+    with (_inst)
+      lighting_set_torch(false);
+  }
+}
+
+/// @function lighting_clear_far_torches(_room)
+/// @desc Forgets the burning torches of every room that is too far away from a room. They are inactive there, so they
+/// go out once Link comes back.
+/// @param {Struct} _room Room from global.level.Rooms that Link is in
+function lighting_clear_far_torches(_room) {
+  for (var i = 0; i < array_length(global.level.Rooms); i++) {
+    var _other_room = global.level.Rooms[i];
+    if (array_length(_other_room.burning_torches) == 0)
+      continue;
+
+    // Rooms can be larger than one cell of the grid, so measure between the closest ones
+    var _distance_x = max(_other_room.GridX - (_room.GridX + _room.GridW - 1),
+      _room.GridX - (_other_room.GridX + _other_room.GridW - 1), 0);
+    var _distance_y = max(_other_room.GridY - (_room.GridY + _room.GridH - 1),
+      _room.GridY - (_other_room.GridY + _other_room.GridH - 1), 0);
+    if (_distance_x + _distance_y > LIGHTING_TORCH_MAX_DISTANCE)
+      _other_room.burning_torches = [];
+  }
 }
 
 /// @function lighting_update_freeze()

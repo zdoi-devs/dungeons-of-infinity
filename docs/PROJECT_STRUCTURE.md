@@ -128,7 +128,7 @@ Change the vertical position with `obj_set_y()`, so that all three stay correct.
 
 `pixel_render()` starts the shader that adds lighting, palette swaps and color tints. `pixel_render_dim()` does the same for objects that Link's lamp shines on. Call `shader_reset()` when you are done. `obj_render` draws the finished picture to the screen.
 
-With the *ALttP Lighting* option (`global.alttp_lighting`), the shader does not darken anything and lights have no effect. `lighting_draw_darkness()` darkens the whole room instead, depending on how many torches are lit in it. While none are, only Link's lamp shines. Torches that are usually lit (`is_usually_lit` in `obj_torch`) start unlit, and go out again some time after the player lights them. The game freezes while the brightness changes (`global.lighting_is_freezing`). Between rooms, if one of them is dark, the screen fades to black and back instead of scrolling, and Link walks in place.
+With the *ALttP Lighting* option (`global.alttp_lighting`), the shader does not darken anything and lights have no effect. `lighting_draw_darkness()` darkens the whole room instead, depending on how many torches are lit in it. While none are, only Link's lamp shines. Torches that are usually lit (`is_usually_lit` in `obj_torch`) start unlit. Each torch the player lights goes out after some time, except those of a puzzle. `burning_torches` of the room keeps their times, which only run while Link is in that room. The game freezes while the brightness changes (`global.lighting_is_freezing`). Between rooms, if one of them is dark, the screen fades to black and back instead of scrolling, and Link walks in place.
 
 ### Dialogue
 

@@ -208,6 +208,10 @@ function lighting_update_light_visible(_room_index, _light_index, _status) {
 /// @self Id.Instance
 /// @param {Bool} _is_lit True to light it
 function lighting_set_torch(_is_lit) {
+  var _burning_index = lighting_get_burning_index();
+  if (_burning_index != -1)
+    array_delete(global.level.Rooms[room_index].burning_torches, _burning_index, 1);
+
   lit = _is_lit;
   Lighting = false;
   sprite_index = (lit ? spr_torch_lit : spr_torch);
@@ -218,6 +222,26 @@ function lighting_set_torch(_is_lit) {
   light_strength = (lit ? light_strength_max : 0);
   lighting_update_light_rgb(room_index, light_index, [light_r, light_g, light_b]);
   lighting_update_light_radius(room_index, light_index, light_strength);
+}
+
+/// @function lighting_start_burning()
+/// @desc Starts the time of a torch that Link has just lit, independent of all other torches.
+/// @self Id.Instance
+function lighting_start_burning() {
+  array_push(global.level.Rooms[room_index].burning_torches, { inst: id, frames: lighting_get_torch_burn_frames() });
+}
+
+/// @function lighting_get_burning_index()
+/// @desc Finds a torch in the list of burning torches of its room.
+/// @self Id.Instance
+/// @return {Real} Index in the list, or -1 if the torch has no time running
+function lighting_get_burning_index() {
+  for (var i = 0; i < array_length(global.level.Rooms[room_index].burning_torches); i++) {
+    if (global.level.Rooms[room_index].burning_torches[i].inst == id)
+      return i;
+  }
+
+  return -1;
 }
 
 /// @function lighting_get_torch_burn_frames()

@@ -7,11 +7,9 @@ if (uses_alttp_lighting != global.alttp_lighting) {
     lighting_set_torch(!uses_alttp_lighting);
 }
 
-if (lit && is_usually_lit && uses_alttp_lighting && !global.paused) {
-  burn_frames--;
-  if (burn_frames <= 0)
-    lighting_set_torch(false);
-}
+// Link was too far away, see lighting_clear_far_torches(). Torches of a puzzle never go out
+if (lit && !is_switch && uses_alttp_lighting && lighting_get_burning_index() == -1)
+  lighting_set_torch(false);
 
 if (lit) {
   light_flicker_dist += (light_flicker_dir * 0.005);
@@ -52,7 +50,8 @@ if (Lighting) {
   if (light_strength >= light_strength_max) {
     lit = true;
     Lighting = false;
-    burn_frames = lighting_get_torch_burn_frames();
+    if (uses_alttp_lighting && !is_switch)
+      lighting_start_burning();
 
     if (is_switch) {
       var _other_torches_lit = true;

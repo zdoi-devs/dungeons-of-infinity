@@ -4,10 +4,9 @@ event_inherited();
 
 wall_inst = wall_obj_create("Objs_" + floor_level_str, x, y, 2, 2);
 
-// With the ALttP Lighting option, torches that are usually lit start unlit, and only burn for a while
+// With the ALttP Lighting option, torches that are usually lit start unlit
 is_usually_lit = lit;
 uses_alttp_lighting = global.alttp_lighting;
-burn_frames = 0;
 if (uses_alttp_lighting)
   lit = false;
 
