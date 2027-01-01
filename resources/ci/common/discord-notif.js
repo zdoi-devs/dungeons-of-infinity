@@ -80,7 +80,7 @@ async function get_discord_member(git_username) {
 /// @param {object} source Source User/Repo/Branch
 /// @param {object|null} target Target User/Repo/Branch
 /// @return {object} Differing data
-async function get_branch_data(source, target=null) {
+async function get_branch_data(source, target = null) {
   // Buckets for Source and Target
   let sourceData = { label: [], sha: { label: "", url: "" } }
   let targetData = { label: [], sha: { label: "", url: "" } }
@@ -88,8 +88,8 @@ async function get_branch_data(source, target=null) {
   // Get Source username, reponame, refname, url
   sourceData.username = source.repo.owner.login
   sourceData.reponame = source.repo.name
-  sourceData.refname  = source.ref
-  sourceData.url      = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
+  sourceData.refname = source.ref
+  sourceData.url = `http://github.com/${sourceData.username}/${sourceData.reponame}/tree/${sourceData.refname}`
   sourceData.sha = {
     label: source.sha.substring(0, 7),
     url: `http://github.com/${sourceData.username}/${sourceData.reponame}/commit/${source.sha}`
@@ -100,7 +100,7 @@ async function get_branch_data(source, target=null) {
     // Get Target username, reponame, refname, url
     targetData.username = target.repo.owner.login
     targetData.reponame = target.repo.name
-    targetData.refname  = target.ref
+    targetData.refname = target.ref
     // If username is different
     if (sourceData.username != targetData.username) {
       // Add it to the label
@@ -201,7 +201,7 @@ async function prepare_env() {
   env.COMMIT_ID = process.env.TRAVIS_COMMIT ?? env.GITHUB_SHA ?? ""
   env.COMMIT_COMPARE = process.env.TRAVIS_COMMIT_RANGE ?? ""
 
-    // Event Data
+  // Event Data
   env.EVENT_MESSAGE = process.env.TRAVIS_COMMIT_MESSAGE ?? ""
   env.EVENT_LOG = process.env.GITHUB_EVENT_PATH ?? ""
   env.EVENT_TYPE = process.env.TRAVIS_EVENT_TYPE ?? process.env.GITHUB_EVENT_NAME ?? DEFAULT_EVENT
@@ -286,9 +286,7 @@ class GitHubEvent {
    * @returns {GitHubEvent}
    */
   static from(env, event) {
-    const EventClass = this.registry.find((EventClass) =>
-      EventClass.matches(env, event)
-    )
+    const EventClass = this.registry.find((EventClass) => EventClass.matches(env, event))
 
     return new (EventClass ?? GitHubEvent)(env, event)
   }
@@ -329,17 +327,12 @@ class PushEvent extends GitHubEvent {
         this.timestamp = date.toISOString()
       }
     }
-    
-    this.query = event.compare
-      ? `compare/${event.before}...${event.after}`
-      : `commit/${event.after ?? env.COMMIT_ID}`
+
+    this.query = event.compare ? `compare/${event.before}...${event.after}` : `commit/${event.after ?? env.COMMIT_ID}`
 
     for (const commit of event.commits ?? []) {
       const title = commit.message.split("\n\n", 1)[0]
-      const url = commit.url.replace(
-        "***",
-        CI_SETTINGS.common.common.repo.username
-      )
+      const url = commit.url.replace("***", CI_SETTINGS.common.common.repo.username)
       this.commits.push(`[\`${commit.id.substring(0, 7)}\`](${url}) ${title}`)
     }
 
@@ -370,8 +363,24 @@ class PullRequestEvent extends GitHubEvent {
     env.NUM_EVENTS = 1
     env.EVENT_ACTION = event.action ?? "updated"
 
-    if (env.EVENT_ACTION === "synchronize") {
-      env.EVENT_ACTION = "pushed-to"
+    switch (env.EVENT_ACTION) {
+      case "assigned":
+        this.emoji += "👤"
+        break
+      case "labeled":
+        this.emoji += "🏷️"
+        break
+      case "reopened":
+        this.emoji += "♻️"
+        break
+      case "ready_for_review":
+      case "review_requested":
+        this.emoji += "🧮"
+        break
+      case "synchronize":
+        this.emoji += "📝"
+        env.EVENT_ACTION = "pushed-to"
+        break
     }
 
     env.PULL_ID = event.number ?? ""
@@ -415,22 +424,19 @@ class PullRequestEvent extends GitHubEvent {
     )
 
     if (pr.head?.sha) {
-      const headRepoURL =
-        pr.head.repo?.html_url ?? `https://github.com/${env.REPO_SLUG}`
+      const headRepoURL = pr.head.repo?.html_url ?? `https://github.com/${env.REPO_SLUG}`
 
       this.fields.push(
         {
           name: "PR SHA",
-          value:
-            `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
+          value: `[\`${pr.head.sha.substring(0, 7)}\`](<${headRepoURL}/commit/${pr.head.sha}>)`,
           inline: true
         },
         { name: "\u200b", value: "\u200b", inline: true }
       )
     }
 
-    env.EVENT_MESSAGE =
-      `[\`${env.PULL_ID}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${pr.title ?? "Untitled pull request"}`
+    env.EVENT_MESSAGE = `[\`${env.PULL_ID}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${pr.title ?? "Untitled pull request"}`
   }
 }
 
@@ -457,12 +463,24 @@ class IssuesEvent extends GitHubEvent {
     const issue = event.issue
 
     this.emoji = "⚠️"
+
+    switch (env.EVENT_ACTION) {
+      case "assigned":
+        this.emoji += "👤"
+        break
+      case "labeled":
+        this.emoji += "🏷️"
+        break
+      case "reopened":
+        this.emoji += "♻️"
+        break
+    }
+
     this.query = `issues/${issue.number}`
     this.timestamp = issue.created_at ?? ""
     env.NUM_EVENTS = 1
     env.EVENT_ACTION = "opened"
-    env.EVENT_MESSAGE =
-      `[\`#${issue.number}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${issue.title ?? "Untitled issue"}`
+    env.EVENT_MESSAGE = `[\`#${issue.number}\`](https://github.com/${env.REPO_SLUG}/${this.query}) ${issue.title ?? "Untitled issue"}`
 
     // Whodunnit?
     if (issue.user?.login) {
@@ -474,12 +492,10 @@ class IssuesEvent extends GitHubEvent {
         opener_name = "*"
       }
       opener_link += `[\`${opener_name}\`](https://github.com/${issue.user.login})`
-      this.fields.push(
-        {
-          name: "Opened by",
-          value: opener_link
-        }
-      )
+      this.fields.push({
+        name: "Opened by",
+        value: opener_link
+      })
     }
 
     // Labels?
@@ -487,16 +503,16 @@ class IssuesEvent extends GitHubEvent {
       let labels = []
       for (let label of issue.labels) {
         labels.push(
-          `[\`${label.name}\`]` + 
-          `(https://github.com/${env.REPO_SLUG}/issues/?q=` + encodeURI(`state:open label:"${label.name}"`) + `)`
+          `[\`${label.name}\`]` +
+            `(https://github.com/${env.REPO_SLUG}/issues/?q=` +
+            encodeURI(`state:open label:"${label.name}"`) +
+            `)`
         )
       }
-      this.fields.push(
-        {
-          name: "Labels",
-          value: labels.join(", ")
-        }
-      )
+      this.fields.push({
+        name: "Labels",
+        value: labels.join(", ")
+      })
     }
 
     // Assignees?
@@ -513,12 +529,10 @@ class IssuesEvent extends GitHubEvent {
         assignee_link += `[\`${assignee_name}\`](https://github.com/${assignee.login})`
         assignees.push(assignee_link)
       }
-      this.fields.push(
-        {
-          name: "Assignees",
-          value: assignees.join(", ")
-        }
-      )
+      this.fields.push({
+        name: "Assignees",
+        value: assignees.join(", ")
+      })
     }
   }
 }
@@ -582,22 +596,16 @@ async function prepare_discord_notif() {
       const member = await get_discord_member(sender.login)
       if (member) {
         // Set Author to Member
-        env = await set_author(
-          env,
-          {
-            name: member.username,
-            avatar: member.avatar
-          }
-        )
+        env = await set_author(env, {
+          name: member.username,
+          avatar: member.avatar
+        })
       } else {
         // If no Member, set Author to Sender
-        env = await set_author(
-          env,
-          {
-            name: sender?.login,
-            avatar: sender?.avatar_url
-          }
-        )
+        env = await set_author(env, {
+          name: sender?.login,
+          avatar: sender?.avatar_url
+        })
       }
     }
   }
@@ -669,7 +677,7 @@ async function prepare_discord_notif() {
   if (fields?.length && fields.length > 0) {
     embed.fields = fields
   }
-  payload.embeds = [ embed ]
+  payload.embeds = [embed]
 
   const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_UPDATES
 

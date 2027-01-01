@@ -5,9 +5,18 @@ name: Continuous Integration
 on:
   push:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types:
+      [
+        opened,
+        assigned,
+        labeled,
+        reopened,
+        ready_for_review,
+        review_requested,
+        synchronize
+      ]
   issues:
-    types: [opened]
+    types: [opened, assigned, labeled, reopened]
 
 jobs:
   # Build and send Discord Notification
