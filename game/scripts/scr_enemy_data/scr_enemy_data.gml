@@ -65,11 +65,10 @@ global.enemy_circle_speed_y = [0, 8, 11, 14, 16, 14, 11, 8, 0, -9, -11, -14, -16
 
 #macro CANNON_SHOOT_FRAMES 32 // Frames between two shots of a cannon while Link runs
 
-// Cannons with the option to be like in A Link to the Past. All but CANNON_ALTTP_AIM_FRAMES are its numbers
+// Cannons with the option to be like in A Link to the Past, with its numbers
 #macro CANNON_ALTTP_DELAY 8 // Frames from noticing the sword until it shoots
 #macro CANNON_ALTTP_SPEED 2.5
 #macro CANNON_ALTTP_DISTANCE 12 // From the middle of the cannon to where the shot appears
-#macro CANNON_ALTTP_AIM_FRAMES 120 // How far it looks ahead while Link dashes
 
 // Knockback colors
 #macro KNOCKBACK_RED [1.0,0.0,0.0]

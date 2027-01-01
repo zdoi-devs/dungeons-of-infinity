@@ -14,7 +14,7 @@ function cannon_step_alttp() {
     if (cannon_sees_sword())
       shoot_timer = CANNON_SHOOT_FRAMES;
   } else if (shoot_timer == CANNON_SHOOT_FRAMES - CANNON_ALTTP_DELAY) {
-    cannon_shoot_alttp(cannon_link_runs() ? cannon_get_dash_angle() : dir_angle(cannon_get_link_dir()));
+    cannon_shoot_alttp(dir_angle(cannon_get_link_dir()));
   }
 }
 
@@ -57,37 +57,6 @@ function cannon_get_link_dir() {
     return _distance_x < 0 ? DIR_LEFT : DIR_RIGHT;
 
   return _distance_y < 0 ? DIR_UP : DIR_DOWN;
-}
-
-/// @function cannon_get_dash_angle()
-/// @desc Returns the angle to shoot at so that the shot meets Link on his way. He is faster than the shot, so if it
-/// can't catch him, this aims at where a wall stops him. This is not in the original, which shoots behind him.
-/// @self Id.Instance
-/// @return {Real} Angle in degrees
-function cannon_get_dash_angle() {
-  var _link_x = obj_link.x;
-  var _link_y = obj_link.y - 6;
-  var _vx = obj_link.vx;
-  var _vy = obj_link.vy;
-
-  for (var i = 1; i <= CANNON_ALTTP_AIM_FRAMES; i++) {
-    // Link slides around corners, so only a wall in front of his middle stops him
-    var _next_x = _link_x + _vx;
-    var _next_y = _link_y + _vy;
-    with (obj_link) {
-      if (link_wall_at(_next_x - 2, _next_y - 2, _next_x + 2, _next_y + 2)) {
-        _vx = 0;
-        _vy = 0;
-      }
-    }
-    _link_x += _vx;
-    _link_y += _vy;
-
-    if (point_distance(x, y, _link_x, _link_y) <= CANNON_ALTTP_DISTANCE + CANNON_ALTTP_SPEED * i)
-      break;
-  }
-
-  return point_direction(x, y, _link_x, _link_y);
 }
 
 /// @function cannon_shoot_alttp(_angle)
