@@ -3019,6 +3019,7 @@
     {"id":{"name":"spr_villager_zelda_left","path":"sprites/spr_villager_zelda_left/spr_villager_zelda_left.yy",},},
     {"id":{"name":"spr_villager_zelda_right","path":"sprites/spr_villager_zelda_right/spr_villager_zelda_right.yy",},},
     {"id":{"name":"spr_wall_hit","path":"sprites/spr_wall_hit/spr_wall_hit.yy",},},
+    {"id":{"name":"spr_wall_poke_spark","path":"sprites/spr_wall_poke_spark/spr_wall_poke_spark.yy",},},
     {"id":{"name":"spr_wall_light_b_back","path":"sprites/spr_wall_light_b_back/spr_wall_light_b_back.yy",},},
     {"id":{"name":"spr_wall_light_b_off","path":"sprites/spr_wall_light_b_off/spr_wall_light_b_off.yy",},},
     {"id":{"name":"spr_wall_light_b_torches","path":"sprites/spr_wall_light_b_torches/spr_wall_light_b_torches.yy",},},

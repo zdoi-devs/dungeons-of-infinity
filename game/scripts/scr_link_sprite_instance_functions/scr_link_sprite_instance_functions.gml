@@ -35,6 +35,13 @@ function link_update_sprites() {
       if (state == LINK_STATE.DASH)
         image_speed = 0; // link_dash_animate() picks the image
 
+      if (wall_poke_frame != -1) {
+        sprite_set_by_dir(facing, global.link_spr_sword_poke_left, global.link_spr_sword_poke_right, global.link_spr_sword_poke_up, global.link_spr_sword_poke_down);
+        image_speed = 0;
+        image_index = wall_poke_frame div WALL_POKE_IMAGE_FRAMES;
+        break;
+      }
+
       if (_sword_charge) {
         sprite_set_by_dir(facing, global.link_spr_walk_sword_charge_left, global.link_spr_walk_sword_charge_right, global.link_spr_walk_sword_charge_up, global.link_spr_walk_sword_charge_down);
       } else {

@@ -198,6 +198,7 @@ y += vy;
 
 if (state == LINK_STATE.DASH)
   link_step_dash_walls();
+link_step_wall_poke();
 
 x = clamp(x, 0, DUNGEON_W - 1);
 y = clamp(y, 0, DUNGEON_W - 1);
@@ -209,7 +210,7 @@ link_step_moon_pearl();
 if (state == LINK_STATE.HIT || state == LINK_STATE.DASH_BONK || bounce_back)
   exit;
 
-if (pushing_wall) {
+if (pushing_wall && wall_poke_frame == -1) {
   if (state != LINK_STATE.PUSHING && alarm[1] == -1 && move_assist_dir == DIR_NONE && !_gravity_ball)
     alarm[1] = 24;
 } else {

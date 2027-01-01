@@ -603,6 +603,45 @@ function link_check_holes() {
   return true;
 }
 
+/// @function link_can_push_block()
+/// @desc Checks whether Link walks against a block that he can push. Call it after the wall checks.
+/// @self Id.Instance
+/// @return {Bool} True if he does
+function link_can_push_block() {
+  for (var i = 0; i < ds_list_size(collided_wall_list); i++) {
+    var _wall_inst = collided_wall_list[| i];
+    if (_wall_inst.object_index == obj_push_block && !_wall_inst.moved &&
+      (_wall_inst.allowed_dir == DIR_ALL || _wall_inst.allowed_dir == facing))
+      return true;
+  }
+
+  return false;
+}
+
+/// @function link_touches_door_wall()
+/// @desc Checks whether the wall in front of Link's center closes a door. Call it after the wall checks.
+/// @self Id.Instance
+/// @return {Bool} True if it does
+function link_touches_door_wall() {
+  var _center_x = (bbox_left + bbox_right) / 2;
+  var _center_y = (bbox_top + bbox_bottom) / 2;
+
+  for (var i = 0; i < ds_list_size(collided_wall_list); i++) {
+    var _wall_inst = collided_wall_list[| i];
+    if (!_wall_inst.is_door_entrance)
+      continue;
+
+    if (dir_to_x(facing) == 0) {
+      if (_center_x >= _wall_inst.bbox_left && _center_x <= _wall_inst.bbox_right)
+        return true;
+    } else if (_center_y >= _wall_inst.bbox_top && _center_y <= _wall_inst.bbox_bottom) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /// @function link_wall_at(_x1, _y1, _x2, _y2)
 /// @desc Checks whether a wall that stops Link is inside a rectangle.
 /// @self Id.Instance

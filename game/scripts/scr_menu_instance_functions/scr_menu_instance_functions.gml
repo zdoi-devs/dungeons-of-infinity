@@ -682,6 +682,7 @@ function menu_create_options_pages() {
     menu_global_toggle(text_get("menu.settings.alt_tab_pause"), "alt_tab_pause"),
     menu_global_toggle(text_get("menu.settings.stair_pause"), "stair_pause"),
     menu_global_toggle(text_get("menu.settings.pegasus_boots"), "pegasus_boots"),
+    menu_global_toggle(text_get("menu.settings.sword_poke"), "sword_poke"),
     menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
     menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
     menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)

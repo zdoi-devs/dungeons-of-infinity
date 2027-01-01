@@ -60,6 +60,7 @@ function shield_draw() {
         break;
 
       case LINK_STATE.STANDING:
+      case LINK_STATE.INVENTORY:
       case LINK_STATE.WALKING:
       case LINK_STATE.AUTO_MOVE:
       case LINK_STATE.DASH:
@@ -88,9 +89,13 @@ function shield_draw() {
 
     var _state = (state == LINK_STATE.IDLE || state == LINK_STATE.TREASURE_OPENING || state == LINK_STATE.INVENTORY || state == LINK_STATE.DIALOGUE ? LINK_STATE.STANDING : (state == LINK_STATE.AUTO_MOVE || state == LINK_STATE.DASH ? LINK_STATE.WALKING : state));
 
-    if (sword_charge > 0) {
+    if (wall_poke_frame != -1) {
+      _pos_x = x + shield_offset_x[LINK_STATE.SWORD_POKE][facing][_img_ind];
+      _pos_y = y + shield_offset_y[LINK_STATE.SWORD_POKE][facing][_img_ind];
+    } else if (sword_charge > 0) {
       switch (state) {
         case LINK_STATE.STANDING:
+        case LINK_STATE.INVENTORY:
           _pos_x = x + shield_offset_x_sword_charge_stand[facing][_img_ind];
           _pos_y = y + shield_offset_y_sword_charge_stand[facing][_img_ind];
           break;

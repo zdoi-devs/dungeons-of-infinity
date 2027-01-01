@@ -267,6 +267,7 @@ function link_update_state(_new_state, _var1 = undefined) {
     dash_resume = false;
 
   image_index = 0;
+  wall_poke_frame = -1;
 
   link_update_sprites();
 
@@ -784,7 +785,8 @@ function link_step_sword_charge() {
 
   if (sword_charge > 0) {
     if (input_check("sword")) {
-      sword_charge += sword_charge_speed;
+      if (wall_poke_frame == -1)
+        sword_charge += sword_charge_speed; // It does not charge while he pokes a wall
 
       if (!sword_level(SWORDS.LONG)) {
         if (sword_charge > 0.1)
@@ -809,6 +811,45 @@ function link_step_sword_charge() {
   }
 
   return false;
+}
+
+/// @function link_step_wall_poke()
+/// @desc Makes Link poke the wall he walks against while he holds out his sword. Call it after the wall checks.
+/// @self Id.Instance
+function link_step_wall_poke() {
+  if (!global.sword_poke || state != LINK_STATE.WALKING || sword_charge == 0 || !pushing_wall || bounce_back ||
+    link_can_push_block()) {
+    if (wall_poke_frame != -1) {
+      wall_poke_frame = -1;
+      image_index = 0;
+      link_update_sprites();
+    }
+    exit;
+  }
+
+  // The first poke is one frame shorter than the next ones
+  if (wall_poke_frame == -1)
+    wall_poke_frame = 0;
+  wall_poke_frame++;
+
+  if (wall_poke_frame == WALL_POKE_FRAMES) {
+    wall_poke_frame = 0;
+    link_hit_wall_with_sword();
+  }
+
+  link_update_sprites();
+}
+
+/// @function link_hit_wall_with_sword()
+/// @desc Shows a spark at the tip of Link's sword, and plays how the wall sounds. Closed doors sound hollow, even
+/// if they are hidden.
+/// @self Id.Instance
+function link_hit_wall_with_sword() {
+  var _spark_inst = instance_create_layer(x + global.wall_poke_spark_x[facing], y + global.wall_poke_spark_y[facing],
+    "ObjsHigher_" + get_floor_level_string(floor_level), obj_wall_hit, { play_sound: false });
+  _spark_inst.sprite_index = spr_wall_poke_spark;
+
+  sound_play(link_touches_door_wall() ? SND_SHIELD : SND_WALL_HIT);
 }
 
 /// @function link_step_auto_move()

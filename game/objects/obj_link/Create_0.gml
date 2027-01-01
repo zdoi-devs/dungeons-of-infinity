@@ -59,6 +59,7 @@ sword_charge = 0;
 sword_charge_speed = 0.02;
 sword_charge_play_sound = true;
 sword_charge_allowed = true; // Don't allow it if sword hit an enemy first
+wall_poke_frame = -1; // How far Link is in poking the wall in front of him, or -1 if he does not
 
 collided_obj_list = ds_list_create();
 collided_wall_list = ds_list_create();

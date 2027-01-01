@@ -105,6 +105,14 @@ switch (obj_link.state) {
     if (obj_link.sword_charge == 0)
       break;
 
+    if (obj_link.wall_poke_frame != -1) {
+      create_sparkle = false; // It is not charging
+      depth = depth_in_front_of_link;
+      sword_poke_place(_img_index, _lx, _ly);
+      _check_collision = true;
+      break;
+    }
+
     _check_collision = sword_charge_place(_img_index, _lx, _ly);
 
     break;
