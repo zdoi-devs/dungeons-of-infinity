@@ -61,6 +61,7 @@ function shield_draw() {
 
       case LINK_STATE.STANDING:
       case LINK_STATE.INVENTORY:
+      case LINK_STATE.IDLE:
       case LINK_STATE.WALKING:
       case LINK_STATE.AUTO_MOVE:
       case LINK_STATE.DASH:
@@ -96,6 +97,7 @@ function shield_draw() {
       switch (state) {
         case LINK_STATE.STANDING:
         case LINK_STATE.INVENTORY:
+        case LINK_STATE.IDLE:
           _pos_x = x + shield_offset_x_sword_charge_stand[facing][_img_ind];
           _pos_y = y + shield_offset_y_sword_charge_stand[facing][_img_ind];
           break;

@@ -40,6 +40,14 @@ if (close) {
       with (obj_link) {
         link_end_room_transition();
       }
+    } else {
+      // The final boss starts with a scene, so a dash ends here
+      with (obj_link) {
+        if (dash_resume) {
+          dash_resume = false;
+          link_update_state(LINK_STATE.IDLE);
+        }
+      }
     }
 
     global.paused = false;

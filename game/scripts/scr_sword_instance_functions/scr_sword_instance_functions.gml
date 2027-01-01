@@ -877,7 +877,7 @@ function sword_charge_place(_img_index, _lx, _ly) {
   var _sparkle_x, _sparkle_y, _sparkle_depth;
   var _walking = (obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH);
 
-  if (obj_link.state == LINK_STATE.DASH)
+  if (obj_link.state == LINK_STATE.DASH || obj_link.dash_resume)
     create_sparkle = false; // It is not charging
 
   switch (obj_link.facing) {

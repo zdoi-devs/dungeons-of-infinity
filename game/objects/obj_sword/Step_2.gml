@@ -115,6 +115,10 @@ switch (obj_link.state) {
 
     _check_collision = sword_charge_place(_img_index, _lx, _ly);
 
+    // A hit would make Link poke, which ends his walk into the room: the door stays open and the game paused
+    if (obj_link.state == LINK_STATE.AUTO_MOVE || obj_link.state == LINK_STATE.IDLE)
+      _check_collision = false;
+
     break;
 }
 

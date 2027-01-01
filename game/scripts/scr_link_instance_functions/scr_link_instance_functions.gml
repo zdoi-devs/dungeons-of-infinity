@@ -289,12 +289,14 @@ function link_update_state(_new_state, _var1 = undefined) {
         break;
 
     case LINK_STATE.IDLE:
-      if (sword_charge > 0 && obj_camera.room_transition != DIR_NONE)
-        break; // Only allow sword charge if idle between rooms
+      if (sword_charge > 0 && (obj_camera.room_transition != DIR_NONE || dash_resume))
+        break; // Only allow sword charge if idle between rooms, or if a dash goes on once the door has closed
 
     default:
       if (instance_exists(obj_sword)) {
         sword_reset_charge();
+        if (_new_state == LINK_STATE.IDLE)
+          link_update_sprites(); // He no longer holds out the sword
       }
   }
 

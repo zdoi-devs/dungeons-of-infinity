@@ -12,6 +12,7 @@ function link_update_sprites() {
   switch (state) {
     case LINK_STATE.STANDING:
     case LINK_STATE.INVENTORY:
+    case LINK_STATE.IDLE:
       if (_sword_charge) {
         sprite_set_by_dir(facing, global.link_spr_stand_sword_charge_left, global.link_spr_stand_sword_charge_right, global.link_spr_stand_sword_charge_up, global.link_spr_stand_sword_charge_down);
         image_index = 0;
@@ -24,7 +25,6 @@ function link_update_sprites() {
     case LINK_STATE.DIALOGUE:
     case LINK_STATE.TREASURE_OPENING:
     case LINK_STATE.WARPING:
-    case LINK_STATE.IDLE:
       sprite_set_by_dir(facing, global.link_spr_stand_left, global.link_spr_stand_right, global.link_spr_stand_up, global.link_spr_stand_down);
       image_index = _holding_item ? 1 : 0;
       break;
