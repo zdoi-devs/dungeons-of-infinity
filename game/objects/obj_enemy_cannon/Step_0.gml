@@ -20,6 +20,11 @@ if (wall_init) {
 if (global.paused)
   exit;
 
+if (alttp_logic) {
+  cannon_step_alttp();
+  exit;
+}
+
 var _link_runs = (obj_link.state == LINK_STATE.DASH && obj_link.dash_charge < 0);
 var _link_attacks = (obj_link.state == LINK_STATE.SWORD || _link_runs);
 
