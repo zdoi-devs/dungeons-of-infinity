@@ -30,7 +30,7 @@ function lighting_init() {
   // ALttP Lighting option
   global.lighting_room = undefined; // Room that the darkness below belongs to
   global.lighting_room_frames = 0; // How long it has been the current one
-  global.lighting_lit_torches = 0;
+  global.lighting_torch_level = 0; // Index in global.lighting_torch_darkness
   global.lighting_darkness = 0; // From 0 to LIGHTING_DARKNESS_MAX
   global.lighting_is_changing = false; // True while the darkness has not reached its level yet
   global.lighting_is_freezing = false; // True while the game waits for the darkness to change
@@ -143,14 +143,16 @@ function lighting_update_darkness() {
 
   lighting_update_torches(_room);
 
-  global.lighting_lit_torches = 0;
-  with (obj_torch) {
-    if (room_index == global.current_room_index && (lit || Lighting))
-      global.lighting_lit_torches++;
+  var _lit_torches = 0;
+  if (!_room.is_always_lit) {
+    with (obj_torch) {
+      if (room_index == global.current_room_index && (lit || Lighting))
+        _lit_torches++;
+    }
   }
 
-  var _torch_level = min(global.lighting_lit_torches, array_length(global.lighting_torch_darkness) - 1);
-  var _target = (_room.Lighting ? global.lighting_torch_darkness[_torch_level] : 0);
+  global.lighting_torch_level = clamp(_lit_torches, _room.min_lit_torches, array_length(global.lighting_torch_darkness) - 1);
+  var _target = (_room.Lighting ? global.lighting_torch_darkness[global.lighting_torch_level] : 0);
 
   // The torches of a new room can be inactive in its first frame, so do not trust that count alone
   if (global.lighting_room_frames <= 2)
@@ -164,6 +166,23 @@ function lighting_update_darkness() {
 
   var _fade_step = (lighting_fades_between_rooms() ? 1 : -1);
   global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, LIGHTING_FADE_FRAMES);
+}
+
+/// @function lighting_set_min_brightness(_room)
+/// @desc Sets how bright a new room always is with the ALttP Lighting option. Only the dwarven village has such rooms.
+/// @param {Struct} _room Room from global.level.Rooms
+function lighting_set_min_brightness(_room) {
+  if (global.level.Index != DUNGEON_LEVEL.MINES)
+    exit;
+
+  for (var i = 0; i < array_length(global.lighting_mines_rooms); i++) {
+    var _entry = global.lighting_mines_rooms[i];
+    if (_entry.grid_x == _room.GridX && _entry.grid_y == _room.GridY) {
+      _room.min_lit_torches = _entry.torches;
+      _room.is_always_lit = _entry.is_always_lit;
+      exit;
+    }
+  }
 }
 
 /// @function lighting_update_torches(_room)
@@ -267,10 +286,10 @@ function lighting_draw_darkness() {
 
 /// @function lighting_draw_room_darkness(_area)
 /// @desc Subtracts the darkness from everything drawn so far, like the SNES does, so that dark colors turn black before
-/// bright ones do. Link's lamp only shines while no torch is lit.
+/// bright ones do. Link's lamp only shines in rooms as dark as without any lit torch.
 /// @param {Struct} _area Area from lighting_get_room_area
 function lighting_draw_room_darkness(_area) {
-  var _has_cone = (global.lighting_lit_torches == 0 && global.inventory.ItemData[ITEM_CLASS.LAMP].Index != -1 &&
+  var _has_cone = (global.lighting_torch_level == 0 && global.inventory.ItemData[ITEM_CLASS.LAMP].Index != -1 &&
     instance_exists(obj_link));
   var _cone = (_has_cone ? lighting_get_cone_position() : undefined);
   var _cone_spr = (_has_cone ? lighting_get_cone(_cone.dir) : -1);

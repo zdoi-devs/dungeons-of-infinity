@@ -1,7 +1,7 @@
 /// @description obj_torch Step Event
 
-// Torches without any burning time left go out, except for those of a puzzle
-if (lit && !is_switch && uses_alttp_lighting && lighting_get_burning_index() == -1)
+// Torches without any burning time left go out, except for those of a puzzle or in rooms where they never do
+if (lit && !is_switch && !is_always_lit && uses_alttp_lighting && lighting_get_burning_index() == -1)
   lighting_set_torch(false);
 
 if (lit) {

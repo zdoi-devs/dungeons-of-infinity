@@ -224,6 +224,7 @@ function dungeon_init_level(_level_index) {
 
     CURRENT_ROOM.template_name = CURRENT_ROOM.Template[$ "name"];
     CURRENT_ROOM.Lighting = lighting_get_room_status(_room_index);
+    lighting_set_min_brightness(CURRENT_ROOM);
 
     var _room_template_properties = CURRENT_ROOM.Template[$ "properties"];
 

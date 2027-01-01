@@ -15,6 +15,18 @@
 #macro LIGHTING_CONE_SIZE 96 // Width and height of the cone of Link's lamp
 #macro LIGHTING_CONE_EDGE_DARKNESS 6 // The outer part of the cone is a bit darker
 global.lighting_torch_darkness = [LIGHTING_DARKNESS_MAX, 8, 4, 0]; // By number of lit torches in the room
+
+// Rooms of the dwarven village that are at least as bright as with this many lit torches, by position of their upper left
+// corner in the grid. The torches of the room with the shops never go out, and do not make it any brighter
+global.lighting_mines_rooms = [
+  { grid_x: 6, grid_y: 0, torches: 1, is_always_lit: false }, // Entrance
+  { grid_x: 5, grid_y: 2, torches: 1, is_always_lit: false }, // Large room below it
+  { grid_x: 3, grid_y: 2, torches: 1, is_always_lit: true }, // Shops
+  { grid_x: 3, grid_y: 0, torches: 1, is_always_lit: false }, // Great fairy
+  { grid_x: 7, grid_y: 1, torches: 1, is_always_lit: false }, // Zora
+  { grid_x: 5, grid_y: 4, torches: 1, is_always_lit: false } // Exit with the kinstone
+];
+
 #macro LIGHTING_TORCH_MAX_DISTANCE 4 // Torches go out if Link is more rooms away than this
 global.lighting_torch_burn_frames = [300, 600]; // How long a torch burns, by lamp
 

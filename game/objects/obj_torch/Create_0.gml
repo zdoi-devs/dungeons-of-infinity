@@ -4,11 +4,12 @@ event_inherited();
 
 wall_inst = wall_obj_create("Objs_" + floor_level_str, x, y, 2, 2);
 
-// With the ALttP Lighting option, torches that are usually lit start unlit
+// With the ALttP Lighting option, torches that are usually lit start unlit, except in rooms where they never go out
 is_usually_lit = lit;
 uses_alttp_lighting = global.alttp_lighting;
+is_always_lit = (uses_alttp_lighting && global.level.Rooms[room_index].is_always_lit);
 if (uses_alttp_lighting)
-  lit = false;
+  lit = is_always_lit;
 
 light_max_rgb = 0.5;
 light_max_r = light_max_rgb;
