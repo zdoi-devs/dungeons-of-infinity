@@ -152,7 +152,11 @@ function lighting_update_darkness() {
     }
   }
 
-  global.lighting_torch_level = clamp(_lit_torches, _room.min_lit_torches, array_length(global.lighting_torch_darkness) - 1);
+  var _min_torches = _room.min_lit_torches;
+  if (instance_exists(obj_link) && obj_link.star_active)
+    _min_torches = max(_min_torches, LIGHTING_STAR_TORCHES);
+
+  global.lighting_torch_level = clamp(_lit_torches, _min_torches, array_length(global.lighting_torch_darkness) - 1);
   var _target = (_room.Lighting ? global.lighting_torch_darkness[global.lighting_torch_level] : 0);
 
   // The torches of a new room can be inactive in its first frame, so do not trust that count alone
@@ -170,9 +174,13 @@ function lighting_update_darkness() {
 }
 
 /// @function lighting_set_min_brightness(_room)
-/// @desc Sets how bright a new room always is with the ALttP Lighting option. Only the dwarven village has such rooms.
+/// @desc Sets how bright a new room always is with the ALttP Lighting option. Only the arcade of the village and some
+/// rooms of the dwarven village have a minimum.
 /// @param {Struct} _room Room from global.level.Rooms
 function lighting_set_min_brightness(_room) {
+  if (global.level.Index == DUNGEON_LEVEL.VILLAGE && _room.template_name == "Arcade")
+    _room.min_lit_torches = LIGHTING_ARCADE_TORCHES;
+
   if (global.level.Index != DUNGEON_LEVEL.MINES)
     exit;
 

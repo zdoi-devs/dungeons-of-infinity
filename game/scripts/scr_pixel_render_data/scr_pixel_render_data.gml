@@ -14,6 +14,8 @@
 #macro LIGHTING_CONE_SIZE 96 // Width and height of the cone of Link's lamp
 #macro LIGHTING_CONE_EDGE_DARKNESS 6 // The outer part of the cone is a bit darker
 global.lighting_torch_darkness = [LIGHTING_DARKNESS_MAX, 8, 4, 0]; // By number of lit torches in the room
+#macro LIGHTING_STAR_TORCHES 1 // While Link has the star, every room is at least as bright as with this many lit torches
+#macro LIGHTING_ARCADE_TORCHES 1 // The same for the arcade of the village, with or without the star
 
 // Rooms of the dwarven village that are at least as bright as with this many lit torches, by position of their upper left
 // corner in the grid. The torches of the room with the shops never go out, and do not make it any brighter
