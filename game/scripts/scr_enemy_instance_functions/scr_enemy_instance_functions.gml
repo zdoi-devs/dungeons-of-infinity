@@ -673,7 +673,7 @@ function enemy_state_stand() {
 
     case obj_enemy_keese:
       can_fly = false;
-      alarm[0] = 60;
+      alarm[0] = (is_alttp ? KEESE_REST_TIME : 60);
       alarm[2] = -1;
 
       layer = global.layer_id_objs_highest;
@@ -924,12 +924,16 @@ function enemy_state_walk() {
       break;
 
     case obj_enemy_keese:
-      dir = point_direction(x, y, obj_link.x, obj_link.y) + irandom_range(-30, 30);
-      vx = lengthdir_x(travel_speed, dir);
-      vy = lengthdir_y(travel_speed, dir);
-      angle_dir = choose(-1, 1);
-      alarm[1] = irandom_range(60, 120);
-      alarm[2] = irandom_range(5, 45);
+      if (is_alttp) {
+        keese_start_flight();
+      } else {
+        dir = point_direction(x, y, obj_link.x, obj_link.y) + irandom_range(-30, 30);
+        vx = lengthdir_x(travel_speed, dir);
+        vy = lengthdir_y(travel_speed, dir);
+        angle_dir = choose(-1, 1);
+        alarm[1] = irandom_range(60, 120);
+        alarm[2] = irandom_range(5, 45);
+      }
       layer = global.layer_id_objs_highest;
       floor_level = UPPER_LOWER;
       break;

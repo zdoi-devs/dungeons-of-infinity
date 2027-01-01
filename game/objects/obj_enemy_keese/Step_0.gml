@@ -2,6 +2,10 @@
 
 event_inherited();
 
+// It flies at the height of the ground, where the parent thinks it touches the water
+if (is_alttp && flight_frames > 0)
+  in_water = false;
+
 if (knock_back_done || stun_done) {
   enemy_update_state(ENEMY_STATE.WALKING);
 }
@@ -10,13 +14,19 @@ PAUSE_CHECK;
 
 switch (state) {
   case ENEMY_STATE.STANDING:
-    if (can_fly && distance_to_object(obj_link) <= 32 && !obj_link.cape) {
+    var _link_is_near = (is_alttp ? keese_link_is_near() : distance_to_object(obj_link) <= 32);
+    if (can_fly && _link_is_near && !obj_link.cape) {
       enemy_update_state(ENEMY_STATE.WALKING);
       sound_play(SND_CHICKEN_FLY);
     }
     break;
 
   case ENEMY_STATE.WALKING:
+    if (is_alttp) {
+      keese_step_flight();
+      break;
+    }
+
     if (wall_collide_x || wall_collide_y) {
       dir = (dir + 180) mod 360;
     }

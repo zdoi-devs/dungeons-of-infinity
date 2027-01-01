@@ -22,6 +22,15 @@ travel_speed = 1;
 angle_dir = 0;
 max_z = 20;
 land = false;
+
+// Whether it flies like in A Link to the Past. Changing the option only affects the next ones that appear
+is_alttp = global.alttp_keese;
+angle = 0;
+turn_dir = 1;
+flight_frames = 0; // Frames until it lands
+if (is_alttp)
+  obj_set_image_speed(KEESE_IMAGE_SPEED);
+
 enemy_update_state(ENEMY_STATE.STANDING); // can_fly is set to false in Standing state, but set it back to true right after so first encounter with Link he flies away
 can_fly = true;
 

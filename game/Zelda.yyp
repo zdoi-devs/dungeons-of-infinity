@@ -1955,6 +1955,8 @@
     {"id":{"name":"scr_item_instance_functions","path":"scripts/scr_item_instance_functions/scr_item_instance_functions.yy",},},
     {"id":{"name":"scr_jail_data","path":"scripts/scr_jail_data/scr_jail_data.yy",},},
     {"id":{"name":"scr_jail_instance_functions","path":"scripts/scr_jail_instance_functions/scr_jail_instance_functions.yy",},},
+    {"id":{"name":"scr_keese_data","path":"scripts/scr_keese_data/scr_keese_data.yy",},},
+    {"id":{"name":"scr_keese_instance_functions","path":"scripts/scr_keese_instance_functions/scr_keese_instance_functions.yy",},},
     {"id":{"name":"scr_kinstone_data","path":"scripts/scr_kinstone_data/scr_kinstone_data.yy",},},
     {"id":{"name":"scr_kinstone_functions","path":"scripts/scr_kinstone_functions/scr_kinstone_functions.yy",},},
     {"id":{"name":"scr_kinstone_instance_functions","path":"scripts/scr_kinstone_instance_functions/scr_kinstone_instance_functions.yy",},},
