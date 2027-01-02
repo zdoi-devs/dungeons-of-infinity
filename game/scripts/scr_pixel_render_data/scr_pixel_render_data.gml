@@ -28,6 +28,10 @@ global.lighting_mines_rooms = [
   { grid_x: 5, grid_y: 4, torches: 1, is_always_lit: false } // Exit with the kinstone
 ];
 
+// With this lamp or a better one, a lit torch in an adjacent room makes a dark room brighter. Not from the original
+#macro LIGHTING_NEIGHBOR_LAMP 1
+#macro LIGHTING_NEIGHBOR_TORCHES 1 // By as much as this many lit torches
+
 #macro LIGHTING_TORCH_MAX_DISTANCE 4 // Torches go out if Link is more rooms away than this
 global.lighting_torch_burn_frames = [480, 840]; // How long a torch burns, by lamp (8 and 14 seconds). Not from the original
 

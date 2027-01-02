@@ -30,6 +30,7 @@ function lighting_init() {
   // ALttP Lighting option
   global.lighting_room = undefined; // Room that the darkness below belongs to
   global.lighting_room_frames = 0; // How long it has been the current one
+  global.lighting_has_neighbor_glow = false; // True once a torch in an adjacent room made it brighter
   global.lighting_torch_level = 0; // Index in global.lighting_torch_darkness
   global.lighting_darkness = 0; // From 0 to LIGHTING_DARKNESS_MAX
   global.lighting_is_changing = false; // True while the darkness has not reached its level yet
@@ -138,6 +139,7 @@ function lighting_update_darkness() {
   if (global.lighting_room != _room) {
     global.lighting_room = _room;
     global.lighting_room_frames = 0;
+    global.lighting_has_neighbor_glow = false;
     lighting_clear_far_torches(_room);
   }
   global.lighting_room_frames++;
@@ -156,6 +158,12 @@ function lighting_update_darkness() {
   if (instance_exists(obj_link) && obj_link.star_active)
     _min_torches = max(_min_torches, LIGHTING_STAR_TORCHES);
 
+  // This stays until Link leaves the room
+  if (!global.lighting_has_neighbor_glow)
+    global.lighting_has_neighbor_glow = lighting_gets_neighbor_glow(_room);
+  if (global.lighting_has_neighbor_glow)
+    _min_torches += LIGHTING_NEIGHBOR_TORCHES;
+
   global.lighting_torch_level = clamp(_lit_torches, _min_torches, array_length(global.lighting_torch_darkness) - 1);
   var _target = (_room.Lighting ? global.lighting_torch_darkness[global.lighting_torch_level] : 0);
 
@@ -171,6 +179,42 @@ function lighting_update_darkness() {
 
   var _fade_step = (lighting_fades_between_rooms() ? 1 : -1);
   global.lighting_fade = clamp(global.lighting_fade + _fade_step, 0, global.lighting_fade_frames);
+}
+
+/// @function lighting_gets_neighbor_glow(_room)
+/// @desc Checks whether a lit torch in an adjacent room makes a dark room brighter, which takes the better lamp. Rooms
+/// that always have the same brightness are left out.
+/// @param {Struct} _room Room from global.level.Rooms
+/// @return {Bool} True if one does
+function lighting_gets_neighbor_glow(_room) {
+  if (!global.alttp_lighting || !_room.Lighting || _room.is_always_lit)
+    return false;
+
+  if (global.inventory.ItemData[ITEM_CLASS.LAMP].Index < LIGHTING_NEIGHBOR_LAMP)
+    return false;
+
+  for (var i = 0; i < array_length(global.level.Rooms); i++) {
+    var _other_room = global.level.Rooms[i];
+    var _has_lit_torch = (array_length(_other_room.burning_torches) > 0 || _other_room.lasting_torch_count > 0);
+    if (_has_lit_torch && lighting_get_room_distance(_room, _other_room) == 1)
+      return true;
+  }
+
+  return false;
+}
+
+/// @function lighting_get_room_distance(_room1, _room2)
+/// @desc Returns how many cells of the grid two rooms are apart. Rooms can be larger than one cell, so this is between
+/// the closest ones.
+/// @param {Struct} _room1 Room from global.level.Rooms
+/// @param {Struct} _room2 Room from global.level.Rooms
+/// @return {Real} Horizontal and vertical distance added up: 1 if they are next to each other, 2 if only diagonally
+function lighting_get_room_distance(_room1, _room2) {
+  var _distance_x = max(_room2.GridX - (_room1.GridX + _room1.GridW - 1),
+    _room1.GridX - (_room2.GridX + _room2.GridW - 1), 0);
+  var _distance_y = max(_room2.GridY - (_room1.GridY + _room1.GridH - 1),
+    _room1.GridY - (_room2.GridY + _room2.GridH - 1), 0);
+  return _distance_x + _distance_y;
 }
 
 /// @function lighting_set_min_brightness(_room)
@@ -230,12 +274,7 @@ function lighting_clear_far_torches(_room) {
     if (array_length(_other_room.burning_torches) == 0)
       continue;
 
-    // Rooms can be larger than one cell of the grid, so measure between the closest ones
-    var _distance_x = max(_other_room.GridX - (_room.GridX + _room.GridW - 1),
-      _room.GridX - (_other_room.GridX + _other_room.GridW - 1), 0);
-    var _distance_y = max(_other_room.GridY - (_room.GridY + _room.GridH - 1),
-      _room.GridY - (_other_room.GridY + _other_room.GridH - 1), 0);
-    if (_distance_x + _distance_y > LIGHTING_TORCH_MAX_DISTANCE)
+    if (lighting_get_room_distance(_room, _other_room) > LIGHTING_TORCH_MAX_DISTANCE)
       _other_room.burning_torches = [];
   }
 }

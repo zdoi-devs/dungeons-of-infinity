@@ -47,6 +47,8 @@ if (Lighting) {
       lighting_start_burning();
 
     if (is_switch) {
+      global.level.Rooms[room_index].lasting_torch_count++;
+
       var _other_torches_lit = true;
       with (obj_torch) {
         if (group_index == other.group_index) {
