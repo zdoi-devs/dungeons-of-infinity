@@ -182,6 +182,11 @@ function cam_init_transition_room(_dir, _open = false) {
 
   with (obj_link) {
     stop_star();
+
+    // The spin attack can't be charged in one room and released in the next. A dash goes on with the sword held out
+    if (state != LINK_STATE.DASH)
+      sword_reset_charge();
+
     link_set_auto_move(_dir_x, _dir_y, auto_move_speed);
   }
 
