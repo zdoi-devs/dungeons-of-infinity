@@ -1,1 +1,1 @@
-game\scripts\define_global_macros\define_global_macros.gml: #macro VERSION
+1.2.3 CE

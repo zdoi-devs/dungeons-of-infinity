@@ -1,6 +1,6 @@
 {
   "name": "Zelda Dungeons of Infinity",
-  "version": "1.2.2 CE",
+  "version": "1.2.3 CE",
   "description": "A roguelike interpretation of The Legend of Zelda: A Link to the Past",
   "main": "./resources/ci/common/discord-notif.js",
   "keywords": [],
