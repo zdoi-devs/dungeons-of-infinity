@@ -58,10 +58,20 @@ function crystal_update_light_color() {
 function switch_activate(_action, _inst) {
   switch (_action) {
     case SWITCH_ACTION.OPEN_DOORS:
+      var _doors_opened = false;
       with (obj_door) {
         if (room_index == global.current_room_index && Status == DOOR_STATUS.CLOSED && !entrance) {
           open = true;
+          _doors_opened = true;
         }
+      }
+
+      // Like in A Link to the Past, torches play the secret sound, and other switches a click in the center
+      if (_doors_opened) {
+        if (object_index == obj_torch)
+          sound_play(SND_SECRET);
+        else
+          sound_play(SND_CRYSTAL_HIT, false, 1, 1, 0);
       }
       return true;
 

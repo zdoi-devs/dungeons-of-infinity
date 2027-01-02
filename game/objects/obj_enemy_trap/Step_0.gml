@@ -23,11 +23,16 @@ for (var i = 0; i < _enemies_in_room; i++) {
 }
 
 if (_no_more_enemies && _enemy_destroys_in_room == noone && _ice_shards_in_room == noone && _poofs_in_room == noone) {
+  var _doors_opened = false;
   with (obj_door) {
     if (room_index == global.current_room_index && Status == DOOR_STATUS.CLOSED) {
       open = true;
+      _doors_opened = true;
     }
   }
+
+  if (_doors_opened)
+    sound_play(SND_SECRET);
 
   instance_destroy(id);
 }
