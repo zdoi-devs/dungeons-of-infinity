@@ -191,6 +191,19 @@
 #macro MUS_WISH_ROOM                              "mus_wish_room"
 #macro MUS_ZELDA_THEME                            "mus_zelda_theme"
 
+// Choices of the "Low-Health Beep Speed" QoL option. They are saved as numbers in options.ini.
+enum LOW_HEALTH_BEEP_SPEED {
+  SLOW,
+  MEDIUM,
+  FAST
+}
+
+// Frames from one low health beep to the next. SLOW has no limit of its own: it waits until the sound is over, which
+// is 4 seconds long with its silence. FAST is the speed of A Link to the Past.
+global.low_health_beep_frames[LOW_HEALTH_BEEP_SPEED.SLOW] = infinity;
+global.low_health_beep_frames[LOW_HEALTH_BEEP_SPEED.MEDIUM] = 90;
+global.low_health_beep_frames[LOW_HEALTH_BEEP_SPEED.FAST] = 32;
+
 // Ways to play a sound. To add one, add a member here and its functions to global.sound_players.
 enum SOUND_PLAYER {
   ASSET, // Sound assets: WAV, OGG and MP3

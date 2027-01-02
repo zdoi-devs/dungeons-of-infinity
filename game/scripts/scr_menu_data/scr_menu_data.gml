@@ -96,14 +96,19 @@ global.menu_font_innactive2 = font_add_sprite(spr_font_black, ord(" "), true, 0)
 #macro MENU_SLIDER_REPEAT_DELAY 18 // Frames left/right must be held before a slider starts repeating
 #macro MENU_SLIDER_REPEAT_RATE 2 // Frames between repeats after that
 
-// Every toggle on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
+// Every option on the QoL pages of the title and pause menus. Each one is bound to a global variable, which
 // obj_init reads from options.ini and settings_save_ini writes back. The text with ".info" after the label is the
-// description at the bottom of the page.
-// Entries with a group go on a page of their own named after it, linked under the ungrouped toggles in the
+// description at the bottom of the page. Options are On or Off, unless they have value_names: the labels of the values
+// 0, 1, 2 and so on.
+// Entries with a group go on a page of their own named after it, linked under the ungrouped options in the
 // order the groups first appear here. Entries with title_only are not in the pause menu, because they change the
 // rules of a dungeon that is already built. The enemies have a page with columns instead, see global.alttp_enemies.
 global.qol_options = [
   { label: "menu.settings.sfx_cuts_bgm", global_name: "sfx_cuts_bgm" },
+  {
+    label: "menu.qol.low_health_beep", global_name: "low_health_beep_speed",
+    value_names: ["menu.qol.low_health_beep.slow", "menu.qol.low_health_beep.medium", "menu.qol.low_health_beep.fast"]
+  },
   { label: "menu.settings.pegasus_boots", global_name: "pegasus_boots" },
   { label: "menu.settings.sword_poke", global_name: "sword_poke" },
   { label: "menu.qol.alttp_hitbox", global_name: "alttp_hitbox" },

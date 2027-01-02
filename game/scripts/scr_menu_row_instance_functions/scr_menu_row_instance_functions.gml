@@ -25,7 +25,7 @@ function menu_item(_label, _on_select = undefined, _fields = undefined) {
     blip: false,
     description: undefined, // Text, or an array with one for each column
     cell_count: 0, // Toggles next to each other, see menu_cells_row
-    value_names: undefined, // Texts for false and true instead of Off and On
+    value_names: undefined, // Texts for the values 0, 1, 2... instead of Off and On. Changing the row goes through them
     has_tickboxes: false // Draw them as tickboxes instead of On and Off
   };
   if (_fields != undefined) {
@@ -169,7 +169,7 @@ function menu_binding_row(_input_index, _verb_index) {
 }
 
 /// @function menu_qol_rows([_group])
-/// @desc Builds a toggle row for every QoL option of a group that the calling menu may change.
+/// @desc Builds a row for every QoL option of a group that the calling menu may change.
 /// @self Id.Instance
 /// @param {String} [_group] Group of options, or undefined for the main QoL page
 /// @return {Array<Struct>} The rows
@@ -182,6 +182,8 @@ function menu_qol_rows(_group = undefined) {
 
     var _row = menu_global_toggle(text_get(_option.label), _option.global_name);
     _row.description = text_get_or(_option.label + ".info", undefined);
+    if (_option[$ "value_names"] != undefined)
+      _row.value_names = array_map(_option.value_names, function(_key) { return text_get(_key); });
     array_push(_rows, _row);
   }
   return _rows;
@@ -304,7 +306,7 @@ function menu_selected_row() {
 }
 
 /// @function menu_row_select(_row)
-/// @desc Confirms a row: runs its action, or flips it if it is a toggle.
+/// @desc Confirms a row: runs its action, or changes its value if it has one.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_item
 function menu_row_select(_row) {
@@ -315,13 +317,21 @@ function menu_row_select(_row) {
 }
 
 /// @function menu_row_change(_row, _dir)
-/// @desc Changes the value of a row: toggles flip, sliders take one step.
+/// @desc Changes the value of a row: toggles flip, named values go to the next or previous one and start over at
+/// the end, and sliders take one step.
 /// @self Id.Instance
 /// @param {Struct} _row Menu row struct, as made by menu_item
 /// @param {Real} _dir Direction of the change (-1 or 1)
 function menu_row_change(_row, _dir) {
   if (!_row.slider) {
-    _row.set(!_row.get(_row), _row);
+    var _value = _row.get(_row);
+    if (_row.value_names == undefined) {
+      _value = !_value;
+    } else {
+      var _count = array_length(_row.value_names);
+      _value = (_value + _dir + _count) mod _count;
+    }
+    _row.set(_value, _row);
     sound_play(SND_TEXT);
     return;
   }

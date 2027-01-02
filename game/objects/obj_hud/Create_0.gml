@@ -17,6 +17,7 @@ add_rupees_count = 0;
 health_low_pulse = 0;
 health_low_pulse_dir = 0;
 health_low_pulse_color = #FFFFFF;
+low_health_beep_age = 0; // Frames since the last low health beep
 rupees_str = "";
 
 BossesDefeated = 0;

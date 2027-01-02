@@ -43,7 +43,8 @@ function health_add(_amount, _checks = true) {
 }
 
 /// @function health_check_sound()
-/// @desc Plays the low health beep when it is due.
+/// @desc Plays the low health beep when it is due, as often as the "Low-Health Beep Speed" option says. Call it every
+/// step.
 function health_check_sound() {
   if (global.fade_in)
     exit; // So when continuing game from save, the sound doesn't start immediately, it waits for the fade to end
@@ -57,10 +58,14 @@ function health_check_sound() {
   if (global.game_beaten)
     exit;
 
+  obj_hud.low_health_beep_age++;
+
   if (LINK_HEALTH < min(4 - global.challenge_options[CHALLENGE_OPTION.STARTING_HEARTS], 2)) {
     if (obj_link.state != LINK_STATE.DEAD && LINK_HEALTH > 0 && obj_link.state != LINK_STATE.IDLE) {
-      if (!sound_is_playing(obj_link.low_health_sound)) {
+      var _is_due = obj_hud.low_health_beep_age >= global.low_health_beep_frames[global.low_health_beep_speed];
+      if (_is_due || !sound_is_playing(obj_link.low_health_sound)) {
         obj_link.low_health_sound = sound_play(SND_LOW_HEALTH);
+        obj_hud.low_health_beep_age = 0;
         obj_hud.health_low_pulse_dir = 1;
       }
     }

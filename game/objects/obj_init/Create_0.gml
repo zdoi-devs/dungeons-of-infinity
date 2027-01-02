@@ -28,6 +28,10 @@ global.full_scaling = ini_read_real("Screen", "FullScaling", 0) == 1 ? true : fa
 global.music_vol = ini_read_real("Audio", "MusicVol", 0.7);
 global.sfx_vol = ini_read_real("Audio", "SFXVol", 1.0);
 global.sfx_cuts_bgm = ini_read_real("Audio", "SFXCutsBGM", 0) == 1 ? true : false;
+global.low_health_beep_speed = clamp(
+  round(ini_read_real("Audio", "LowHealthBeepSpeed", LOW_HEALTH_BEEP_SPEED.SLOW)),
+  LOW_HEALTH_BEEP_SPEED.SLOW, LOW_HEALTH_BEEP_SPEED.FAST
+);
 
 global.gamepad_analogue_threshold = ini_read_real("Controls", "AnalogueThreshold", 0.4);
 

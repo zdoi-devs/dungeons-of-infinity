@@ -33,7 +33,7 @@ function menu_row_value_text(_row) {
   if (_row.slider)
     return string(round(_value * 100)) + "%";
   if (_row.value_names != undefined)
-    return _row.value_names[_value ? 1 : 0];
+    return _row.value_names[_value];
   return _value ? text_get("menu.on") : text_get("menu.off");
 }
 
