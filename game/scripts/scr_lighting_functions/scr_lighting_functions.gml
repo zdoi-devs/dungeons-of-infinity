@@ -133,7 +133,8 @@ function lighting_collect_shader_lights(_room) {
 
 /// @function lighting_update_darkness()
 /// @desc Counts the lit torches in Link's room, and moves the darkness of the ALttP Lighting option towards the level
-/// for that many, which freezes the game like in the original. Also moves the fade to black between rooms.
+/// for that many, which freezes the game like in the original. Each one adds to the minimum of the room. Also
+/// moves the fade to black between rooms.
 function lighting_update_darkness() {
   var _room = global.level.Rooms[global.current_room_index];
   if (global.lighting_room != _room) {
@@ -164,7 +165,9 @@ function lighting_update_darkness() {
   if (global.lighting_has_neighbor_glow)
     _min_torches += LIGHTING_NEIGHBOR_TORCHES;
 
-  global.lighting_torch_level = clamp(_lit_torches, _min_torches, array_length(global.lighting_torch_darkness) - 1);
+  // Every torch makes a difference, even in a room that is already brighter without one
+  var _max_level = array_length(global.lighting_torch_darkness) - 1;
+  global.lighting_torch_level = min(_min_torches + _lit_torches, _max_level);
   var _target = (_room.Lighting ? global.lighting_torch_darkness[global.lighting_torch_level] : 0);
 
   // The torches of a new room can be inactive in its first frame, so do not trust that count alone

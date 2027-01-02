@@ -180,7 +180,7 @@ function dungeon_create_struct_room(_room_index) constructor {
   lights_last_index = -1;
   burning_torches = []; // Torches that will go out with the ALttP Lighting option, as { inst, frames }, in the order lit
   lasting_torch_count = 0; // Lit torches that never go out with that option: those of a puzzle or in the rooms below
-  min_lit_torches = 0; // The ALttP Lighting option never makes the room darker than with this many lit torches
+  min_lit_torches = 0; // With the ALttP Lighting option, the room is as bright as if this many more torches were lit
   is_always_lit = false; // True if the torches never go out with that option, and its brightness stays the same
   lights_changed = true; // True if the lists for the shader below are out of date
   lights_shader_frame = -1; // Value of global.lighting_frame when they were made

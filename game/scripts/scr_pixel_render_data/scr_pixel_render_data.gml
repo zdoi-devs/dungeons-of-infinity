@@ -13,7 +13,8 @@
 #macro LIGHTING_DARKNESS_MAX 31 // Solid black
 #macro LIGHTING_CONE_SIZE 96 // Width and height of the cone of Link's lamp
 #macro LIGHTING_CONE_EDGE_DARKNESS 6 // The outer part of the cone is a bit darker
-global.lighting_torch_darkness = [LIGHTING_DARKNESS_MAX, 8, 4, 0]; // By number of lit torches in the room
+// By number of lit torches in the room. Its minimum below counts as that many more
+global.lighting_torch_darkness = [LIGHTING_DARKNESS_MAX, 8, 4, 0];
 #macro LIGHTING_STAR_TORCHES 1 // While Link has the star, every room is at least as bright as with this many lit torches
 #macro LIGHTING_ARCADE_TORCHES 1 // The same for the arcade of the village, with or without the star
 
