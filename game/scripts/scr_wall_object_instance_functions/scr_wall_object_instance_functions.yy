@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_wall_object_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_wall_object_instance_functions",
+  "parent":{
+    "name":"Level",
+    "path":"folders/Scripts/Instance/Level.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

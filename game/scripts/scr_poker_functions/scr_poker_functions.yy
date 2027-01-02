@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_poker_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_poker_functions",
+  "parent":{
+    "name":"Minigames",
+    "path":"folders/Scripts/Global/Minigames.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

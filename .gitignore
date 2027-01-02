@@ -4,7 +4,11 @@ Thumbs.db
 desktop.ini
 
 # Editor / local settings
-.vscode/
+.vscode/*
+
+# Do track Shared Settings
+!.vscode/extensions.json
+!.vscode/settings.shared.json
 
 # GameMaker build output and caches
 *.yyz
@@ -13,7 +17,6 @@ desktop.ini
 *.exe
 **/tmp/
 editors/dungeon-editor/Dungeon Editor/
-editors/template-editor/Template Editor/
 
 # Environment Variables
 env/*
@@ -21,6 +24,7 @@ env/*
 
 # Node
 node_modules/
+discord_users.json
 
 # ROMs and emulator-related files
 *.sfc

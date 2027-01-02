@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_coupon_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_coupon_data",
+  "parent":{
+    "name":"Items",
+    "path":"folders/Scripts/Data/Items.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_file_hash_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_file_hash_functions",
+  "parent":{
+    "name":"System",
+    "path":"folders/Scripts/Global/System.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

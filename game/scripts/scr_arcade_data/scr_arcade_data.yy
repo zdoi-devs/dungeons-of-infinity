@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_arcade_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_arcade_data",
+  "parent":{
+    "name":"Minigames",
+    "path":"folders/Scripts/Data/Minigames.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

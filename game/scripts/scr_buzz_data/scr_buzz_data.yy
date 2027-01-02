@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_buzz_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_buzz_data",
+  "parent":{
+    "name":"Enemies",
+    "path":"folders/Scripts/Instance/Enemies.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

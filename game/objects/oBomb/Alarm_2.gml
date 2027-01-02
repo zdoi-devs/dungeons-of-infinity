@@ -1,1 +1,0 @@
-CheckWallCollide = true

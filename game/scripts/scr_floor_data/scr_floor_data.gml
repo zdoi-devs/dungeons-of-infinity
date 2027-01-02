@@ -1,0 +1,7 @@
+enum FLOOR_DECOR {
+  BLOOD,
+  BLOOD_BONES,
+  BONES,
+  ROCKS,
+  GRASS
+}

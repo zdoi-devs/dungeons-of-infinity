@@ -2,41 +2,51 @@
 name: Continuous Integration
 
 # fire on
-# on: []
 on: [push, pull_request]
 
 jobs:
+  # Build and send Discord Notification
   discord-notify:
+    # Fire if it's any pull_request or is on branch [main|ce-stable|ce-unstable]
     if: (github.event_name == 'pull_request') ||
       contains(github.ref, 'main') ||
       contains(github.ref, 'ce-stable') ||
-      contains(github.ref, 'ce-unstable')
+      contains(github.ref, 'ce-unstable') ||
+      false
     strategy:
       matrix:
-        os-name: [
-          ubuntu-24.04
-        ]
-        node-version: [
-          "24.22"
-        ]
+        # Run on ubuntu 24.04
+        os-name: [ubuntu-24.04]
+        # Using Node v24.22
+        node-version: ["24.22"]
     name: Notify Discord of new Push
     runs-on: ${{ matrix.os-name }}
     steps:
       # checkout commit
       - name: Checkout commit
         uses: actions/checkout@v7.0.1
+      # set up node
       - name: Install Node.js
         uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
+      # install node modules
       - name: Install Node Modules
         run: |
           npm i
+      # print node version
       - name: Node Version
         run: |
           npm run-script ver
+      # build database from repository secret for familiar committers
+      - name: Build Discord Users DB
+        run: |
+          echo ${{ secrets.DISCORD_USERS }} | base64 -d > discord_users.json
+      # build and send notification to Discord
       - name: Build Discord Notification Payload
         env:
-          DISCORD_WEBHOOK_UPDATES: ${{ secrets.DISCORD_WEBHOOK_UPDATES }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }} # Discord Guild ID to load users from
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }} # Discord bot token
+          DISCORD_WEBHOOK_UPDATES: ${{ secrets.DISCORD_WEBHOOK_UPDATES }} # Discord webhook URL to post to
         run: |
           npm run-script discord-notif

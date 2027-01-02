@@ -9,6 +9,8 @@
 - File `->` Open Project, select `game/Zelda.yyp`
   - Build `->` Run
 
+Every build also copies the `VERSION` macro from `define_global_macros` to `resources/app/manifests/app_version.txt`, so only change the version in the macro. `game/pre_build_step.bat` does this on Windows, and `game/pre_build_step.sh` on macOS and Linux.
+
 # Linux
 - Get [Steam](https://store.steampowered.com)
 - Get [latest release](https://github.com/zdoi-devs/dungeons-of-infinity/releases). Use the Windows executable, ending in `windows-amd64.zip`.

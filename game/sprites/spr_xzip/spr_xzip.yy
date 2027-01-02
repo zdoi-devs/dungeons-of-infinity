@@ -26,7 +26,7 @@
   "origin":0,
   "parent":{
     "name":"Sprites",
-    "path":"folders/XGASOFT/Xzip/Sprites.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Sprites.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

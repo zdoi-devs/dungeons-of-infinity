@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_dialogue_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_dialogue_data",
+  "parent":{
+    "name":"UI",
+    "path":"folders/Scripts/Data/UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

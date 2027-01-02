@@ -1,0 +1,24 @@
+#macro CHESS_PAWN 1
+#macro CHESS_ROOK 2
+#macro CHESS_KNIGHT 3
+#macro CHESS_BISHOP 4
+#macro CHESS_QUEEN 5
+#macro CHESS_KING 6
+
+enum CHESS_STATUS {
+  PLAYING,
+  GAME_OVER
+}
+
+enum PLAYER {
+  AI = -1,
+  HUMAN = 1
+}
+
+enum MOVE_TYPES {
+  NONE,
+  NORMAL,
+  CAPTURE,
+  CHECK,
+  CHECK_CAPTURE
+}

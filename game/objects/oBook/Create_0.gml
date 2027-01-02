@@ -1,1 +1,0 @@
-FloorLevel = GetFloorLevelID(x, y);

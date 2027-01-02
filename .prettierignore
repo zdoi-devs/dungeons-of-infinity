@@ -1,0 +1,16 @@
+# Written by GameMaker. These files look like JSON but have trailing commas.
+*.yy
+*.yyp
+*.resource_order
+game/notes/
+
+# Prettier does not support GML. See CODE_STYLE.md.
+*.gml
+
+# Data that the game or a tool writes
+game/datafiles/data/
+data/sample-saves/
+package-lock.json
+
+# Saved web pages
+docs/reference/

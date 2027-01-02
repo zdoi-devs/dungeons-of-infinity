@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_pixel_render_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_pixel_render_instance_functions",
+  "parent":{
+    "name":"Rendering",
+    "path":"folders/Scripts/Instance/Rendering.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

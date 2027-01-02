@@ -1,0 +1,4 @@
+enum BOW {
+  NORMAL,
+  SPREAD
+}

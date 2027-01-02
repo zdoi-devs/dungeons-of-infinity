@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_input_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_input_data",
+  "parent":{
+    "name":"System",
+    "path":"folders/Scripts/Data/System.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

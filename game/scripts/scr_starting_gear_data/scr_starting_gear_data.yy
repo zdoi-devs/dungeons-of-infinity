@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_starting_gear_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_starting_gear_data",
+  "parent":{
+    "name":"Session",
+    "path":"folders/Scripts/Data/Session.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

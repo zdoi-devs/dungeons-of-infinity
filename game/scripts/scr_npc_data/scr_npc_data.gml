@@ -1,0 +1,4 @@
+enum NPC_STATE {
+  IDLE,
+  WALKING
+}

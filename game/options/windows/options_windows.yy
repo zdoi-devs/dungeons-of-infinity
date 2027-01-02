@@ -7,7 +7,7 @@
   "option_windows_company_info":"",
   "option_windows_copyright_info":"Nintendo 1993",
   "option_windows_copy_exe_to_dest":false,
-  "option_windows_d3dswapeffectdiscard":false,
+  "option_windows_d3dswapeffectdiscard":true,
   "option_windows_description_info":"The Legend of Zelda: Dungeons of Infinity",
   "option_windows_disable_sandbox":false,
   "option_windows_display_cursor":false,

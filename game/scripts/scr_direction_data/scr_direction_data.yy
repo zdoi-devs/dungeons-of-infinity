@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_direction_data",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_direction_data",
+  "parent":{
+    "name":"Math",
+    "path":"folders/Scripts/Data/Math.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_letter_grid_instance_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_letter_grid_instance_functions",
+  "parent":{
+    "name":"UI",
+    "path":"folders/Scripts/Instance/UI.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

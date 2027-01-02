@@ -1,5 +1,20 @@
 # Branches
 
+## How a change is released
+
+```
+feature branch  ->  ce-unstable  ->  ce-stable  ->  main  ->  Release
+```
+
+1. A *feature branch* is merged into `ce-unstable` with a Pull Request.
+2. `ce-unstable` is merged into `ce-stable` with a Pull Request.
+3. `ce-stable` is merged into `main` with a Pull Request.
+4. `main` creates a Release.
+
+Contributors only do the first step. Zdoi staff review every Pull Request and do the rest. See [Contributing](CONTRIBUTING.md).
+
+## Overview
+
 * `main`
   * *Community Edition* maintaining of the base code with bugfixes and mod support
   * Intended to compile, run & build on the latest version of [GameMaker](https://gamemaker.io)

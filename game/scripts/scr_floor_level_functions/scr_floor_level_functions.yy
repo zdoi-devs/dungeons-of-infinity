@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_floor_level_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_floor_level_functions",
+  "parent":{
+    "name":"Dungeon",
+    "path":"folders/Scripts/Global/Dungeon.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -9,8 +9,8 @@
 ///          INPUT_KEYBOARD and INPUT_MOUSE are interchangeable.
 /// @param   binding
 
-function input_binding_get_source_type(_binding)
-{
-    if (!input_value_is_binding(_binding)) return undefined;
-    return _binding.__source_type_get(_binding);
+function input_binding_get_source_type(_binding) {
+  if (!input_value_is_binding(_binding))
+    return undefined;
+  return _binding.__source_type_get(_binding);
 }
