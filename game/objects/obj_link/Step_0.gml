@@ -85,9 +85,6 @@ switch (state) {
       dash_resume = true;
       dash_dust = noone;
     }
-
-    if (in_water && dash_charge < 0 && !sound_is_playing(SND_WATER_WALK))
-      sound_play(SND_WATER_WALK);
     break;
 
   case LINK_STATE.DASH_BONK:

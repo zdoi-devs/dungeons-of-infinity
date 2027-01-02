@@ -75,6 +75,7 @@ enum LINK_WEAPON_CLASS {
 #macro DASH_CHARGE_FRAMES 29 // Link starts running once this has counted down below 0
 #macro DASH_CHARGE_FAST 16 // From here on he steps every frame instead of every second one, and can be heard
 #macro DASH_SOUND_FRAMES 8
+#macro DASH_WATER_SOUND_OFFSET 4 // In water, a splash plays this long after each step. The original has no fixed offset
 #macro DASH_SPEED 4
 #macro DASH_SPEED_WATER 3
 #macro DASH_CORNER_SIZE 10 // How much of Link's 16 pixels may hit a wall for him to slide around it. 7 in A Link to the Past

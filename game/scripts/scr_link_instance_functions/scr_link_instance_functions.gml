@@ -1526,6 +1526,10 @@ function link_step_dash_charge() {
   if (dash_charge <= DASH_CHARGE_FAST && dash_charge > 0 && dash_charge mod DASH_SOUND_FRAMES == 0)
     sound_play(SND_DASH);
 
+  // The splashes start at once, unlike the steps
+  if (in_water && dash_charge mod DASH_SOUND_FRAMES == DASH_WATER_SOUND_OFFSET)
+    sound_play(SND_WATER_WALK);
+
   if (sword_charge > 0)
     link_dash_animate(0.5, 6);
   else
@@ -1578,6 +1582,8 @@ function link_step_dash_run() {
 
   if (dash_frame mod DASH_SOUND_FRAMES == 0)
     sound_play(SND_DASH);
+  if (in_water && dash_frame mod DASH_SOUND_FRAMES == DASH_WATER_SOUND_OFFSET)
+    sound_play(SND_WATER_WALK);
   dash_frame++;
 
   link_dash_animate(sword_charge > 0 ? 0.5 : 1, 6);
