@@ -1,9 +1,6 @@
 /// @description obj_door Step Event
 
 if (open) {
-  if (Status == DOOR_STATUS.CLOSED && !sound_is_playing(SND_DOOR_OPEN))
-    sound_play(SND_DOOR_OPEN);
-
   if (Status != DOOR_STATUS.CLOSED_HALF)
     update_status = true;
   Status = DOOR_STATUS.CLOSED_HALF;
@@ -11,6 +8,10 @@ if (open) {
   door_change_ani_frame++;
   if (door_change_ani_frame >= 8) {
     open = false;
+
+    // Like in A Link to the Past, the door is heard once it is fully open, after the sound of what opened it
+    if (!sound_is_playing(SND_DOOR_OPEN))
+      sound_play(SND_DOOR_OPEN);
 
     Status = exits_level ? DOOR_STATUS.EXIT : DOOR_STATUS.OPEN;
 
