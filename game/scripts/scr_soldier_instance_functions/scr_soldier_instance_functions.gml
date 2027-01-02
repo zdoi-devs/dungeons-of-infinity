@@ -185,3 +185,25 @@ function soldier_advanced_step_running() {
     }
   }
 }
+
+/// @function soldier_weapon_get_hit_box()
+/// @desc Returns the area in which a soldier's weapon hits with the "ALttP Hitbox" option.
+/// @self Id.Instance
+/// @return {Array<Real>} Left, top, right and bottom edge in room pixels, or undefined if nothing can touch it
+function soldier_weapon_get_hit_box() {
+  if (object_index == obj_soldier_weapon_mace) {
+    if (!spin)
+      return undefined; // The soldier only holds it
+
+    return [floor(x) - 8, floor(y) - 8, floor(x) + 8, floor(y) + 8];
+  }
+
+  // The other soldiers hold their weapon in ways that are not in the original
+  if (!instance_exists(soldier_inst) || soldier_inst.object_index != obj_enemy_soldier_advanced)
+    return [bbox_left, bbox_top, bbox_right, bbox_bottom];
+
+  var _area = global.soldier_weapon_hit_boxes[soldier_inst.dir];
+  var _left = floor(x) + _area[0];
+  var _top = floor(y) + _area[1];
+  return [_left, _top, _left + SOLDIER_WEAPON_HIT_BOX_SIZE, _top + SOLDIER_WEAPON_HIT_BOX_SIZE];
+}

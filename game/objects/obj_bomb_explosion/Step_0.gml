@@ -13,7 +13,13 @@ if (image_index > 5)
 // enemies
 
 ds_list_clear(collision_list);
-obj_collision_circle_list(collision_list, x, y, blast_radius_enemies, obj_enemy, floor_level);
+if (global.alttp_hitbox) {
+  var _blast_box = [floor(x) - ALTTP_BLAST_SIZE_ENEMIES, floor(y) - ALTTP_BLAST_SIZE_ENEMIES,
+    floor(x) + ALTTP_BLAST_SIZE_ENEMIES, floor(y) + ALTTP_BLAST_SIZE_ENEMIES];
+  obj_collision_hit_box_list(collision_list, _blast_box, obj_enemy, floor_level);
+} else {
+  obj_collision_circle_list(collision_list, x, y, blast_radius_enemies, obj_enemy, floor_level);
+}
 var _enemies = ds_list_size(collision_list);
 if (_enemies > 0) {
   for (var _enemy_index = 0; _enemy_index < _enemies; _enemy_index++) {

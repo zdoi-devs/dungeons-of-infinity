@@ -49,7 +49,7 @@ if (can_shoot && obj_camera.in_view(eye_x, eye_y) && !obj_link.cape) {
 
 var _new_point_x, _new_point_y;
 if (shooting) {
-  repeat (3) {
+  repeat (BEAMOS_LASER_POINTS_PER_FRAME) {
     _new_point_x = laser_points_x[laser_points - 1] + lengthdir_x(laser_point_spacing, angle_to_link);
     _new_point_y = laser_points_y[laser_points - 1] + lengthdir_y(laser_point_spacing, angle_to_link);
     array_push(laser_points_x, _new_point_x);
@@ -63,15 +63,30 @@ if (shooting) {
     lighting_update_light_visible(room_index, laser_lights[i], false);
   }
 
-  if (collision_point(_new_point_x, _new_point_y, link_get_hurt_inst(), false, true) != noone) {
-    with (obj_link) {
-      if (!shield_hit(other.id, _new_point_x, _new_point_y)) {
-        link_hit(other.angle_to_link, 4, 16, other.attack);
-      }
+  // With "ALttP Hitbox", Link's area is smaller than the distance that the laser moves in a frame, so check every
+  // new point. They go from back to front, because the shield needs the side on which the laser reaches him
+  for (var i = laser_points - (global.alttp_hitbox ? BEAMOS_LASER_POINTS_PER_FRAME : 1); i < laser_points; i++) {
+    var _point_x = laser_points_x[i];
+    var _point_y = laser_points_y[i];
+    var _touches_link;
+    if (global.alttp_hitbox) {
+      var _point_box = [floor(_point_x) - 2, floor(_point_y) - 2, floor(_point_x) + 2, floor(_point_y) + 2];
+      _touches_link = hit_boxes_touch(_point_box, link_get_hit_box(obj_link.x, obj_link.y));
+    } else {
+      _touches_link = (collision_point(_point_x, _point_y, obj_link, false, true) != noone);
     }
-    beamos_laser_hit(_new_point_x, _new_point_y);
-    exit;
+
+    if (_touches_link) {
+      with (obj_link) {
+        if (!shield_hit(other.id, _point_x, _point_y)) {
+          link_hit(other.angle_to_link, 4, 16, other.attack);
+        }
+      }
+      beamos_laser_hit(_point_x, _point_y);
+      exit;
+    }
   }
+
   var _wall_inst = collision_point(_new_point_x, _new_point_y, obj_wall, false, true);
   if (_wall_inst != noone) {
     if (_wall_inst != wall_inst && (_wall_inst.block_projectiles || _wall_inst.is_door_entrance)) {

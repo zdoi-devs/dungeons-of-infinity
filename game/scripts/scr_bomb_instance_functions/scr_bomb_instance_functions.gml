@@ -11,7 +11,11 @@ function bomb_check_link_damage(_floor_level, _radius = 24, _max_damage = 2) {
   if (pendant_check(PENDANT.PROTECTION))
     exit;
 
-  var _link_inst = obj_collision_circle(x, y, _radius, obj_link, _floor_level);
+  var _link_inst;
+  if (global.alttp_hitbox && object_index == obj_bomb_explosion)
+    _link_inst = (collision_check_floor_level(_floor_level, obj_link.id) && bomb_blast_reaches_link() ? obj_link.id : noone);
+  else
+    _link_inst = obj_collision_circle(x, y, _radius, obj_link, _floor_level);
 
   if (_link_inst == noone)
     exit;
@@ -24,6 +28,16 @@ function bomb_check_link_damage(_floor_level, _radius = 24, _max_damage = 2) {
       link_hit(point_direction(other.x, other.y, x, y - 6), 0.5 + _damage, 8 + floor(_damage * 3), _damage);
     }
   }
+}
+
+/// @function bomb_blast_reaches_link()
+/// @desc Checks whether Link is within the square that a bomb of A Link to the Past reaches.
+/// @self Id.Instance
+/// @return {Bool} True if he is
+function bomb_blast_reaches_link() {
+  // From the explosion to the middle of Link's 16x24 pixels
+  return abs(floor(obj_link.x) - floor(x)) < ALTTP_BLAST_SIZE + 8 &&
+    abs(floor(obj_link.y) - 9 - floor(y)) < ALTTP_BLAST_SIZE + 12;
 }
 
 /// @function bomb_check_link_blast(_floor_level, _max_damage)
@@ -39,7 +53,7 @@ function bomb_check_link_blast(_floor_level, _max_damage) {
   // From the explosion to the middle of Link's 16x24 pixels
   var _distance_x = floor(obj_link.x) - floor(x);
   var _distance_y = floor(obj_link.y) - 9 - floor(y);
-  if (abs(_distance_x) >= ALTTP_BLAST_SIZE + 8 || abs(_distance_y) >= ALTTP_BLAST_SIZE + 12)
+  if (!bomb_blast_reaches_link())
     exit;
 
   var _distance = abs(_distance_x) + abs(_distance_y);

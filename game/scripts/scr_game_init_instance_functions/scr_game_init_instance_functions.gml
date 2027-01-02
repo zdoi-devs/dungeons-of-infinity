@@ -20,6 +20,8 @@ function init_game() {
 
   enemies_init_hit_boxes();
 
+  projectiles_init_hit_boxes();
+
   rupee_patterns_init();
 
   pixel_render_init();

@@ -80,6 +80,55 @@ function link_get_touched_enemy() {
   return _inst;
 }
 
+/// @function link_get_touched_soldier_weapon()
+/// @desc Returns a soldier's weapon that touches Link's hit box.
+/// @self Id.Instance
+/// @return {Id.Instance} The weapon, or noone
+function link_get_touched_soldier_weapon() {
+  if (!global.alttp_hitbox) {
+    with (hit_box)
+      return instance_place(x, y, obj_soldier_weapon);
+  }
+
+  var _link_box = link_get_hit_box(hit_box.x, hit_box.y);
+  with (obj_soldier_weapon) {
+    if (floor_level == other.floor_level && hit_boxes_touch(soldier_weapon_get_hit_box(), _link_box))
+      return id;
+  }
+
+  return noone;
+}
+
+/// @function link_get_touched_projectile()
+/// @desc Returns a projectile that touches Link. With the "ALttP Hitbox" option, only those that can hurt him are
+/// returned, and those that his shield stops before they reach him.
+/// @self Id.Instance
+/// @return {Id.Instance} The projectile, or noone
+function link_get_touched_projectile() {
+  if (!global.alttp_hitbox)
+    return instance_place(x, y, obj_projectile);
+
+  var _link_box = link_get_hit_box(x, y);
+  with (obj_projectile) {
+    if (!enemy || floor_level != other.floor_level)
+      continue;
+
+    var _box = projectile_get_hit_box(x, y) ?? [bbox_left, bbox_top, bbox_right, bbox_bottom];
+    if (hit_boxes_touch(_box, _link_box))
+      return id;
+
+    if (object_index == obj_red_ball) {
+      var _is_blocked = false;
+      with (other)
+        _is_blocked = shield_hit(other.id, other.x, other.y);
+      if (_is_blocked)
+        return id;
+    }
+  }
+
+  return noone;
+}
+
 /// @function link_get_hurt_inst()
 /// @desc Returns what attacks with a collision check of their own have to touch to hurt Link. A Link to the Past
 /// uses the same small area for all of them, while this game uses all of Link without the option.
@@ -140,9 +189,7 @@ function link_check_enemies() {
     }
   }
 
-  with (hit_box) {
-    _inst = instance_place(x, y, obj_soldier_weapon);
-  }
+  _inst = link_get_touched_soldier_weapon();
   var _dir;
   if (_inst != noone) {
     if (_inst.floor_level == floor_level && (_inst.can_hurt_link_when_soldier_hurt || enemy_can_hurt_link(_inst.soldier_inst))) {
@@ -159,9 +206,7 @@ function link_check_enemies() {
     }
   }
 
-  with (link_get_hurt_inst()) {
-    _inst = instance_place(x, y, obj_projectile);
-  }
+  _inst = link_get_touched_projectile();
   if (_inst != noone) {
     if (_inst.enemy && _inst.floor_level == floor_level) {
       var _shield_hit = shield_hit(_inst, _inst.x, _inst.y);

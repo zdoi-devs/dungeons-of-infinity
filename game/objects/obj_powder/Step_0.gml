@@ -14,7 +14,7 @@ if (_inst != noone) {
 }
 
 if (image_index >= 6) {
-  _inst = instance_place(x, y, obj_enemy);
+  _inst = powder_get_touched_enemy();
   if (_inst != noone) {
     with (_inst) {
       // Skip bosses

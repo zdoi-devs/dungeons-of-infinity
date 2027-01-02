@@ -1972,12 +1972,5 @@ function enemy_get_hit_box(_touching_link = false) {
 /// @param {Real} _y Y position of Link
 /// @return {Bool} True if it does
 function enemy_touches_link(_x, _y) {
-  var _box = enemy_get_hit_box(true);
-  if (_box == undefined)
-    return false;
-
-  var _left = floor(_x) + LINK_ALTTP_HIT_BOX_X;
-  var _top = floor(_y) + LINK_ALTTP_HIT_BOX_Y;
-  return _box[0] <= _left + LINK_ALTTP_HIT_BOX_SIZE && _box[2] >= _left &&
-    _box[1] <= _top + LINK_ALTTP_HIT_BOX_SIZE && _box[3] >= _top;
+  return hit_boxes_touch(enemy_get_hit_box(true), link_get_hit_box(_x, _y));
 }

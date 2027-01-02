@@ -10,6 +10,11 @@ function sword_collision(_obj, _list = noone) {
   if (obj_link.state == LINK_STATE.DASH && obj_link.dash_charge < 0)
     return sword_dash_collision(_obj, _list);
 
+  // The star is not in A Link to the Past. Curtains, pots and bushes are not checked with areas there
+  if (global.alttp_hitbox && obj_link.state != LINK_STATE.STAR &&
+    (_obj == obj_enemy || _obj == obj_bone || _obj == obj_crystal_switch))
+    return sword_hit_box_collision(_obj, _list);
+
   switch (obj_link.state) {
     default:
       if (obj_link.sword_charge == 0)
@@ -30,6 +35,40 @@ function sword_collision(_obj, _list = noone) {
         obj_collision_circle_list(_list, star_collision_x, star_collision_y, star_collision_radius, _obj, floor_level);
       }
       break;
+  }
+
+  return noone;
+}
+
+/// @function sword_hit_box_collision(_obj, [_list])
+/// @desc Finds what Link's sword is touching with the "ALttP Hitbox" option.
+/// @self Id.Instance
+/// @param {Asset.GMObject} _obj Object to test against
+/// @param {Id.DsList} [_list] List to add every instance to, or noone to return only one
+/// @return {Id.Instance} The instance, or noone
+function sword_hit_box_collision(_obj, _list = noone) {
+  var _found = (_list == noone ? ds_list_create() : _list);
+  obj_collision_hit_box_list(_found, sword_get_hit_box(), _obj, floor_level);
+  var _inst = (ds_list_empty(_found) ? noone : _found[| 0]);
+  if (_list == noone)
+    ds_list_destroy(_found);
+
+  return _inst;
+}
+
+/// @function sword_find_soldier_weapon()
+/// @desc Returns a soldier's weapon that Link's sword is touching.
+/// @self Id.Instance
+/// @return {Id.Instance} The weapon, or noone
+function sword_find_soldier_weapon() {
+  var _is_dashing = (obj_link.state == LINK_STATE.DASH && obj_link.dash_charge < 0);
+  if (!global.alttp_hitbox || obj_link.state == LINK_STATE.STAR || _is_dashing)
+    return obj_collision(x, y, obj_soldier_weapon, floor_level);
+
+  var _sword_box = sword_get_hit_box();
+  with (obj_soldier_weapon) {
+    if (collision_check_floor_level(other.floor_level, id) && hit_boxes_touch(_sword_box, soldier_weapon_get_hit_box()))
+      return id;
   }
 
   return noone;
@@ -978,7 +1017,7 @@ function sword_check_collision(_check_collision) {
               if (obj_link.sword_charge == 0)
                 break;
             case LINK_STATE.SWORD:
-              if (in_front_of_link(x, y)) {
+              if (global.alttp_hitbox || in_front_of_link(x, y)) {
                 _hit = enemy_link_weapon_hit(LINK_WEAPON_CLASS.SWORD, 0, self, other.strike_x, other.strike_y, point_direction(obj_link.x, obj_link.y, x, y));
               }
               break;
@@ -1002,7 +1041,7 @@ function sword_check_collision(_check_collision) {
       }
     }
 
-    var _soldier_weapon_inst = obj_collision(x, y, obj_soldier_weapon, floor_level);
+    var _soldier_weapon_inst = sword_find_soldier_weapon();
     if (_soldier_weapon_inst != noone) {
       if (_soldier_weapon_inst.object_index != obj_soldier_weapon_mace) {
         if (enemy_can_hurt_link(_soldier_weapon_inst.soldier_inst)) {
@@ -1011,7 +1050,7 @@ function sword_check_collision(_check_collision) {
           with (_soldier_weapon_inst.soldier_inst) {
             pushback = true;
 
-            if (in_front_of_link(x, y)) {
+            if (global.alttp_hitbox || in_front_of_link(x, y)) {
               var _hit = enemy_link_weapon_hit(LINK_WEAPON_CLASS.SWORD, 0, self, other.strike_x, other.strike_y, point_direction(obj_link.x, obj_link.y, x, y));
               if (_hit) {
                 obj_link.sword_charge_allowed = false;

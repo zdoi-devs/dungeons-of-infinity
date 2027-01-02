@@ -178,6 +178,19 @@ function shield_hit(_inst, _x, _y) {
     }
   }
 
+  // In A Link to the Past, the shield has an area of its own for these, in front of Link
+  if (global.alttp_hitbox && _inst.object_index == obj_red_ball) {
+    var _ball_box;
+    with (_inst)
+      _ball_box = projectile_get_hit_box(x, y);
+
+    var _area = global.shield_hit_boxes[_facing];
+    var _left = floor(x) + _area[0];
+    var _top = floor(y) + _area[1];
+    return hit_boxes_touch(_ball_box, [_left, _top, _left + _area[2], _top + _area[3]]) &&
+      !hit_boxes_touch(_ball_box, link_get_hit_box(x, y));
+  }
+
   switch (_facing) {
     case DIR_UP:
       if (_d >= 20 && _d <= 160)

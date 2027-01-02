@@ -171,3 +171,79 @@ function check_projectile_collision(_floor_level) {
 
   return noone;
 }
+
+/// @function projectile_get_hit_box(_x, _y)
+/// @desc Returns the area in which a projectile hits with the "ALttP Hitbox" option.
+/// @self Id.Instance
+/// @param {Real} _x X position of the projectile
+/// @param {Real} _y Y position of the projectile
+/// @return {Array<Real>} Left, top, right and bottom edge in room pixels, or undefined if it uses its collision mask
+function projectile_get_hit_box(_x, _y) {
+  if (object_index == obj_sword_beam) {
+    // A wide area at the front of the beam, across its direction
+    if (vx == 0) {
+      var _top = floor(_y) + (vy < 0 ? -1 : -8);
+      return [floor(_x) - 16, _top, floor(_x) + 16, _top + 8];
+    }
+    var _side = floor(_x) + (vx < 0 ? -1 : -8);
+    return [_side, floor(_y) - 16, _side + 8, floor(_y) + 16];
+  }
+
+  var _data = global.projectile_hit_boxes[? object_index];
+  if (_data == undefined)
+    return undefined;
+
+  if (object_index == obj_boss_lanmola_rock) {
+    // Its origin is a corner of the sprite, which can be mirrored
+    _x += sprite_width / 2;
+    _y += sprite_height / 2;
+  }
+
+  if (_data.distance != 0) {
+    var _dir = point_direction(0, 0, vx, vy);
+    _x += lengthdir_x(_data.distance, _dir);
+    _y += lengthdir_y(_data.distance, _dir);
+  }
+
+  var _left = floor(_x) + _data.x;
+  var _upper = floor(_y) + _data.y;
+  return [_left, _upper, _left + _data.w, _upper + _data.h];
+}
+
+/// @function powder_get_touched_enemy()
+/// @desc Returns an enemy that the magic powder touches.
+/// @self Id.Instance
+/// @return {Id.Instance} The enemy, or noone
+function powder_get_touched_enemy() {
+  if (!global.alttp_hitbox)
+    return instance_place(x, y, obj_enemy);
+
+  // The area of A Link to the Past is not in the middle of the cloud
+  var _left = floor(x);
+  var _top = floor(y);
+  switch (sprite_index) {
+    case spr_powder_left:
+      _left -= 12;
+      _top -= 1;
+      break;
+    case spr_powder_right:
+      _top -= 1;
+      break;
+    case spr_powder_up:
+      _left -= 6;
+      _top += 1;
+      break;
+    case spr_powder_down:
+      _left -= 6;
+      _top += 9;
+      break;
+  }
+
+  var _box = [_left, _top, _left + 15, _top + 15];
+  with (obj_enemy) {
+    if (hit_boxes_touch(_box, enemy_get_hit_box()))
+      return id;
+  }
+
+  return noone;
+}

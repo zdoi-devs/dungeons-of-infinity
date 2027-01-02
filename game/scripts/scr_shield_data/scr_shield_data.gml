@@ -334,3 +334,10 @@ function shield_init_data() {
   shield_offset_x[LINK_STATE.ROD][DIR_RIGHT] = array_create(5, 0);
   shield_offset_y[LINK_STATE.ROD][DIR_RIGHT] = array_create(5, -7);
 }
+
+// Areas in which the shield stops red balls with the "ALttP Hitbox" option: left edge, top edge, width and height,
+// from Link's position
+global.shield_hit_boxes[DIR_UP] = [-4, -21, 8, 4];
+global.shield_hit_boxes[DIR_DOWN] = [-4, -5, 8, 4];
+global.shield_hit_boxes[DIR_LEFT] = [-12, -13, 4, 8];
+global.shield_hit_boxes[DIR_RIGHT] = [8, -13, 4, 8];

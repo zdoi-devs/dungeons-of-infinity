@@ -7,6 +7,40 @@ function collision_check_floor_level(_floor_level, _inst) {
   return _floor_level == _inst.floor_level || _inst.floor_level == UPPER_LOWER;
 }
 
+/// @function hit_boxes_touch(_box1, _box2)
+/// @desc Checks whether two areas of the "ALttP Hitbox" option touch. Like in A Link to the Past, touching at the
+/// edges counts as well.
+/// @param {Array<Real>} _box1 Left, top, right and bottom edge, or undefined if nothing can touch it
+/// @param {Array<Real>} _box2 Left, top, right and bottom edge, or undefined if nothing can touch it
+/// @return {Bool} True if they do
+function hit_boxes_touch(_box1, _box2) {
+  if (_box1 == undefined || _box2 == undefined)
+    return false;
+
+  return _box1[0] <= _box2[2] && _box1[2] >= _box2[0] && _box1[1] <= _box2[3] && _box1[3] >= _box2[1];
+}
+
+/// @function obj_collision_hit_box_list(_collided_obj_list, _box, _obj, _floor_level)
+/// @desc Fills a list with every object that touches an area of the "ALttP Hitbox" option, on the same floor.
+/// @param {Id.DsList} _collided_obj_list List that receives the instances found (cleared first)
+/// @param {Array<Real>} _box Left, top, right and bottom edge, or undefined if it touches nothing
+/// @param {Asset.GMObject} _obj Object to test against
+/// @param {Real} _floor_level Floor the check happens on (LOWER, UPPER or UPPER_LOWER)
+function obj_collision_hit_box_list(_collided_obj_list, _box, _obj, _floor_level) {
+  ds_list_clear(_collided_obj_list);
+
+  with (_obj) {
+    var _obj_box;
+    if (_obj == obj_enemy)
+      _obj_box = enemy_get_hit_box();
+    else
+      _obj_box = projectile_get_hit_box(x, y) ?? [bbox_left, bbox_top, bbox_right, bbox_bottom];
+
+    if (collision_check_floor_level(_floor_level, id) && hit_boxes_touch(_box, _obj_box))
+      ds_list_add(_collided_obj_list, id);
+  }
+}
+
 /// @function obj_collision(_x, _y, _obj, _floor_level)
 /// @desc Finds an object that would touch the caller at a position, on the same floor.
 /// @param {Real} _x X position in room pixels
@@ -55,6 +89,12 @@ function obj_collision_list(_collided_obj_list, _x, _y, _obj, _floor_level) {
   ds_list_clear(_collided_obj_list);
 
   if (_obj == obj_enemy && global.alttp_hitbox) {
+    var _own_box = projectile_get_hit_box(_x, _y);
+    if (_own_box != undefined) {
+      obj_collision_hit_box_list(_collided_obj_list, _own_box, obj_enemy, _floor_level);
+      exit;
+    }
+
     with (obj_enemy) {
       var _box = enemy_get_hit_box();
       if (_box != undefined && collision_check_floor_level(_floor_level, id)) {

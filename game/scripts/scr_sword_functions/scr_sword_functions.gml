@@ -30,3 +30,40 @@ function sword_do_sword_poke() {
 
   return false;
 }
+
+/// @function sword_get_hit_box()
+/// @desc Returns the area in which Link's sword hits with the "ALttP Hitbox" option, for his current state and image.
+/// @return {Array<Real>} Left, top, right and bottom edge in room pixels, or undefined if the sword hits nothing
+function sword_get_hit_box() {
+  var _img_index = floor(obj_link.image_index);
+  var _facing = obj_link.facing;
+  var _offset_y = 0;
+  var _area;
+
+  if (obj_link.state == LINK_STATE.SWORD_SPIN) {
+    _area = global.sword_spin_hit_box;
+  } else if (obj_link.state == LINK_STATE.SWORD) {
+    if (_img_index < 3 || _img_index > 9)
+      return undefined;
+
+    var _step = (_img_index == 9 ? 3 : min(_img_index - 3, 2));
+    var _is_basic = (global.inventory.ItemData[ITEM_CLASS.SWORD].Index == SWORDS.BASIC);
+    var _areas = (_is_basic ? global.sword_basic_swing_hit_boxes : global.sword_swing_hit_boxes);
+    _area = _areas[_facing][_step];
+  } else if (obj_link.sword_charge == 0) {
+    return undefined;
+  } else if (obj_link.wall_poke_frame != -1) {
+    if (obj_link.wall_poke_frame >= WALL_POKE_IMAGE_FRAMES)
+      return undefined;
+
+    _area = global.sword_poke_hit_boxes[_facing];
+  } else {
+    _area = global.sword_charge_hit_boxes[_facing];
+    if (obj_link.state == LINK_STATE.WALKING || obj_link.state == LINK_STATE.DASH)
+      _offset_y = (_img_index + 1) mod 3; // The sword moves with his steps, see sword_charge_place()
+  }
+
+  var _left = floor(obj_link.x) + _area[0];
+  var _top = floor(obj_link.y) + _area[1] + _offset_y;
+  return [_left, _top, _left + _area[2], _top + _area[3]];
+}

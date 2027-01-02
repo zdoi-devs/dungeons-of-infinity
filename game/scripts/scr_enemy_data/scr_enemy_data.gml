@@ -336,6 +336,46 @@ function enemies_init_hit_boxes() {
   enemy_hit_box_init(obj_enemy_zol,                -13, ENEMY_HIT_BOX.BODY_SMALL);
 }
 
+/// @function projectiles_init_hit_boxes()
+/// @desc Fills global.projectile_hit_boxes: the areas of A Link to the Past for everything that is shot or thrown, by
+/// enemies and by Link. What is not in it, like Aghanim's gravity ball, is not in the original and uses its mask.
+function projectiles_init_hit_boxes() {
+  global.projectile_hit_boxes = ds_map_create();
+
+  //                      Object                    X   Y   W   H   Distance
+  // Shot by enemies
+  projectile_hit_box_init(obj_aghanim_energy_ball,  -6, -8, 12, 14);
+  projectile_hit_box_init(obj_aghanim_new_blue_ball, -6, -8, 12, 14);
+  projectile_hit_box_init(obj_beam,                 -2, -2, 4,  4);
+  projectile_hit_box_init(obj_bone,                 -2, -2, 4,  4);
+  projectile_hit_box_init(obj_boss_lanmola_rock,    -3, -3, 7,  3);
+  projectile_hit_box_init(obj_enemy_fireball,       -7, -8, 14, 15);
+  projectile_hit_box_init(obj_enemy_fireball2,      -2, -2, 4,  4,  4); // Only the front of the fireball hurts
+  projectile_hit_box_init(obj_red_ball,             -2, -2, 4,  4);
+  projectile_hit_box_init(obj_rock,                 -3, -3, 5,  5);
+
+  // Shot or thrown by Link
+  projectile_hit_box_init(obj_arrow,                -1, -1, 1,  1); // Only the tip
+  projectile_hit_box_init(obj_boomerang,            -4, -4, 8,  8);
+  projectile_hit_box_init(obj_bush,                 -8, -6, 15, 8);
+  projectile_hit_box_init(obj_cane_beam,            -4, -4, 8,  8);
+  projectile_hit_box_init(obj_hookshot,             -4, -4, 8,  8,  4);
+  projectile_hit_box_init(obj_pot,                  -8, -4, 15, 8);
+  projectile_hit_box_init(obj_rod_beam,             -4, -4, 8,  8);
+}
+
+/// @function projectile_hit_box_init(_obj_index, _x, _y, _w, _h, [_distance])
+/// @desc Adds one projectile to global.projectile_hit_boxes.
+/// @param {Asset.GMObject} _obj_index Object to look up
+/// @param {Real} _x Left edge, from its origin
+/// @param {Real} _y Top edge, from its origin
+/// @param {Real} _w Width
+/// @param {Real} _h Height
+/// @param {Real} [_distance] How far to move the area in the direction that the projectile flies
+function projectile_hit_box_init(_obj_index, _x, _y, _w, _h, _distance = 0) {
+  global.projectile_hit_boxes[? _obj_index] = { x: _x, y: _y, w: _w, h: _h, distance: _distance };
+}
+
 /// @function enemy_hit_box_init(_obj_index, _offset_y, _hit_box)
 /// @desc Adds one enemy to global.enemy_hit_boxes.
 /// @param {Asset.GMObject} _obj_index Object to look up

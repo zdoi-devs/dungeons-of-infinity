@@ -3,6 +3,9 @@
 
 #macro BEAMOS_EYE_STEPS 64
 
+// How much the laser grows each frame, with and without the options
+#macro BEAMOS_LASER_POINTS_PER_FRAME 3
+
 // Where the middle of the eye is, from the position of the Beamos
 global.beamos_eye_places_x = [-8, -7, -6, -5, -4, -3, -2, 0, 1, 3, 4, 5, 6, 7, 8, 9,
   10, 8, 7, 6, 5, 4, 3, 1, 0, -2, -3, -4, -5, -6, -7, -9];

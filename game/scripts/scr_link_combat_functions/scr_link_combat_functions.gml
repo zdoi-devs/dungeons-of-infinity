@@ -245,3 +245,14 @@ function link_get_weapon_class(_obj, _index = 0) {
 
   return -1;
 }
+
+/// @function link_get_hit_box(_x, _y)
+/// @desc Returns the area in which Link gets hurt with the "ALttP Hitbox" option.
+/// @param {Real} _x X position of Link
+/// @param {Real} _y Y position of Link
+/// @return {Array<Real>} Left, top, right and bottom edge in room pixels
+function link_get_hit_box(_x, _y) {
+  var _left = floor(_x) + LINK_ALTTP_HIT_BOX_X;
+  var _top = floor(_y) + LINK_ALTTP_HIT_BOX_Y;
+  return [_left, _top, _left + LINK_ALTTP_HIT_BOX_SIZE, _top + LINK_ALTTP_HIT_BOX_SIZE];
+}

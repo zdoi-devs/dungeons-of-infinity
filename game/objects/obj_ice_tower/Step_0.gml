@@ -7,7 +7,13 @@ lighting_update_light_rgb(room_index, light_index, [color_r[i], color_g[i], colo
 
 if (image_index < 10) {
   ds_list_clear(collision_list);
-  var _enemies = instance_place_list(x, y, obj_enemy, collision_list, false);
+  var _enemies;
+  if (global.alttp_hitbox) {
+    obj_collision_list(collision_list, x, y, obj_enemy, floor_level);
+    _enemies = ds_list_size(collision_list);
+  } else {
+    _enemies = instance_place_list(x, y, obj_enemy, collision_list, false);
+  }
   if (_enemies > 0) {
     for (var _enemy_index = 0; _enemy_index < _enemies; _enemy_index++) {
       var _enemy_inst = collision_list[| _enemy_index];

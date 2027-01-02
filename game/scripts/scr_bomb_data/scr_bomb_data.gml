@@ -4,6 +4,7 @@
 
 // How the bombs of A Link to the Past blow Link away, with the "ALttP Bombs" option. In pixels and frames
 
+#macro ALTTP_BLAST_SIZE_ENEMIES 24 // The same for enemies
 #macro ALTTP_BLAST_SIZE 16 // From the middle of the explosion to each side of the square that hits Link
 #macro ALTTP_BLAST_DISTANCE_STEP 4 // Pixels for each entry of global.alttp_blasts
 #macro ALTTP_BLAST_GRAVITY 0.125
