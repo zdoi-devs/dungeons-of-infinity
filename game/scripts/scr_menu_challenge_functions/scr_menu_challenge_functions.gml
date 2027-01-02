@@ -29,7 +29,7 @@ function menu_draw_challenge_skull(_row, _win_x, _y) {
 function menu_cycle_challenge_option(_row) {
   var _levels = array_length(global.challenge_option_info[_row.option].titles);
   global.challenge_options[_row.option] = (global.challenge_options[_row.option] + 1) mod _levels;
-  audio_play_sound(snd_text_done, 1, false);
+  sound_play(SND_TEXT_DONE);
 }
 
 /// @function menu_challenge_option_title(_row)
@@ -82,7 +82,7 @@ function menu_draw_challenge_option(_row, _win_x, _y) {
 /// @param {Struct} _row Menu row struct, as made by menu_item
 function menu_toggle_challenge(_row) {
   global.challenges[_row.challenge] = !global.challenges[_row.challenge];
-  audio_play_sound(snd_text_done, 1, false);
+  sound_play(SND_TEXT_DONE);
 }
 
 /// @function menu_challenge_title(_row)

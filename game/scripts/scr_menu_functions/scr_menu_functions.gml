@@ -1,8 +1,8 @@
 /// @function menu_continue_game()
 /// @desc Continues the saved game of the current user.
 function menu_continue_game() {
-  audio_stop_all();
-  audio_play_sound(snd_text_done, 1, false);
+  sound_stop_all();
+  sound_play(SND_TEXT_DONE);
   global.save_level = true;
   global.is_continuing = true;
   user_load_personal_best();
@@ -49,7 +49,7 @@ function menu_reset_controls(_row) {
   input_profile_reset_bindings(_row.input == INPUT_INDEX.GAMEPAD ? "gamepad" : "keyboard");
   user_save_controls();
   bindings_get_icons(_row.input);
-  audio_play_sound(snd_throw, 1, false);
+  sound_play(SND_THROW);
 }
 
 /// @function menu_draw_message(_msg, _x, _y, _w, [_centered])

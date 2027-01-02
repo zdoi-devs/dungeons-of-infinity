@@ -3,4 +3,4 @@
 obj_set_image_speed(1);
 image_index = 1;
 transform = true;
-audio_play_sound(snd_warp, 1, false);
+sound_play(SND_WARP);

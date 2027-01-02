@@ -306,8 +306,9 @@ function dungeon_init_level(_level_index) {
       break;
 
     case DUNGEON_LEVEL.CASTLE:
-      if (audio_is_playing(global.rain_sound)) {
-        audio_sound_gain(global.rain_sound, 0.3, 200);
+      global.rain_is_cut = false;
+      if (sound_is_playing(global.rain_sound)) {
+        sound_set_gain(global.rain_sound, RAIN_GAIN_INSIDE, 200);
       }
       global.stats_to_add[STAT.GAMES_PLAYED]++;
       obj_render.fade_in();
@@ -657,6 +658,7 @@ function dungeon_room_deactivate(_room_index) {
   instance_activate_object(obj_switch_block); // These should remain active in the entire dungeon so they can still toggle even in a deactivated Room
   instance_activate_object(obj_starfield);
   instance_activate_object(obj_enemy_wallmaster);
+  instance_activate_object(obj_spc_player); // Without it, SPC music and sound effects break off
 
   if (instance_exists(obj_link)) {
     if (obj_link.item_holding != noone)

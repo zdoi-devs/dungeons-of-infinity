@@ -1,7 +1,7 @@
 /// @description obj_hookshot Destroy Event
 
 event_inherited();
-audio_stop_sound(snd_hookshot);
+sound_finish(sound_inst);
 
 if (captured_item == noone)
   exit;

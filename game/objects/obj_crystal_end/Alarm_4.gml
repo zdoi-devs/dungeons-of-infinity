@@ -1,7 +1,7 @@
 /// @description obj_crystal_end Alarm 4 Event - Start
 
 music_stop();
-audio_play_sound(mus_crystals, 1, false);
+sound_play(MUS_CRYSTALS);
 
 obj_hud.show_crystals = false;
 

@@ -68,7 +68,7 @@ function hud_update_health_refill() {
 
   // One sound for each full heart
   if (add_health_sound_counter == 0)
-    audio_play_sound(snd_health_refill, 1, false);
+    sound_play(SND_HEALTH_REFILL);
   add_health_sound_counter = (add_health_sound_counter + 1) mod 4;
 
   add_health -= 0.25;
@@ -100,11 +100,12 @@ function hud_update_magic_refill() {
   if (alarm[2] > 0)
     return;
 
+  // Every 4 frames, like in A Link to the Past
   if (add_magic_sound_counter == 0) {
-    audio_stop_sound(snd_magic_meter);
-    audio_play_sound(snd_magic_meter, 1, false);
+    sound_stop(SND_MAGIC_METER);
+    sound_play(SND_MAGIC_METER);
   }
-  add_magic_sound_counter = (add_magic_sound_counter + 1) mod 4;
+  add_magic_sound_counter = (add_magic_sound_counter + 1) mod 2;
 
   add_magic -= 1;
 
@@ -119,8 +120,10 @@ function hud_update_magic_refill() {
 /// add_rupees is what Link still gets, or still has to pay if it is negative.
 /// @self Id.Instance
 function hud_update_rupee_count() {
-  if (add_rupees == 0)
+  if (add_rupees == 0) {
+    add_rupees_count = 0;
     return;
+  }
 
   // Large amounts count faster
   var _abs_value = abs(add_rupees);
@@ -128,16 +131,10 @@ function hud_update_rupee_count() {
 
   add_rupees -= _increment;
 
-  // Play the sound when the last one ended, or over it after 10 frames
-  if (!audio_is_playing(snd_rupee_get_register)) {
-    audio_play_sound(snd_rupee_get_register, 1, false);
-  } else {
-    add_rupees_count++;
-    if (add_rupees_count >= 10) {
-      audio_play_sound(snd_rupee_get_register, 1, false);
-      add_rupees_count = 0;
-    }
-  }
+  // Every 8 frames, like in A Link to the Past
+  if (add_rupees_count == 0)
+    sound_play(SND_RUPEE_GET_REGISTER);
+  add_rupees_count = (add_rupees_count + 1) mod 8;
 
   var _inv_rupees = global.inventory.ItemData[ITEM_CLASS.RUPEE];
 

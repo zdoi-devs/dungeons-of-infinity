@@ -14,7 +14,7 @@ if (!action_jumping) {
   if (input_check_pressed("sword")) {
     action_jumping = true;
     vy = -1.5;
-    audio_play_sound(snd_pitfall_sound_jump, 1, false);
+    sound_play(SND_PITFALL_SOUND_JUMP);
   }
 }
 
@@ -47,10 +47,10 @@ if (vy != 0 && y >= global.arcade_active_inst.harry_start_y) {
 
 var _treasure_inst = instance_place(x, y, obj_pitfall_treasure);
 if (_treasure_inst != noone) {
-  audio_play_sound(snd_pitfall_sound_treasure, 1, false);
-  if (audio_is_playing(snd_pitfall_music2)) {
-    audio_stop_sound(global.arcade_active_inst.music);
-    global.arcade_active_inst.music = audio_play_sound(snd_pitfall_music1, 0.5, false);
+  sound_play(SND_PITFALL_SOUND_TREASURE);
+  if (sound_is_playing(SND_PITFALL_MUSIC2)) {
+    sound_stop(global.arcade_active_inst.music);
+    global.arcade_active_inst.music = sound_play(SND_PITFALL_MUSIC1, false, 1, 0.5);
   }
 
   global.arcade_active_inst.score_points += _treasure_inst.points;
@@ -60,8 +60,8 @@ if (_treasure_inst != noone) {
 
 var _enemy_inst = instance_place(x, y, obj_pitfall_enemy);
 if (_enemy_inst != noone) {
-  audio_stop_sound(global.arcade_active_inst.music);
-  audio_play_sound(snd_pitfall_sound_killed, 1, false);
+  sound_stop(global.arcade_active_inst.music);
+  sound_play(SND_PITFALL_SOUND_KILLED);
   sprite_index = spr_pitfall_harry_standing;
   killed_flash_counter = 12;
   alarm[0] = 10;

@@ -51,8 +51,7 @@ function user_load_game() {
 /// @desc Applies the volume of the music and sound effects. A volume of 0 is muted.
 /// @self Id.Instance
 function user_update_music_sfx() {
-  audio_group_set_gain(audiogroup_Music, global.music_vol, 0);
-  audio_group_set_gain(audiogroup_SFX, global.sfx_vol, 0);
+  sound_update_volumes();
 }
 
 /// @function user_load_file()

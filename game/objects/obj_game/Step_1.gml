@@ -16,8 +16,8 @@ if (_normal_link_state) {
         if (instance_exists(obj_inventory)) {
           if (global.inventory.Bags[INVENTORY_BAG.MAIN].Status == INVENTORY_BAG_STATUS.OPEN) {
             global.inventory.Bags[INVENTORY_BAG.MAIN].Status = INVENTORY_BAG_STATUS.CLOSING;
-            if (!audio_is_playing(snd_throw))
-              audio_play_sound(snd_throw, 1, false);
+            if (!sound_is_playing(SND_THROW))
+              sound_play(SND_THROW);
           }
         } else {
           global.inventory_inst = instance_create_layer(0, 0, layer, obj_inventory);
@@ -34,7 +34,7 @@ if (_normal_link_state) {
         if (instance_exists(obj_map)) {
           if (!global.map_inst.open) {
             global.map_inst.close = true;
-            audio_play_sound(snd_throw, 1, false);
+            sound_play(SND_THROW);
           }
         } else {
           global.map_inst = instance_create_layer(0, 0, layer, obj_map);

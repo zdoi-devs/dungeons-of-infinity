@@ -1,6 +1,6 @@
 /// @description obj_quit Begin Step Event
 
-audio_stop_all();
+sound_stop_all();
 
 user_save_stats();
 

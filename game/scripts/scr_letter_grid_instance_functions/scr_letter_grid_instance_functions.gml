@@ -25,21 +25,21 @@ function letter_grid_press_key() {
     default:
       if (string_length(name_entry_name) < NAME_MAX_LENGTH) {
         name_entry_name += _letter;
-        audio_play_sound(snd_text, 1, false);
+        sound_play(SND_TEXT);
       }
       break;
 
     case "!":
     case "@": // OK
       if (name_entry_name == "")
-        audio_play_sound(snd_error, 1, false);
+        sound_play(SND_ERROR);
       else
         name_entry_save();
       break;
 
     case "#":
     case "$": // Back
-      win_main_activate(MENU_INDEX.NAME_SELECT,, snd_throw);
+      win_main_activate(MENU_INDEX.NAME_SELECT,, SND_THROW);
       break;
   }
 }
@@ -55,7 +55,7 @@ function name_entry_save() {
   global.users[global.user_index].Name = name_entry_name;
 
   user_save();
-  win_main_activate(MENU_INDEX.NAME_SELECT,, snd_kinstone_connect);
+  win_main_activate(MENU_INDEX.NAME_SELECT,, SND_KINSTONE_CONNECT);
   selector_index_main = global.user_index;
   name_entry_rename = false;
 }

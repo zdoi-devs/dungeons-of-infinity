@@ -3,5 +3,5 @@
 state = ENEMY_STATE.WAKE;
 with (obj_boss_armos)
   enemy_update_state(ENEMY_STATE.WAKE);
-sound = audio_play_sound(snd_push, 1, true);
+sound = sound_play(SND_ARMOS_WAKE, false, 1, 1, 0); // In the center, as this object is at the edge of the room
 alarm[2] = 90;

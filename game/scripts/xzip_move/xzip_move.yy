@@ -6,7 +6,7 @@
   "name":"xzip_move",
   "parent":{
     "name":"Advanced",
-    "path":"folders/XGASOFT/Xzip/Scripts/Advanced.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Scripts/Advanced.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

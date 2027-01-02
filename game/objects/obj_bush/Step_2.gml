@@ -3,8 +3,8 @@
 switch (state) {
   case PICKUP_OBJ_STATE.DESTROYED:
 
-    if (!audio_is_playing(snd_curtain))
-      audio_play_sound(snd_curtain, 1, false);
+    if (!sound_is_playing(SND_CURTAIN))
+      sound_play(SND_CURTAIN);
 
     pickup_obj_reveal_contents();
 

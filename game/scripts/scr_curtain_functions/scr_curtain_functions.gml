@@ -6,9 +6,9 @@
 function curtain_reveal(_inst) {
   if (!_inst.revealed) {
     _inst.revealed = true;
-    audio_play_sound_stopall(snd_curtain);
+    sound_restart(SND_CURTAIN);
     if (_inst.door_inst != noone)
-      audio_play_sound_stopall(snd_secret);
+      sound_restart(SND_SECRET);
   }
 }
 

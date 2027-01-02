@@ -19,7 +19,7 @@ obj_set_image_speed(0.5);
 wall_collide_bounce = true;
 contain_in_room = true;
 contain_in_room_bounce = false;
-hit_sound = snd_chicken_hit;
+hit_sound = SND_CHICKEN_HIT;
 hops = 0;
 
 picked_up = false;

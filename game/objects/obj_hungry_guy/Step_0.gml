@@ -84,7 +84,7 @@ if (db_started) {
         item_spawn(ITEM_CLASS.RUPEE, obj_link.x, obj_link.y - 16, ITEM_FROM.KINSTONE_GREEN, ITEM_SPAWN_TYPE.FLOAT, floor_level);
       }
 
-      audio_play_sound(snd_item_get_fanfare, 1, false);
+      sound_play(SND_ITEM_GET_FANFARE);
 
       with (obj_link)
         link_update_state(LINK_STATE.TREASURE_OPENING);

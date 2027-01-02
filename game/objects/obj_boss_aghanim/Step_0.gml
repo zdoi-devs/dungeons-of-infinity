@@ -5,8 +5,11 @@ event_inherited();
 
 lighting_update_light_radius(room_index, light_index, light_radius[irandom(4)]);
 
-if (aghanim_step_intro())
+if (intro) {
+  PAUSE_CHECK; // It can exit, so it has to be in the event itself
+  aghanim_step_intro();
   exit;
+}
 
 if (hit_started) {
   image_index = 0;
@@ -24,7 +27,7 @@ if (knock_back_done) {
 
 if (energy <= 4) {
   knock_back_enabled = false;
-  hit_sound = snd_boss_destroy;
+  hit_sound = SND_BOSS_DESTROY;
 }
 
 if (state != ENEMY_STATE.KILLED && energy <= 0) {
@@ -35,7 +38,7 @@ if (state != ENEMY_STATE.KILLED && energy <= 0) {
   enemy_update_state(ENEMY_STATE.KILLED);
   with (obj_link) {
     link_update_state(LINK_STATE.IDLE);
-    audio_stop_sound(low_health_sound);
+    sound_stop(low_health_sound);
   }
 
   image_index = 0;

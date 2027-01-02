@@ -5,8 +5,8 @@ function menu_start_game() {
   if (global.speedrun) {
     reshuffle_dungeon_sequence();
   }
-  audio_stop_all();
-  audio_play_sound(snd_text_done, 1, false);
+  sound_stop_all();
+  sound_play(SND_TEXT_DONE);
   user_load_personal_best();
   room_goto(rm_dungeon);
 }
@@ -16,8 +16,8 @@ function menu_start_game() {
 /// @self Id.Instance
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
 /// @param {Bool} [_reset_selector] True to move the selector back to the first row
-/// @param {Asset.GMSound} [_sound] Sound to play
-function win_main_activate(_menu_index, _reset_selector = true, _sound = snd_text_done) {
+/// @param {String} [_sound] Sound to play
+function win_main_activate(_menu_index, _reset_selector = true, _sound = SND_TEXT_DONE) {
   menu_win_main_active = true;
   menu_win_main_menu_index = _menu_index;
 
@@ -42,7 +42,7 @@ function win_main_activate(_menu_index, _reset_selector = true, _sound = snd_tex
     menu_scroll[_menu_index] = 0;
   }
 
-  audio_play_sound(_sound, 1, false);
+  sound_play(_sound);
 }
 
 /// @function win_main_set_x(_x)
@@ -58,8 +58,8 @@ function win_main_set_x(_x) {
 /// @desc Opens a page in the options (right) window and slides the windows into place.
 /// @self Id.Instance
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
-/// @param {Asset.GMSound} [_sound] Sound to play
-function win_options_activate(_menu_index, _sound = snd_text_done) {
+/// @param {String} [_sound] Sound to play
+function win_options_activate(_menu_index, _sound = SND_TEXT_DONE) {
   menu_active_index = _menu_index;
 
   menu_win_options_menu_index = _menu_index;
@@ -93,7 +93,7 @@ function win_options_activate(_menu_index, _sound = snd_text_done) {
   menu_scroll[_menu_index] = 0;
   menu_hold_frames = 0;
 
-  audio_play_sound(_sound, 1, false);
+  sound_play(_sound);
 }
 
 /// @function win_options_swap(_menu_index, [_sound])
@@ -101,14 +101,14 @@ function win_options_activate(_menu_index, _sound = snd_text_done) {
 /// Character).
 /// @self Id.Instance
 /// @param {Real} _menu_index Index of the menu page (a MENU_INDEX value or one from menu_new_page_index)
-/// @param {Asset.GMSound} [_sound] Sound to play
-function win_options_swap(_menu_index, _sound = snd_text_done) {
+/// @param {String} [_sound] Sound to play
+function win_options_swap(_menu_index, _sound = SND_TEXT_DONE) {
   menu_active_index = _menu_index;
   menu_win_options_menu_index = _menu_index;
   selector_index_options = 0;
   menu_scroll[_menu_index] = 0;
   menu_hold_frames = 0;
-  audio_play_sound(_sound, 1, false);
+  sound_play(_sound);
 }
 
 /// @function menu_bind(_fn)
@@ -195,7 +195,7 @@ function menu_move_selector(_menu_index, _index, _dir) {
     _scroll = _index - _visible + 1;
   menu_scroll[_menu_index] = clamp(_scroll, 0, _count - _visible);
 
-  audio_play_sound(snd_text, 1, false);
+  sound_play(SND_TEXT);
   return _index;
 }
 
@@ -269,14 +269,14 @@ function menu_save() {
     if (menu_snapshot[i] != undefined)
       menu_take_snapshot(i);
   }
-  menu_leave(snd_item_get);
+  menu_leave(SND_ITEM_GET);
 }
 
 /// @function menu_leave([_sound])
 /// @desc Goes to the parent of the active page, or runs its on_back function.
 /// @self Id.Instance
-/// @param {Asset.GMSound} [_sound] Sound to play; Back and Save sound different
-function menu_leave(_sound = snd_throw) {
+/// @param {String} [_sound] Sound to play; Back and Save sound different
+function menu_leave(_sound = SND_THROW) {
   var _menu_index = menu_active_index;
   menu_snapshot[_menu_index] = undefined;
   if (menu_parent[_menu_index] != undefined)
@@ -316,15 +316,15 @@ function menu_select_user(_row) {
     return;
   }
 
-  var _sound = snd_text_done;
+  var _sound = SND_TEXT_DONE;
   switch (user_verify_integrity()) {
     case 1:
       error_msg_inst = msg_box(text_get("message.keyboard_profile_error"),,,, 80);
-      _sound = snd_error;
+      _sound = SND_ERROR;
       break;
     case 2:
       error_msg_inst = msg_box(text_get("message.gamepad_profile_error"),,,, 80);
-      _sound = snd_error;
+      _sound = SND_ERROR;
       break;
   }
   // On the title screen, cheats count as on when this user has any saved
@@ -345,7 +345,7 @@ function menu_try_continue() {
   if (!global.save_version_check || global.users[global.user_index].SaveData.GameVersion == VERSION) {
     menu_continue_game();
   } else {
-    error_msg_inst = msg_box(text_get("message.save_version_error"),, snd_error,, 80);
+    error_msg_inst = msg_box(text_get("message.save_version_error"),, SND_ERROR,, 80);
   }
 }
 
@@ -376,11 +376,10 @@ function menu_draw_options_page(_options_title) {
     var _label = menu_row_label(_row, _changed);
     draw_set_font(menu_font[_page]);
     draw_text(_win_x + 32, _row_y + menu_text_offset_y[_page], _label);
-    var _label_right = _win_x + 32 + string_width(_label);
     draw_set_font(global.menu_font);
 
     if (menu_row_has_value(_row))
-      menu_draw_row_value(_row, _label_right, _win_x + menu_win_inst_options.W - 16, _row_y);
+      menu_draw_row_value(_row, _win_x + menu_win_inst_options.W - 16, _row_y);
     if (_row.on_draw != undefined)
       _row.on_draw(_row, _win_x, _row_y);
   }
@@ -527,7 +526,7 @@ function menu_draw_controls(_options_title, _input_index) {
 /// @param {Real} _step Characters to move by. Negative values go back
 function menu_step_character(_step) {
   global.link_character_index = (global.link_character_index + _step + LINK_CHARACTERS) mod LINK_CHARACTERS;
-  audio_play_sound(snd_text, 1, false);
+  sound_play(SND_TEXT);
 }
 
 /// @function menu_step_new_user(_input_menu_input, _input_menu_back)
@@ -559,7 +558,7 @@ function menu_step_new_user(_input_menu_input, _input_menu_back) {
 /// @desc Returns to the user page, on the current user.
 /// @self Id.Instance
 function menu_back_to_users() {
-  win_main_activate(MENU_INDEX.NAME_SELECT,, snd_throw);
+  win_main_activate(MENU_INDEX.NAME_SELECT,, SND_THROW);
   selector_index_main = global.user_index;
 }
 
@@ -567,7 +566,7 @@ function menu_back_to_users() {
 /// @desc Returns to the main page of the current user.
 /// @self Id.Instance
 function menu_back_to_user_home() {
-  win_main_activate(menu_user_home(),, snd_throw);
+  win_main_activate(menu_user_home(),, SND_THROW);
 }
 
 /// @function menu_create_user_pages()
@@ -650,7 +649,7 @@ function menu_create_start_pages() {
   menu_create(MENU_INDEX.CHALLENGES, text_get("menu.title.enable_challenges"), _challenge_rows, {
     tile_w: 18, y_space: 10, font: global.font_small, text_offset_y: 4,
     on_back: function() {
-      win_options_swap(MENU_INDEX.NEW_GAME_START, snd_throw);
+      win_options_swap(MENU_INDEX.NEW_GAME_START, SND_THROW);
     }
   });
 }
@@ -668,11 +667,11 @@ function menu_create_options_pages() {
   ], { on_back: menu_back_to_user_home });
 
   // Settings apply live so they can be previewed; Save writes them to options.ini, Back puts them back
-  menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), [
+  var _sound_rows = menu_sound_rows(text_get("menu.settings.music_volume"), text_get("menu.settings.sound_volume"));
+  menu_create(MENU_INDEX.SETTINGS, text_get("menu.title.settings"), array_concat([
     menu_back_item(),
-    menu_save_item(),
-    menu_global_slider(text_get("menu.settings.music_volume"), "music_vol", 0, 1, user_update_music_sfx),
-    menu_global_slider(text_get("menu.settings.sound_volume"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+    menu_save_item()
+  ], _sound_rows, [
     menu_global_toggle(text_get("menu.settings.fullscreen"), "fullscreen", function() {
       window_set_fullscreen(global.fullscreen);
     }),
@@ -685,7 +684,7 @@ function menu_create_options_pages() {
     menu_global_toggle(text_get("menu.settings.save_version_check"), "save_version_check"),
     menu_global_toggle(text_get("menu.settings.skip_intro"), "can_skip_title"),
     menu_global_slider(text_get("menu.settings.stick_sens"), "gamepad_analogue_threshold", 0.05, 0.95)
-  ], { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
+  ]), { tile_w: 32, visible_rows: MENU_VISIBLE_ROWS, parent: MENU_INDEX.OPTIONS, on_save: settings_save_ini });
 
   menu_create(MENU_INDEX.CONTROLS, text_get("menu.title.controls"), [
     menu_back_item(),
@@ -699,17 +698,17 @@ function menu_create_options_pages() {
     menu_back_item(),
     menu_item("{s}" + text_get("menu.user.rename"), function() {
       name_entry_rename = true;
-      win_options_activate(MENU_INDEX.NEW_USER, snd_throw);
+      win_options_activate(MENU_INDEX.NEW_USER, SND_THROW);
       letter_grid_init();
     }),
-    menu_link_side("{s}" + text_get("menu.user.delete"), MENU_INDEX.USER_DELETE, snd_throw)
+    menu_link_side("{s}" + text_get("menu.user.delete"), MENU_INDEX.USER_DELETE, SND_THROW)
   ], { parent: MENU_INDEX.OPTIONS });
 
   menu_create(MENU_INDEX.USER_DELETE, text_get("menu.user.delete_question"), [
     menu_back_item(text_get("menu.user.no")),
     menu_item(text_get("menu.user.yes"), function() {
       user_delete();
-      win_main_activate(MENU_INDEX.NAME_SELECT, true, snd_kinstone_connect);
+      win_main_activate(MENU_INDEX.NAME_SELECT, true, SND_KINSTONE_CONNECT);
     })
   ], { tile_w: 10, parent: MENU_INDEX.USER });
 }

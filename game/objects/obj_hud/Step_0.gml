@@ -47,12 +47,12 @@ if (add_rupees != 0) {
 
   add_rupees -= _increment;
 
-  if (!audio_is_playing(snd_rupee_get_register)) {
-    audio_play_sound(snd_rupee_get_register, 1, false);
+  if (!sound_is_playing(SND_RUPEE_GET_REGISTER)) {
+    sound_play(SND_RUPEE_GET_REGISTER);
   } else {
     add_rupees_count++;
     if (add_rupees_count >= 10) {
-      audio_play_sound(snd_rupee_get_register, 1, false);
+      sound_play(SND_RUPEE_GET_REGISTER);
       add_rupees_count = 0;
     }
   }
@@ -68,8 +68,8 @@ if (add_magic > 0) {
   add_magic -= 0.5;
 
   if (add_magic mod 4 == 0) {
-    audio_stop_sound(snd_magic_meter);
-    audio_play_sound(snd_magic_meter, 1, false);
+    sound_stop(SND_MAGIC_METER);
+    sound_play(SND_MAGIC_METER);
   }
 }
 

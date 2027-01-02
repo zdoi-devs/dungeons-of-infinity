@@ -4,7 +4,7 @@ event_inherited();
 
 shadow_spr = spr_shadow_medium;
 shadow_offset_x = -0.5;
-get_sound = snd_item_get;
+get_sound = SND_ITEM_GET;
 in_water_spr_w = 14;
 
 setup = true;

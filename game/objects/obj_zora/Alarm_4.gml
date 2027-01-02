@@ -21,6 +21,6 @@ with (_item_inst) {
 }
 
 image_index = 2;
-audio_play_sound(snd_boss_hit, 1, false);
+sound_play(SND_BOSS_HIT);
 
 alarm[5] = 40;

@@ -5,7 +5,7 @@ if (vx != 0 || vy != 0) {
 
   if (_inst != noone) {
     if (_inst.object_index != obj_bush && _inst.object_index != obj_pot) {
-      audio_play_sound_stopall(snd_arrow_hit);
+      sound_restart(SND_ARROW_HIT);
 
       instance_destroy(id);
     }

@@ -8,7 +8,7 @@ if (start_fade) {
     start_fade = false;
     show_red = true;
     alarm[1] = 1;
-    audio_play_sound(snd_link_dying, 1, false);
+    sound_play(SND_LINK_DYING);
   }
 }
 
@@ -47,25 +47,25 @@ if (game_over) {
     game_over = false;
     show_menu = true;
     alarm[3] = 8;
-    audio_play_sound(mus_fairy_main, 1, true, 0.5);
+    sound_play(MUS_FAIRY_MAIN, true, 0.5);
   }
 }
 
 if (show_menu && !quit) {
   if (input_check_pressed("down")) {
     selector_index = (selector_index + 1) mod 3;
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
   }
   if (input_check_pressed("up")) {
     selector_index--;
     if (selector_index < 0)
       selector_index = 2;
-    audio_play_sound(snd_text, 1, false);
+    sound_play(SND_TEXT);
   }
 
   if (input_check_pressed("menu_input") && alarm[4] == -1) {
-    audio_stop_all();
-    audio_play_sound(snd_text_done, 1, false);
+    sound_stop_all();
+    sound_play(SND_TEXT_DONE);
     alarm[3] = -1;
     alarm[4] = 45;
     quit = true;
@@ -113,7 +113,7 @@ if (fade_to_game) {
     }
     music_play(last_song_index, 10);
     if (instance_exists(obj_intro)) {
-      global.rain_sound = audio_play_sound(snd_rain, 1, true, 0.3);
+      global.rain_sound = sound_play(SND_RAIN, true, 0.3);
     }
     global.paused = false;
     instance_destroy(self);

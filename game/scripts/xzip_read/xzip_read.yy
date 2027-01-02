@@ -6,7 +6,7 @@
   "name":"xzip_read",
   "parent":{
     "name":"Direct Access",
-    "path":"folders/XGASOFT/Xzip/Scripts/Direct Access.yy",
+    "path":"folders/Extensions/XGASOFT/Xzip/Scripts/Direct Access.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

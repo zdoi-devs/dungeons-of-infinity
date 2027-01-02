@@ -29,7 +29,7 @@ switch (dir) {
 _inst.image_index = Type;
 _inst.damage = attack;
 
-if (obj_camera.in_view(_inst.x, _inst.y) && !audio_is_playing(snd_medusa))
-  audio_play_sound(snd_medusa, 1, false);
+if (obj_camera.in_view(_inst.x, _inst.y) && !sound_is_playing(SND_MEDUSA))
+  sound_play(SND_MEDUSA);
 
 enemy_update_state(ENEMY_STATE.SLEEP);

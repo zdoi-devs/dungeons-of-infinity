@@ -5,7 +5,7 @@
 for (var i = 0; i < 5; i++) {
   if (hand[i] == -1) {
     poker_pick_card(i);
-    audio_play_sound(snd_poker_card_deal, 1, false);
+    sound_play(SND_POKER_CARD_DEAL);
     break;
   }
 }
@@ -26,7 +26,7 @@ game_state++;
 switch (game_state) {
   case POKER_STATE.HOLD:
     if (current_hand > POKER_HAND.NOTHING)
-      audio_play_sound(snd_poker_blip, 1, false);
+      sound_play(SND_POKER_BLIP);
     game_ready = false;
     alarm[1] = game_ready_delay;
     break;
@@ -35,16 +35,16 @@ switch (game_state) {
 
     if (current_hand > POKER_HAND.NOTHING) {
       if (current_hand > 0 && current_hand <= 2)
-        win_sound = snd_poker_win1;
+        win_sound = SND_POKER_WIN1;
       if (current_hand > 2 && current_hand <= 3)
-        win_sound = snd_poker_win2;
+        win_sound = SND_POKER_WIN2;
       if (current_hand > 3 && current_hand <= 4)
-        win_sound = snd_poker_win3;
+        win_sound = SND_POKER_WIN3;
       if (current_hand > 4 && current_hand <= 8)
-        win_sound = snd_poker_win4;
+        win_sound = SND_POKER_WIN4;
       if (current_hand > 8)
-        win_sound = snd_poker_win5;
-      audio_play_sound(win_sound, 1, false);
+        win_sound = SND_POKER_WIN5;
+      sound_play(win_sound);
 
       win_amount = poker_get_win_amount();
       rupees_add(win_amount, false);

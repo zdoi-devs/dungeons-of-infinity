@@ -6,7 +6,7 @@ if (flash_color_index >= array_length(flash_colors)) {
   flash_color_index = 0;
   beamos_laser_reset();
   shooting = true;
-  audio_play_sound(snd_beamos_shoot, 1, false);
+  sound_play(SND_BEAMOS_SHOOT);
   alarm[3] = 60;
 } else {
   alarm[2] = flash_speed;

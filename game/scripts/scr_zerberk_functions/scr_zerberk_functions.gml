@@ -42,7 +42,7 @@ function zerberk_hero_death() {
     dead = true;
   }
   global.arcade_active_inst.alarm[2] = 150;
-  audio_play_sound(snd_zerberk_hero_dead, 1, false);
+  sound_play(SND_ZERBERK_HERO_DEAD);
 }
 
 /// @function zerberk_level_get_opposite_door(_door_position)

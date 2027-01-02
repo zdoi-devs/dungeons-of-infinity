@@ -46,7 +46,7 @@ if (attack) {
   cz[attack_turn] -= (0.48 * attack_v);
 
   if (cy[attack_turn] <= gate_y + 12) {
-    audio_play_sound(snd_crash, 1, false);
+    sound_play(SND_CRASH);
     obj_camera.alarm[0] = 30;
     obj_camera.shake_amount = 2;
     attack_screen_fade_dir = 1;

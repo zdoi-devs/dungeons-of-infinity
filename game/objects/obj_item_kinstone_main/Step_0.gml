@@ -67,7 +67,7 @@ switch (state) {
       base_x_other += vx_other;
 
       if (!connect_sound && base_x <= x + 6) {
-        audio_play_sound(snd_kinstone_connect, 1, false);
+        sound_play(SND_KINSTONE_CONNECT);
         connect_sound = true;
       }
       if (base_x <= x + 3 && base_x_other >= x - 3) {
@@ -97,7 +97,7 @@ switch (state) {
 
   case KINSTONE_STATE.TREASURE_POOF:
     if (!instance_exists(poof_inst)) {
-      audio_play_sound(snd_chest_appear, 1, false);
+      sound_play(SND_CHEST_APPEAR);
       state = KINSTONE_STATE.FUSE_DONE;
     }
     break;
@@ -139,7 +139,7 @@ if (fuse_init) {
 
   state = KINSTONE_STATE.FUSE;
 
-  audio_play_sound(snd_kinstone_fuse2, 1, false);
+  sound_play(SND_KINSTONE_FUSE);
 
   fuse_init = false;
 }

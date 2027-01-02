@@ -12,7 +12,7 @@ function enemy_shoot_red_ball(_x, _y) {
   _inst.vy = lengthdir_y(2, _angle);
 
   if (obj_camera.in_view(_x, _y))
-    audio_play_sound(snd_medusa, 1, false);
+    sound_play(SND_MEDUSA);
 }
 
 /// @function hinox_shoot()

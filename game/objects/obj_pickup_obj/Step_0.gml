@@ -18,7 +18,7 @@ switch (state) {
 
     layer = layer_get_id("ObjsHigher_" + floor_level_str);
 
-    audio_play_sound(snd_pickup, 1, false);
+    sound_play(SND_PICKUP);
 
     state = PICKUP_OBJ_STATE.PICKED_UP;
 
@@ -54,7 +54,7 @@ switch (state) {
         alarm[0] = BOMB_IGNITE_DELAY_QUICK;
     }
 
-    audio_play_sound(snd_throw, 1, false);
+    sound_play(SND_THROW);
 
     break;
 

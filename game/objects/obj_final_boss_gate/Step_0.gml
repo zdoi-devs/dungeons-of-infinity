@@ -2,7 +2,7 @@
 
 if (destroyed && !destroyed_init) {
   instance_create_layer(bat_x, beam_y + 8, "ObjsHighest", obj_enemy_destroy);
-  audio_play_sound(snd_enemy_kill, 1, false);
+  sound_play(SND_ENEMY_KILL);
   destroyed_init = true;
   alarm[0] = 40;
 }

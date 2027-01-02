@@ -90,8 +90,8 @@ switch (obj_link.state) {
         break;
       case 4:
         alarm[1] = 1;
-        if (!audio_is_playing(snd_sword_spin))
-          audio_play_sound(snd_sword_spin, 1, false);
+        if (!sound_is_playing(SND_SWORD_SPIN))
+          sound_play(SND_SWORD_SPIN);
         break;
     }
     break;

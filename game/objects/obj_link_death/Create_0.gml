@@ -2,11 +2,11 @@
 
 global.paused = true;
 global.link_dead = true;
-last_song_index = obj_music.song_playing_index;
+last_song_index = music_get_next_song();
 music_stop();
 obj_music.song_playing_index = -1;
-audio_stop_all();
-audio_play_sound(snd_hurt, 1, false);
+sound_stop_all();
+sound_play(SND_HURT);
 
 dungeon_destroy_unimportant_objs();
 

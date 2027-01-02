@@ -45,7 +45,7 @@ function inventory_set_selector(_dir) {
     global.inventory.SlotSelected[1] = _next[_offset + 1];
   } until (global.inventory.Bags[global.inventory.SlotSelected[0]].Slots[global.inventory.SlotSelected[1]].Enabled);
 
-  audio_play_sound_stopall(snd_text);
+  sound_restart(SND_TEXT);
 }
 
 /// @function inventory_try_equip(_bag_index, _slot_index)
@@ -60,7 +60,7 @@ function inventory_try_equip(_bag_index, _slot_index) {
 
   global.inventory.SlotEquiped[0] = _target[0];
   global.inventory.SlotEquiped[1] = _target[1];
-  audio_play_sound(snd_text_done, 1, false);
+  sound_play(SND_TEXT_DONE);
   return true;
 }
 

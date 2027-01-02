@@ -36,10 +36,10 @@ depth = -2000;
 /// @function dialogue_box_play_text_sound(_sound)
 /// @desc Plays a sound of the text, unless the current row of the script is a silent one.
 /// @self Id.Instance
-/// @param {Asset.GMSound} _sound Sound to play
+/// @param {String} _sound Sound to play
 function dialogue_box_play_text_sound(_sound) {
   if (script_code != DB_SCRIPT_CODE.DIALOGUE_NO_SOUND)
-    audio_play_sound(_sound, 1, false);
+    sound_play(_sound);
 }
 
 /// @function dialogue_box_wait(_next_status)
@@ -122,7 +122,7 @@ function dialogue_box_run_script() {
         break;
 
       case DB_SCRIPT_CODE.ERROR:
-        audio_play_sound_stopall(snd_error);
+        sound_restart(SND_ERROR);
         script_pos = script[# 1, script_pos];
         goto_flag = true;
         break;
@@ -144,12 +144,12 @@ function dialogue_box_show_first_lines() {
 
   // The lines are all drawn from the start. They appear one by one because the surface grows
   surface_h += 16;
-  dialogue_box_play_text_sound(snd_text);
+  dialogue_box_play_text_sound(SND_TEXT);
 
   if (surface_h >= surface_max_h) {
     surface_h = surface_max_h;
     Status = DIALOGUE_BOX_STATUS.NEXT_LINE_WAIT;
-    dialogue_box_play_text_sound(snd_text_done);
+    dialogue_box_play_text_sound(SND_TEXT_DONE);
   } else {
     dialogue_box_wait(DIALOGUE_BOX_STATUS.INIT_FIRST_LINES);
   }
@@ -188,12 +188,12 @@ function dialogue_box_wait_for_player() {
 /// @self Id.Instance
 function dialogue_box_scroll() {
   surface_y -= 8;
-  dialogue_box_play_text_sound(snd_text);
+  dialogue_box_play_text_sound(SND_TEXT);
 
   if (surface_y mod (clamp(lines_left, 1, 3) * 16) == 0) {
     lines_left = max(lines_left - 3, 0);
     Status = DIALOGUE_BOX_STATUS.NEXT_LINE_WAIT;
-    dialogue_box_play_text_sound(snd_text_done);
+    dialogue_box_play_text_sound(SND_TEXT_DONE);
   } else {
     dialogue_box_wait(DIALOGUE_BOX_STATUS.SHIFT_LINE);
   }

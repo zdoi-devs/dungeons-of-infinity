@@ -5,7 +5,7 @@
 if (obj_zerberk_hero.dead)
   exit;
 
-audio_play_sound(snd_zerberk_robot_laser, 0.5, false);
+sound_play(SND_ZERBERK_ROBOT_LASER, false, 1, 0.5);
 
 shooting = true;
 

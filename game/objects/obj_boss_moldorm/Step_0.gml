@@ -6,6 +6,8 @@ sound_paused = obj_pause_sound(sound, sound_paused);
 
 PAUSE_CHECK;
 
+sound_update_pan(sound);
+
 if (obj_link.state != LINK_STATE.FALLING_OVER_EDGE && obj_link.state != LINK_STATE.FALLING && state != ENEMY_STATE.KILLED) {
   if ((hit_started && hit_link_weapon_class == LINK_WEAPON_CLASS.SWORD) || obj_collision(x, y, obj_link, floor_level)) {
     sprite_index = spr_boss_moldorm_head_hit;
@@ -41,8 +43,11 @@ for (var _section_index = 0; _section_index < 4; _section_index++) {
   }
 }
 
-if (wall_collide_x || wall_collide_y)
+if (wall_collide_x || wall_collide_y) {
   dir = point_direction(0, 0, vx, vy);
+  if (state == ENEMY_STATE.WALKING)
+    sound_play(SND_THUMP);
+}
 
 switch (state) {
   case ENEMY_STATE.WALKING:
@@ -60,8 +65,12 @@ switch (state) {
       }
     }
 
-    if (!audio_is_playing(sound) || sound == noone)
-      sound = audio_play_sound(snd_moldorm_skitter, 1, true); // When link dies, it kills all the sounds, so if he is revived, we have to replay this sound
+    // Twice as often when it moves faster. When link dies, it kills all the sounds, so if he is revived, we have to replay this sound
+    var _skitter = speed_index == 0 ? SND_MOLDORM_SKITTER : SND_MOLDORM_SKITTER_FAST;
+    if (sound == noone || sound.sound != _skitter || !sound_is_playing(sound)) {
+      sound_finish(sound);
+      sound = sound_play(_skitter, true);
+    }
 
     strike_allowed = true;
     with (obj_boss_moldorm_tail) {

@@ -1243,7 +1243,7 @@ function item_explosion(_x, _y, _floor_level, _item_from, _rupees = 0, _hearts =
   }
 
   if (_rupee_count > 1)
-    audio_play_sound(snd_rupee_get_register, 1, false);
+    sound_play(SND_RUPEE_GET_REGISTER);
 
   if (_hearts > 0) {
     while (_hearts > 0) {

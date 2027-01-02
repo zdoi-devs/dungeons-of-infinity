@@ -41,23 +41,23 @@ menu_create(GAME_MENU_PAGE.MAIN, "", [
 
 /// @function _back_to_main(_sound)
 /// @desc Returns to the main page of the pause menu.
-/// @param {Asset.GMSound} _sound Sound to play
+/// @param {String} _sound Sound to play
 var _back_to_main = function(_sound) {
   game_menu_open(GAME_MENU_PAGE.MAIN, _sound);
 };
 
-// Options apply live; Save writes them (volumes to options.ini, the rest to the user file), Back puts them back
-menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), [
+// Options apply live; Save writes them (sound settings to options.ini, the rest to the user file), Back puts them back
+var _sound_rows = menu_sound_rows(text_get("menu.pause.music"), text_get("menu.pause.sound"));
+menu_create(GAME_MENU_PAGE.OPTIONS, text_get("menu.options"), array_concat([
   menu_back_item(),
-  menu_save_item(),
-  menu_global_slider(text_get("menu.pause.music"), "music_vol", 0, 1, user_update_music_sfx),
-  menu_global_slider(text_get("menu.pause.sound"), "sfx_vol", 0, 1, user_update_music_sfx, true),
+  menu_save_item()
+], _sound_rows, [
   menu_toggle(text_get("menu.pause.hud"), menu_get_pref, menu_set_pref, { pref: PREF.HUD }),
   menu_toggle(text_get("menu.pause.crt_effect"), menu_get_pref, menu_set_pref, { pref: PREF.CRT }),
   menu_toggle(text_get("menu.pause.item_msgs"), menu_get_pref, menu_set_pref, { pref: PREF.ITEM_MSG }),
   game_menu_link("{s}" + text_get("menu.cheats"), GAME_MENU_PAGE.CHEATS)
-], {
-  tile_w: 16, top_y: 28, title_y: 8, y_space: 18, visible_rows: 5, on_back: _back_to_main,
+]), {
+  tile_w: 20, top_y: 28, title_y: 8, y_space: 18, visible_rows: 5, on_back: _back_to_main,
   on_save: function() {
     user_save();
     settings_save_ini();
@@ -85,14 +85,14 @@ cheat_warning_return_page = GAME_MENU_PAGE.CHEATS;
 /// @desc Opens the "Enable Cheats?" page and remembers the page it came from.
 menu_open_cheat_warning = function() {
   cheat_warning_return_page = menu_active_index;
-  game_menu_open(GAME_MENU_PAGE.CHEAT_WARNING, snd_boss_hit);
+  game_menu_open(GAME_MENU_PAGE.CHEAT_WARNING, SND_BOSS_HIT);
 };
 
 /// @function menu_close_cheat_warning(_confirm)
 /// @desc Returns to the cheat page.
 /// @param {Bool} _confirm True to save the cheats
 menu_close_cheat_warning = function(_confirm) {
-  game_menu_open(cheat_warning_return_page, _confirm ? noone : snd_throw);
+  game_menu_open(cheat_warning_return_page, _confirm ? noone : SND_THROW);
   selector_pos = 1; // Back on the Save row
   if (_confirm)
     menu_save();
@@ -115,9 +115,9 @@ menu_active_index = GAME_MENU_PAGE.MAIN;
 
 global.paused = true;
 
-if (audio_is_playing(obj_link.low_health_sound))
-  audio_pause_sound(obj_link.low_health_sound);
+if (sound_is_playing(obj_link.low_health_sound))
+  sound_pause(obj_link.low_health_sound);
 
-audio_play_sound(snd_pickup, 1, false);
+sound_play(SND_PICKUP);
 
 music_fade(0.25, 6);

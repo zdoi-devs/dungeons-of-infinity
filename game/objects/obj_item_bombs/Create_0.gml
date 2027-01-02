@@ -5,7 +5,7 @@ event_inherited();
 can_pickup = true;
 
 shadow_offset_y = -2;
-get_sound = snd_item_get;
+get_sound = SND_ITEM_GET;
 
 red = false;
 

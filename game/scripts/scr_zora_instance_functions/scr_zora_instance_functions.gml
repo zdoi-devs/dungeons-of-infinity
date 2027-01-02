@@ -16,5 +16,5 @@ function zora_splash() {
 
   instance_create_layer(x, y, "Objs_" + floor_level_str, obj_zora_splash_large);
 
-  audio_play_sound(snd_water_zora, 1, false);
+  sound_play(SND_WATER_ZORA);
 }

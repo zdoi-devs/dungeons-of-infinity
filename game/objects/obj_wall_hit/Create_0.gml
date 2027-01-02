@@ -4,7 +4,7 @@ event_inherited();
 
 if (play_sound) {
   if (obj_camera.in_view(x, y))
-    audio_play_sound(snd_hookshot, 1, false, 0.7);
+    sound_play(SND_WALL_HIT);
 }
 
 light_strength = 0.75;

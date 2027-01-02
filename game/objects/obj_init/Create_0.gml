@@ -26,6 +26,7 @@ borderless = ini_read_real("Screen", "Borderless", false);
 global.fullscreen = ini_read_real("Screen", "Fullscreen", 1) == 1 ? true : false;
 global.music_vol = ini_read_real("Audio", "MusicVol", 0.7);
 global.sfx_vol = ini_read_real("Audio", "SFXVol", 1.0);
+global.sfx_cuts_bgm = ini_read_real("Audio", "SFXCutsBGM", 0) == 1 ? true : false;
 
 global.gamepad_analogue_threshold = ini_read_real("Controls", "AnalogueThreshold", 0.4);
 
@@ -42,6 +43,7 @@ global.text_language = ini_read_string("Preferences", "Language", TEXT_LANGUAGE_
 ini_close();
 
 text_init();
+sound_spc_load();
 
 draw = false;
 init = false;

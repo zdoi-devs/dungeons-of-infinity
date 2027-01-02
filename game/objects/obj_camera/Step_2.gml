@@ -9,7 +9,7 @@ if (room_transition != DIR_NONE) {
 
     if (global.level.Index != DUNGEON_LEVEL.START) {
       if (global.level.Rooms[global.transition_room_index].secret == 2)
-        audio_play_sound_stopall(snd_secret);
+        sound_restart(SND_SECRET);
 
       if (instance_exists(obj_pendant_alert))
         instance_destroy(obj_pendant_alert);

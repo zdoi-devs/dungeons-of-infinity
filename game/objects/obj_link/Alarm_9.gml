@@ -1,4 +1,4 @@
 /// @description obj_link Alarm 9 Event - Level Stairs down audio delay
 
-var _snd = audio_play_sound(snd_stairs_down, 1, false);
-audio_sound_gain(_snd, 1, 1000);
+var _snd = sound_play(SND_STAIRS_DOWN);
+sound_set_gain(_snd, 1, 1000);

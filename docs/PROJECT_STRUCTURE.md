@@ -23,6 +23,7 @@ Sprites/             Same layout as Objects, plus Collision Masks and Tile Sets
 Sounds/              Music and Sound Effects
 Rooms/  Fonts/  Paths/  Sequences/  Shaders/  Tile Sets/  Notes/
 Input/  XGASOFT/     Third-party libraries. See below.
+SPC Player/          Plays SNES music and sound effects. See below.
 ```
 
 `Data`, `Global` and `Instance` are divided into the same areas: Audio, Bosses, Data Structures, Dungeon, Enemies, Items, Level, Math, Minigames, NPCs, Player, Rendering, Session, System and UI. An area is left out where it would be empty.
@@ -48,6 +49,7 @@ Enemies are grouped by how they behave, with the same folders for objects and sp
 | Library | Where | What it does |
 |---------|-------|--------------|
 | Input | `Input/` in `game/` | Keyboard, mouse and gamepad controls |
+| SPC Player | `SPC Player/` in `game/` | Emulates the sound chip of the SNES to play `.spc` files. It comes from [GMEXT-SPC](https://github.com/mysterypaintwo/GMEXT-SPC), so change it there and copy it over |
 | GML+ and Xzip | `XGASOFT/` in `game/` | Extra functions, and compressed archives |
 | SNAP | `Third Party/` in `editors/room-template-parser/` | Copies of structs |
 | Retro Palette Swapper | `Third Party/` in `editors/dungeon-editor/` | Palette swaps |
@@ -129,6 +131,74 @@ Change the vertical position with `obj_set_y()`, so that all three stay correct.
 ### Dialogue
 
 A conversation is a small program stored in a grid named `db_script`. Each row is one step, such as `DB_SCRIPT_CODE.DIALOGUE`, `IF_GOTO` or `END`. `obj_dialogue_box` runs it. For a single message, use `msg_box()`.
+
+### Sound
+
+All sound goes through the functions in `scr_sound_functions`. Do not call `audio_play_sound()` and the like directly:
+
+```gml
+sound_play(SND_SECRET);
+rain = sound_play(SND_RAIN, true, 0.3); // Looped, at 30% volume
+sound_set_gain(rain, 0, 1000);
+sound_stop(rain);                       // Or sound_stop(SND_RAIN) for all that play it
+```
+
+`scr_sound_data` has a name for every sound. It also lists the *players*, which are the ways a sound can be played. `scr_sound_asset_functions` is the one for sound assets (WAV, OGG and MP3), `scr_sound_spc_functions` the one for sound effects from SPC files (Super Nintendo music files), and `scr_sound_spc_song_functions` the one for songs from them. `sound_play()` uses the SPC players for every sound in `datafiles/data/sounds.json`, and the asset player for the others. A player for another format needs the same functions and an entry in `global.sound_players`. Nothing that plays sounds has to change.
+
+To add a sound, import it into `Sounds` and add its name to `scr_sound_data`. For an SPC file, add it to `datafiles/spc/` (lowercase and without spaces, as GameMaker renames it that way on some systems) and to the Included Files in GameMaker, and describe the sound in `sounds.json` instead of importing one:
+
+```json
+"snd_door_unlock": {"Length": 0.65, "Parts": [
+  {"File": "zelda3/sfx/3-14.spc", "Gain": 2.35},
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.16, "Length": 0.27, "Centered": true},
+  {"File": "zelda3/sfx/3-15.spc", "Gain": 2.35, "Delay": 0.27, "Centered": true}
+]}
+```
+
+- `Length`: seconds until the sound is over. When looped, it starts over each time this has passed, unless it has a `Repeat`.
+- `Repeat`: seconds after which it starts over when looped, if that is not its `Length`. The values from *A Link to the Past* are a number of frames divided by 60.0988.
+- `Endless`: `true` if the SPC file loops by itself, such as rain. When looped, it just plays on instead of starting over.
+- `Parts`: the SPC files that make up the sound. They all start together, unless they have a `Delay` in seconds. If there are more than eight voices, later parts win.
+- `Gain`: volume. 1 is as loud as the file, 2 is twice the amplitude. The `Gain` at the top of the file applies to everything, sound assets included. It leaves room for a song and several effects at full volume, so raising it can make them clip, or overflow the echo they share, which cracks.
+- `MasterGain`: only at the top of the file, in decibels. It makes everything louder after the sound chip, so it does not affect the echo. To change how loud the game is, change this and not `Gain`. A limiter keeps it from clipping, but if it has to work often, loud moments sound squashed.
+- `Pitch` and `Speed`: 1 if left out. 0.5 is an octave lower, or half as fast.
+- `Length` of a part: seconds after which only this part ends, counted from the start of the sound.
+- `Centered` of a part: `true` to always play it in the center. Other parts come from the left, center or right, depending on where on the screen the instance is that plays them.
+- `Echo` of a part: `false` if it never uses the echo of the song.
+
+Songs have entries of their own under `Songs`. Only one SPC song can play at a time, and a new one replaces it:
+
+- `Gain`: as above.
+- `Start`: seconds of the SPC file to skip.
+- `Length`: seconds until the song is over if it is not looped. SPC files contain their intro and loop by themselves, so a song needs only one entry.
+- `FadeOut`: how many seconds before that it starts to fade.
+- `Background`: an SPC sound effect that repeats while the song plays. `Channel` is one that the song does not use.
+- `EffectEcho`: `false` if sound effects get no echo during this song.
+- `Echo`: changes the echo of the song, and so that of sound effects during it. Whatever is left out stays as the song has it.
+
+```json
+"Echo": {"Level": 100, "VolumeLeft": 40, "VolumeRight": 40, "Feedback": 50, "Delay": 4, "Filter": [127, 0, 0, 0, 0, 0, 0, 0], "ChannelsOn": [0], "ChannelsOff": [5, 6]}
+```
+
+- `Level`: how loud the echo is, from 0 to 100 percent of what it would be.
+- `VolumeLeft`, `VolumeRight`, `Feedback`: from -128 to 127, as the Super Nintendo has them.
+- `Delay`: from 0 to 15, in steps of 16 ms.
+- `Filter`: the eight values of the filter that every repeat passes through, from -128 to 127.
+- `ChannelsOn`, `ChannelsOff`: the channels, from 0 to 7, that always or never go to the echo.
+
+The sound test in the repository of the SPC extension (`source/zdoi_sound_test`) plays everything in `sounds.json` the way the game does. You can change all of these values there while you listen, and save them to the file.
+
+Sound effects use the echo of the song that is playing, as on the Super Nintendo. `Centered`, `Echo` and `EffectEcho` follow what *A Link to the Past* does. To choose for a single sound, give `sound_play()` a pan and an echo:
+
+```gml
+sound_play(SND_SECRET, false, 1, 1, 0, SPC_SFX_ECHO_ON); // In the center, with echo
+```
+
+No sound overlaps itself: `sound_play()` stops the old one first. If two objects play the same looped sound, only the last one is heard. A looped sound stays where it started, so call `sound_update_pan()` every step if its object moves, and end it with `sound_finish()` to let it ring out.
+
+Sound effects from SPC files play on channels of their own, so the song keeps all of its notes. With the *SFX Cuts Off BGM* setting (`global.sfx_cuts_bgm`, off by default) they take over some of the song's channels instead, as on a Super Nintendo, which has only eight for both.
+
+Songs that change with the level are started with `music_play()`.
 
 ### Text
 

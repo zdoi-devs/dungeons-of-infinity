@@ -47,8 +47,8 @@ switch (state) {
     break;
 
   case ARCADE_STATE.GAME_START_INIT:
-    music = audio_play_sound(snd_pitfall_music1, 1, false);
-    audio_sound_gain(music, 0.8, 0);
+    music = sound_play(SND_PITFALL_MUSIC1);
+    sound_set_gain(music, 0.8, 0);
     instance_create_layer(cam_x_max - irandom_range(500, 1000), harry_start_y, "System", obj_pitfall_gold);
 
     break;
@@ -56,8 +56,8 @@ switch (state) {
   case ARCADE_STATE.GAME_STARTED:
 
     if (!harry.killed) {
-      if (!audio_is_playing(music)) {
-        music = audio_play_sound(snd_pitfall_music2, 1, true);
+      if (!sound_is_playing(music)) {
+        music = sound_play(SND_PITFALL_MUSIC2, true);
       }
     }
 
@@ -76,7 +76,7 @@ switch (state) {
       harry.vy = 0;
       harry.dir = 1;
       harry.action_jumping = false;
-      music = audio_play_sound(snd_pitfall_music1, 1, false);
+      music = sound_play(SND_PITFALL_MUSIC1);
       with (obj_pitfall_enemy)
         instance_destroy(id);
     }
@@ -88,7 +88,7 @@ switch (state) {
     break;
 
   case ARCADE_STATE.UNLOAD:
-    audio_stop_sound(music);
+    sound_stop(music);
     with (obj_pitfall_harry)
       instance_destroy(id);
     with (obj_pitfall_enemy)

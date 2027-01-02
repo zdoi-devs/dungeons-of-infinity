@@ -2,8 +2,7 @@
 
 application_surface_draw_enable(true);
 
-audio_group_set_gain(audiogroup_Music, global.music_vol, 0);
-audio_group_set_gain(audiogroup_SFX, global.sfx_vol, 0);
+sound_update_volumes();
 
 fx_contrast = fx_create("_filter_contrast");
 _contrast = 1.5;
@@ -23,8 +22,7 @@ var _show_bg_frame = _main_music_frame + 40;
 var _sword_frame = _show_bg_frame + 68;
 
 alarm[0] = _start_frame; // Intro music
-alarm[1] = _intro_music_frame; // Intro music
-alarm[2] = _main_music_frame; // Main music
+alarm[1] = _intro_music_frame; // Music
 alarm[3] = _show_bg_frame; // sword
 alarm[4] = _sword_frame; // sword
 

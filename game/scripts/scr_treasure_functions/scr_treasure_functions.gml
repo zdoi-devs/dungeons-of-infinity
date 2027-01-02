@@ -80,9 +80,9 @@ function treasure_open(_inst) {
     var _item = item_spawn(_inst.contents_obj, _inst.x, _inst.y - 6, _inst.contents_from, ITEM_SPAWN_TYPE.FLOAT, UPPER);
     if (_item != noone) {
       _item.depth = 0;
-      audio_play_sound(snd_chest_open, 1, false);
+      sound_play(SND_CHEST_OPEN);
     } else {
-      audio_play_sound(snd_arrow_hit, 1, false);
+      sound_play(SND_ARROW_HIT);
       msg_box(text_get("message.nothing_inside"));
     }
   }
@@ -99,9 +99,9 @@ function treasure_large_open(_inst) {
   var _item = item_spawn(_inst.contents_obj == RANDOM_ITEM ? probs_random_item_class(ITEM_FROM.LARGE_TREASURE) : _inst.contents_obj, _inst.x + 16, _inst.y + 6, ITEM_FROM.LARGE_TREASURE, ITEM_SPAWN_TYPE.FLOAT, UPPER);
 
   if (_item != noone) {
-    audio_play_sound(snd_chest_open, 1, false);
+    sound_play(SND_CHEST_OPEN);
   } else {
-    audio_play_sound(snd_arrow_hit, 1, false);
+    sound_play(SND_ARROW_HIT);
     msg_box(text_get("message.nothing_inside"));
   }
 

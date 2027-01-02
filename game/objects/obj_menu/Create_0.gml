@@ -87,7 +87,7 @@ cheat_warning_return_page = MENU_INDEX.CHEATS;
 /// @desc Opens the "Enable Cheats?" page and remembers the page it came from.
 menu_open_cheat_warning = function() {
   cheat_warning_return_page = menu_active_index;
-  win_options_swap(MENU_INDEX.CHEAT_WARNING, snd_boss_hit);
+  win_options_swap(MENU_INDEX.CHEAT_WARNING, SND_BOSS_HIT);
 };
 
 /// @function menu_close_cheat_warning(_confirm)
@@ -103,7 +103,7 @@ menu_close_cheat_warning = function(_confirm) {
   if (_confirm)
     menu_save();
   else
-    audio_play_sound(snd_throw, 1, false);
+    sound_play(SND_THROW);
 };
 menu_create(MENU_INDEX.CHEAT_WARNING, text_get("menu.cheats.enable_question"), menu_cheat_warning_rows(), {
   top_y: 140, message_text: CHEAT_WARNING_MSG,
@@ -118,5 +118,5 @@ win_main_activate(menu_win_main_menu_index);
 
 depth = -100;
 
-var _menu_music = audio_play_sound(mus_fairy_main, 1, true);
-audio_sound_gain(_menu_music, 0.5, 0);
+var _menu_music = sound_play(MUS_FAIRY_MAIN, true);
+sound_set_gain(_menu_music, 0.5, 0);

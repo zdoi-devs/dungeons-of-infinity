@@ -21,7 +21,7 @@ switch (state) {
     break;
 
   case ARCADE_STATE.GAME_START_INIT:
-    audio_stop_sound(win_sound);
+    sound_stop(win_sound);
     rupees_add(-(bet + 1), false);
     poker_init_deck();
 

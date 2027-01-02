@@ -3,7 +3,7 @@
 // Feather disable GM2064
 if (exiting) {
   exit_fade += 0.01;
-  audio_sound_gain(music_id, 1 - exit_fade, 0);
+  sound_set_gain(music_id, 1 - exit_fade, 0);
   if (exit_fade >= 1) {
     instance_create_layer(0, 0, "System", obj_quit, { quit_to: 1 });
   }

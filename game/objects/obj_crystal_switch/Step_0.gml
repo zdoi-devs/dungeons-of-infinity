@@ -12,7 +12,7 @@ if (hit && !hit_pause) {
   hit = false;
   hit_pause = true;
   alarm[0] = 25;
-  audio_play_sound(snd_crystal_hit, 1, false);
+  sound_play(SND_CRYSTAL_HIT);
 }
 
 if (light_id == -1)

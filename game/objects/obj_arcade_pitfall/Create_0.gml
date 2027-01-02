@@ -24,7 +24,7 @@ harry = noone;
 harry_start_x = cam_x + 32;
 harry_start_y = 112;
 
-music = snd_pitfall_music1;
+music = SND_PITFALL_MUSIC1;
 
 next_enemy = choose(obj_pitfall_scorpion, obj_pitfall_bat);
 next_enemy_spawn_x = cam_x + cam_w_2;

@@ -12,6 +12,7 @@ switch (state) {
   case ENEMY_STATE.STANDING:
     if (can_fly && distance_to_object(obj_link) <= 32 && !obj_link.cape) {
       enemy_update_state(ENEMY_STATE.WALKING);
+      sound_play(SND_CHICKEN_FLY);
     }
     break;
 

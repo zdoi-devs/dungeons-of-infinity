@@ -13,7 +13,7 @@ frame_x = obj_camera.X + 48;
 frame_y = obj_camera.Y + 48;
 frame_centre = frame_x + (frame_w / 2);
 
-audio_play_sound(snd_antidote, 1, false);
+sound_play(SND_ANTIDOTE);
 
 var i = 0;
 menu_text[i++] = text_get("menu.quit_to_title");

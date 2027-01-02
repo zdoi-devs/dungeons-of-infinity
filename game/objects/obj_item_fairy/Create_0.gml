@@ -6,7 +6,7 @@ floor_level = UPPER_LOWER;
 
 layer = global.layer_id_objs_highest;
 
-get_sound = snd_item_get;
+get_sound = SND_ITEM_GET;
 
 z = 8;
 z_min = 2;

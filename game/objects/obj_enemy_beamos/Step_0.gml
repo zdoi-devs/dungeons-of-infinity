@@ -42,7 +42,7 @@ if (can_shoot && obj_camera.in_view(eye_x, eye_y) && !obj_link.cape) {
     flashing = true;
     eye_move = false;
     can_shoot = false;
-    audio_play_sound(snd_medusa, 1, false);
+    sound_play(SND_MEDUSA);
     alarm[2] = flash_speed;
   }
 }

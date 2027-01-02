@@ -14,7 +14,7 @@ hit_time = 12;
 
 init = false;
 
-sound = audio_play_sound(snd_aghanim_gravity_ball, 1, true);
+sound = sound_play(SND_AGHANIM_GRAVITY_BALL, true);
 sound_paused = false;
 
 light_index1 = lighting_create_light(room_index, x, y, 1.2, [1.3, 0.9, 0.5]);

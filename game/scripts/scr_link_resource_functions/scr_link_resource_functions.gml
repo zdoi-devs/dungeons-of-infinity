@@ -59,8 +59,8 @@ function health_check_sound() {
 
   if (LINK_HEALTH < min(4 - global.challenge_options[CHALLENGE_OPTION.STARTING_HEARTS], 2)) {
     if (obj_link.state != LINK_STATE.DEAD && LINK_HEALTH > 0 && obj_link.state != LINK_STATE.IDLE) {
-      if (!audio_is_playing(obj_link.low_health_sound)) {
-        obj_link.low_health_sound = audio_play_sound(snd_low_health, 1, false);
+      if (!sound_is_playing(obj_link.low_health_sound)) {
+        obj_link.low_health_sound = sound_play(SND_LOW_HEALTH);
         obj_hud.health_low_pulse_dir = 1;
       }
     }

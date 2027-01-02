@@ -11,7 +11,7 @@ enum SWORDS {
 
 global.sword_name = ["item.sword.basic", "item.sword.steel", "item.sword.long", "item.sword.dragon", "item.sword.blood", "item.sword.master"];
 
-global.sword_sound = [snd_sword1, snd_sword2, snd_sword3, snd_sword4, snd_sword5, snd_sword6];
+global.sword_sound = [SND_SWORD1, SND_SWORD2, SND_SWORD3, SND_SWORD4, SND_SWORD5, SND_SWORD6];
 
 // Steel:
 // Long: Break pots

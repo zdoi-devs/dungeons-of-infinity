@@ -3,6 +3,8 @@
 event_inherited();
 
 sound_paused = obj_pause_sound(sound, sound_paused);
+if (!global.paused)
+  sound_update_pan(sound);
 
 if (!init && image_index >= 2) {
   init = true;

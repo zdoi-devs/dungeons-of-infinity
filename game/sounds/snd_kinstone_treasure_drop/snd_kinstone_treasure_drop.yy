@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":1.864671,
+  "duration":2.04,
   "exportDir":"",
   "name":"snd_kinstone_treasure_drop",
   "parent":{
@@ -22,5 +22,5 @@
   "resourceVersion":"2.0",
   "sampleRate":22050,
   "soundFile":"snd_kinstone_treasure_drop.wav",
-  "volume":0.9,
+  "volume":0.75,
 }

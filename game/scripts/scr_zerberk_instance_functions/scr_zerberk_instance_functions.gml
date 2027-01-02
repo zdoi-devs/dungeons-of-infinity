@@ -106,7 +106,7 @@ function zerberk_level_reset() {
       global.zerberk_robot_phrase_indexes = array_create_sequence_shuffled(0, ZERBERK_ROBOT_PHRASES - 1);
     }
     var _phrase_index = array_pop(global.zerberk_robot_phrase_indexes);
-    audio_play_sound(global.zerberk_robot_phrase_array[_phrase_index], 1, false);
+    sound_play(global.zerberk_robot_phrase_array[_phrase_index]);
   }
 }
 
@@ -234,7 +234,7 @@ function zerberk_level_destroy() {
     instance_destroy(id);
   with (obj_zerberk_mini_arcade)
     instance_destroy(id);
-  audio_stop_sound(snd_zerberk_hero_dead);
+  sound_stop(SND_ZERBERK_HERO_DEAD);
   alarm[2] = -1;
 }
 

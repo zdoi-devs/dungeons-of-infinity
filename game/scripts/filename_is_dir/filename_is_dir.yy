@@ -6,7 +6,7 @@
   "name":"filename_is_dir",
   "parent":{
     "name":"File System",
-    "path":"folders/XGASOFT/GML+/Scripts/File Handling/File System.yy",
+    "path":"folders/Extensions/XGASOFT/GML+/Scripts/File Handling/File System.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

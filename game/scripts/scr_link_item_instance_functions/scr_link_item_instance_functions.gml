@@ -179,7 +179,7 @@ function link_interact_pickup_item() {
       if (_item_inst.class == ITEM_CLASS.POTION && _item_inst.Index == POTION.ANTIDOTE)
         _item_inst.get_sound = noone;
       if (_item_inst.get_sound != noone)
-        audio_play_sound(_item_inst.get_sound, 1, false);
+        sound_play(_item_inst.get_sound);
       _item_inst.Amount--;
       if (_item_inst.Amount <= 0) {
         instance_destroy(_item_inst);
@@ -580,8 +580,8 @@ function link_check_items() {
 
             curse_get_item_uncurse_msg(_item_inst.class, _item_inst.Index);
 
-            if (_item_inst.get_sound != noone && !_playing_get_sound && !audio_is_playing(snd_antidote)) {
-              audio_play_sound(_item_inst.get_sound, 1, false);
+            if (_item_inst.get_sound != noone && !_playing_get_sound && !sound_is_playing(SND_ANTIDOTE)) {
+              sound_play(_item_inst.get_sound);
               _playing_get_sound = true;
             }
             instance_destroy(_item_inst);
@@ -635,10 +635,10 @@ function link_check_items() {
             instance_destroy(id);
           }
           music_stop();
-          audio_play_sound(mus_boss_defeated, 1, false);
+          sound_play(MUS_BOSS_DEFEATED);
           link_hold_up_item(_item_inst,, false, false);
           hold_boss_crystal = true;
-          var _music_len = audio_sound_length(mus_boss_defeated);
+          var _music_len = sound_get_length(MUS_BOSS_DEFEATED);
           alarm[10] = global.music_vol > 0 && _music_len != -1 ? _music_len * 60 : 180; // Hold delay
           break;
       }
@@ -711,7 +711,7 @@ function link_check_special_items() {
 
       dungeon_room_activate(warp_room_index_to);
 
-      audio_play_sound(snd_warp, 1, false);
+      sound_play(SND_WARP);
     }
   }
 }

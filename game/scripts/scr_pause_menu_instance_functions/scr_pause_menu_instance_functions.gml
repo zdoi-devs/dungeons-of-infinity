@@ -2,8 +2,8 @@
 /// @desc Opens a page of the pause menu: resets its selector and scrolling, and fits the frame to it.
 /// @self Id.Instance
 /// @param {Enum.GAME_MENU_PAGE} _page Page to open
-/// @param {Asset.GMSound} [_sound] Sound to play, or noone
-function game_menu_open(_page, _sound = snd_text_done) {
+/// @param {String} [_sound] Sound to play, or noone
+function game_menu_open(_page, _sound = SND_TEXT_DONE) {
   menu_active_index = _page;
   selector_pos = 0;
   menu_scroll[_page] = 0;
@@ -12,7 +12,7 @@ function game_menu_open(_page, _sound = snd_text_done) {
   frame_x = obj_camera.X + ((CAM_W - frame_w) / 2);
   frame_centre = frame_x + (frame_w / 2);
   if (_sound != noone)
-    audio_play_sound(_sound, 1, false);
+    sound_play(_sound);
 }
 
 /// @function game_menu_link(_label, _page, [_fields])
@@ -36,7 +36,7 @@ function game_menu_link(_label, _page, _fields = {}) {
 function game_menu_close() {
   close = true;
   music_fade(1, 6);
-  audio_play_sound(snd_throw, 1, false);
+  sound_play(SND_THROW);
 }
 
 /// @function game_menu_ask_quit(_row)
@@ -56,8 +56,8 @@ function game_menu_ask_quit(_row) {
 /// @self Id.Instance
 function game_menu_quit() {
   music_stop();
-  audio_stop_all();
-  audio_play_sound(snd_text_done, 1, false);
+  sound_stop_all();
+  sound_play(SND_TEXT_DONE);
   quitting = true;
   alarm[0] = quit_delay;
 }

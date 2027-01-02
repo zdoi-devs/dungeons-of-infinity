@@ -2,4 +2,4 @@
 
 last_armos_stomp = true;
 vz = -4;
-audio_play_sound(snd_fall, 1, false);
+sound_play(SND_FALL);

@@ -4,7 +4,7 @@
 /// @desc Shows a message box. If a dialogue is already open, the message waits in a queue.
 /// @param {String} _str Text to work on
 /// @param {Bool} [_yes_no] True to ask a yes or no question
-/// @param {Asset.GMSound} [_play_sound] Sound to play when the box opens, or noone
+/// @param {String} [_play_sound] Sound to play when the box opens, or noone
 /// @param {Function} [_method] Called when the box closes
 /// @param {Real} [_y] Y position on screen
 /// @param {Bool} [_center_text] True to center the text
@@ -16,7 +16,7 @@ function msg_box(_str, _yes_no = false, _play_sound = noone, _method = undefined
   } else {
     _inst = instance_create_layer(0, 0, "System", obj_dialogue_box_msg, { msg: _str, yes_no: _yes_no, text_method: _method, Y: _y, center_text: _center_text });
     if (_play_sound != noone)
-      audio_play_sound_stopall(_play_sound);
+      sound_restart(_play_sound);
   }
 
   return _inst;

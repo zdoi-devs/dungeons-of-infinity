@@ -80,7 +80,7 @@ if (image_index > 4 && !exploded_doors) { // Check a bit later in the animation 
       }
 
       if (_secret_door)
-        audio_play_sound_stopall(snd_secret);
+        sound_restart(SND_SECRET);
     }
   }
 

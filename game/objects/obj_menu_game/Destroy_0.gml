@@ -7,7 +7,7 @@ if (!global.link_dead) {
     link_update_state(LINK_STATE.STANDING);
 }
 
-if (audio_is_playing(obj_link.low_health_sound))
-  audio_resume_sound(obj_link.low_health_sound);
+if (sound_is_playing(obj_link.low_health_sound))
+  sound_resume(obj_link.low_health_sound);
 
 time_pause_end();

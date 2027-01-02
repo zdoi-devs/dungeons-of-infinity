@@ -6,4 +6,4 @@ _init = true;
 _end_reached = false;
 str = text_get("message.secret_door");
 
-audio_play_sound(snd_rupee_get, 1, false);
+sound_play(SND_RUPEE_GET);

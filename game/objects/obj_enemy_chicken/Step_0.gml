@@ -3,8 +3,8 @@
 event_inherited();
 
 if (hit_started) {
-  audio_stop_sound(snd_chicken);
-  audio_play_sound(snd_chicken, 1, false);
+  sound_stop(SND_CHICKEN);
+  sound_play(SND_CHICKEN);
 }
 
 if (knock_back_done || stun_done) {

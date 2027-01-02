@@ -12,7 +12,7 @@ note_frame = 0;
 note_frame_count = array_length(note_frames);
 note_frame_delay = 5;
 
-Notes[0] = snd_frog1;
-Notes[1] = snd_frog2;
-Notes[2] = snd_frog3;
-Notes[3] = snd_frog4;
+Notes[0] = SND_FROG1;
+Notes[1] = SND_FROG2;
+Notes[2] = SND_FROG3;
+Notes[3] = SND_FROG4;

@@ -2,7 +2,9 @@
 #macro GAME_DIR_DATA_CONTROLLERS GAME_DIR_DATA + "controller_db\\"
 #macro GAME_FILE_DUNGEON_TEMPLATES GAME_DIR_DATA + "data_d"
 #macro GAME_FILE_ROOM_TEMPLATES GAME_DIR_DATA + "data_r"
+#macro GAME_FILE_SOUNDS GAME_DIR_DATA + "sounds.json"
 #macro GAME_FILE_TEXT GAME_DIR_DATA + "text.xlsx"
+#macro GAME_DIR_SPC "spc\\"
 
 // Column of the text workbook that is used for texts without a translation
 #macro TEXT_LANGUAGE_DEFAULT "ENG"

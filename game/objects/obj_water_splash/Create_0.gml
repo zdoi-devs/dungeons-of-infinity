@@ -2,4 +2,4 @@
 
 event_inherited();
 
-audio_play_sound(snd_water_walk, 1, false);
+sound_play(SND_WATER_WALK);

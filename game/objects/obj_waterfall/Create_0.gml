@@ -4,7 +4,7 @@
 room_index = dungeon_get_room_index(x, y);
 floor_level = get_floor_level_id(x, y);
 
-sound_id = audio_play_sound(snd_waterfall, 1, true, 0);
+sound_id = noone; // Starts when Link comes near, as only one waterfall can be heard
 sound_paused = true;
 sound_playing = false;
 sound_fade_in = false;

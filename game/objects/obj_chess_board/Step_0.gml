@@ -57,14 +57,14 @@ if (Status == CHESS_STATUS.PLAYING) {
 
   if (move_type != MOVE_TYPES.NONE) {
     if (Status == CHESS_STATUS.GAME_OVER) {
-      audio_play_sound(snd_chess_checkmate, 1, false);
+      sound_play(SND_CHESS_CHECKMATE);
     } else if (move_type == MOVE_TYPES.CAPTURE) {
-      audio_play_sound(snd_chess_capture, 1, false);
+      sound_play(SND_CHESS_CAPTURE);
     } else {
       if (check_king[0] || check_king[1]) {
-        audio_play_sound(snd_chess_check, 1, false);
+        sound_play(SND_CHESS_CHECK);
       } else {
-        audio_play_sound(snd_chess_move, 1, false);
+        sound_play(SND_CHESS_MOVE);
       }
     }
   }
