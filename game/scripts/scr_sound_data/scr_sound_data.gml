@@ -54,6 +54,7 @@
 #macro SND_FAIRY_GET                              "snd_fairy_get"
 #macro SND_FAIRY_SPRINKLE                         "snd_fairy_sprinkle"
 #macro SND_FALL                                   "snd_fall"
+#macro SND_FIREBALL                               "snd_fireball"
 #macro SND_FLAIL                                  "snd_flail"
 #macro SND_FROG1                                  "snd_frog1"
 #macro SND_FROG2                                  "snd_frog2"

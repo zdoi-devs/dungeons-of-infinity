@@ -2,18 +2,23 @@
 
 event_inherited();
 
-if (knock_back_done || stun_done) {
+if ((knock_back_done || stun_done) && alttp_logic) {
+  // A shot that it was about to take is lost
+  enemy_update_state(ENEMY_STATE.WALKING);
+  aim_frames = 0;
+  alarm[0] = -1;
+  alarm[1] = -1;
+} else if (knock_back_done || stun_done) {
   var _face_link_dir = dir_face_link();
 
   switch (Type) {
     case 0:
       enemy_update_state(ENEMY_STATE.WALKING);
-      if (!alttp_logic)
-        goriya_update_dir(opposite_dir(_face_link_dir));
+      goriya_update_dir(opposite_dir(_face_link_dir));
       break;
 
     case 1:
-      enemy_update_state(alttp_logic ? ENEMY_STATE.WALKING : ENEMY_STATE.STANDING);
+      enemy_update_state(ENEMY_STATE.STANDING);
       dir = _face_link_dir;
       enemy_update_sprite(state);
       open_mouth = true;
@@ -30,6 +35,11 @@ var _link_active = (!obj_link.cape && obj_link.state != LINK_STATE.FALLING);
 
 if (alttp_logic) {
   goriya_step_alttp();
+
+  if (Type == 1 && _link_active && (vx != 0 || vy != 0))
+    goriya_aim_alttp();
+  else
+    aim_frames = 0;
 } else if (state == ENEMY_STATE.WALKING) {
   link_pull_vx = 0;
   link_pull_vy = 0;
@@ -62,12 +72,11 @@ if (alttp_logic) {
     goriya_update_dir(choose(opposite_dir(dir), enemy_wall_collision_new_dir(VERTICAL)));
 }
 
-if (Type == 1 && _link_active) {
+if (Type == 1 && _link_active && !alttp_logic) {
   var _link_in_sight = enemy_link_in_sight(dir, sight_offset, sight_dist);
 
   if (!open_mouth && can_shoot && _link_in_sight) {
-    if (!alttp_logic)
-      enemy_update_state(ENEMY_STATE.STANDING);
+    enemy_update_state(ENEMY_STATE.STANDING);
     open_mouth = true;
     alarm[0] = 30;
     alarm[1] = 20;

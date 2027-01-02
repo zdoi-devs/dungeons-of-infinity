@@ -222,6 +222,8 @@ function link_check_enemies() {
         }
       } else {
         link_hit(point_direction(_inst.x, _inst.y, x, y), _inst.hit_v, _inst.hit_time, _inst.damage);
+        if (_inst.object_index == obj_enemy_fireball)
+          sound_play(SND_LAMP);
       }
 
       with (_inst) {

@@ -20,6 +20,9 @@ open_mouth = false;
 
 can_shoot = true;
 
+// With the option: how many frames the red one has walked while it could see Link
+aim_frames = 0;
+
 sight_dist = 196;
 sight_offset = 2;
 

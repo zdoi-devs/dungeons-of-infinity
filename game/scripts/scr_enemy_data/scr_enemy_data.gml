@@ -103,6 +103,12 @@ global.mimic_speed_y = [
   [0, 0, 0, 0, -24, -16, -16, 0, 24, 16, 16]
 ];
 
+// How red Mimics shoot. Sizes are in pixels, and times in frames
+#macro MIMIC_SIGHT_SIZE 8 // How far Link can be from the line in front of them
+#macro MIMIC_SHOT_DELAY 8 // From when they open their mouth
+#macro MIMIC_SHOT_INTERVAL 32
+#macro MIMIC_MOUTH_FRAMES 16
+
 #macro CANNON_SHOOT_FRAMES 32 // Frames between two shots of a cannon while Link runs
 
 // Cannons with the option to be like in A Link to the Past, with its numbers

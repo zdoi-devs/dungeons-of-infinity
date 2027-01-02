@@ -59,6 +59,7 @@
     "snd_fairy_get": {"Length": 0.45, "Parts": [{"File": "zelda3/sfx/2-31.spc", "Gain": 1.93}]},
     "snd_fairy_sprinkle": {"Length": 0.45, "Parts": [{"File": "zelda3/sfx/2-31.spc", "Gain": 1.44}]},
     "snd_fall": {"Length": 0.39, "Parts": [{"File": "zelda3/sfx/2-20.spc", "Gain": 2.45}]},
+    "snd_fireball": {"Length": 0.17, "Parts": [{"File": "zelda3/sfx/3-05.spc", "Gain": 2.5}]},
     "snd_flail": {"Length": 0.52, "Parts": [{"File": "zelda3/sfx/3-06.spc", "Gain": 2.6}]},
     "snd_health_refill": {"Length": 0.17, "Parts": [{"File": "zelda3/sfx/3-0d.spc", "Gain": 1.7, "Centered": true, "Echo": false}]},
     "snd_heart_container": {"Length": 1.83, "Parts": [{"File": "zelda3/sfx/3-2e.spc", "Gain": 2.03, "Echo": false}]},

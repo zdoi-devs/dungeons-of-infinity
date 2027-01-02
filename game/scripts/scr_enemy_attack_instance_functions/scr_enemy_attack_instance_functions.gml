@@ -195,8 +195,41 @@ function goriya_shoot() {
       break;
   }
 
+  if (obj_camera.in_view(x, y))
+    sound_play(SND_FIREBALL);
+
   can_shoot = false;
   alarm[2] = 45;
+}
+
+/// @function goriya_aim_alttp()
+/// @desc Makes the red Goriya shoot while it walks, like the red Mimic of A Link to the Past: as soon as it faces Link
+/// and is in line with him, and again and again for as long as that lasts. Call it every frame that it walks.
+/// @self Id.Instance
+function goriya_aim_alttp() {
+  var _distance_x = floor(obj_link.x) - floor(x);
+  var _distance_y = floor(obj_link.y) - floor(y) + 1; // Link's position is a pixel higher in the original
+
+  // It is enough to be in line on one axis, and the longer distance decides where Link is
+  var _in_line = (_distance_x >= -MIMIC_SIGHT_SIZE && _distance_x < MIMIC_SIGHT_SIZE) ||
+    (_distance_y >= -MIMIC_SIGHT_SIZE && _distance_y < MIMIC_SIGHT_SIZE);
+  var _link_dir;
+  if (abs(_distance_x) >= abs(_distance_y))
+    _link_dir = (_distance_x < 0 ? DIR_LEFT : DIR_RIGHT);
+  else
+    _link_dir = (_distance_y < 0 ? DIR_UP : DIR_DOWN);
+
+  if (!_in_line || _link_dir != dir) {
+    aim_frames = 0;
+    exit;
+  }
+
+  if (aim_frames mod MIMIC_SHOT_INTERVAL == 0) {
+    open_mouth = true;
+    alarm[0] = MIMIC_MOUTH_FRAMES;
+    alarm[1] = MIMIC_SHOT_DELAY;
+  }
+  aim_frames++;
 }
 
 /// @function kodongo_shoot()
